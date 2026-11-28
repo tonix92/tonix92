@@ -512,6 +512,9 @@
   .nav button[data-v=create]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5'/%3E%3C/svg%3E")}
   .nav button[data-v=mine]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E")}
   .nav button[data-v=explore]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
+  .nav button[data-v=reels]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='5'/%3E%3Cpath d='M10 8.5v7l6-3.5z'/%3E%3C/svg%3E")}
+  .nav button[data-v=profile]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}
+  @media(min-width:760px){.nav button[data-v=profile]{display:none}}
   /* "Krijo" në mes, si buton i madh i ngritur */
   @media(max-width:759px){
     .nav button[data-v=create]{position:relative;isolation:isolate;justify-content:flex-end;color:var(--txt)!important;font-weight:700!important;overflow:visible}
@@ -1226,8 +1229,10 @@
   </div>
   <div class="nav">
     <button data-v="mine" onclick="go('mine')" data-i18n="nav_mine"></button>
-    <button data-v="create" class="on" onclick="go('create')" data-i18n="nav_create"></button>
     <button data-v="explore" onclick="go('explore')" data-i18n="nav_explore"></button>
+    <button data-v="create" class="on" onclick="go('create')" data-i18n="nav_create"></button>
+    <button data-v="reels" onclick="openReels()" data-i18n="nav_reels"></button>
+    <button data-v="profile" onclick="navProfile()" data-i18n="nav_profile"></button>
   </div>
 </div>
 
@@ -7622,6 +7627,16 @@ Object.assign(I18N.hr, { rl_btn: "Reels", rl_sub: "Listaj prava putovanja, dan p
   document.head.appendChild(s);
 })();
 
+Object.assign(I18N.sq, { nav_reels: "▶ Reels", nav_profile: "👤 Profili" });
+Object.assign(I18N.en, { nav_reels: "▶ Reels", nav_profile: "👤 Profile" });
+Object.assign(I18N.de, { nav_reels: "▶ Reels", nav_profile: "👤 Profil" });
+Object.assign(I18N.it, { nav_reels: "▶ Reels", nav_profile: "👤 Profilo" });
+Object.assign(I18N.es, { nav_reels: "▶ Reels", nav_profile: "👤 Perfil" });
+Object.assign(I18N.fr, { nav_reels: "▶ Reels", nav_profile: "👤 Profil" });
+Object.assign(I18N.uk, { nav_reels: "▶ Reels", nav_profile: "👤 Профіль" });
+Object.assign(I18N.pl, { nav_reels: "▶ Reels", nav_profile: "👤 Profil" });
+Object.assign(I18N.hr, { nav_reels: "▶ Reels", nav_profile: "👤 Profil" });
+function navProfile() { if (!user) return showAuth("login"); openProfile(user.id); }
 const RL_PLAY = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>`;
 const RL_ICO = {
   cmt: `<svg viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9l-5 4z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
