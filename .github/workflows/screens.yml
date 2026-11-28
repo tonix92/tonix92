@@ -8,6 +8,19 @@ on:
       plan:
         description: "ID e një plani publik për fotot e planit"
         default: "7fc5ccc1-51b1-4caf-9fb9-354655b8f482"
+      site:
+        description: "Nga cila faqe (live ose beta)"
+        type: choice
+        options: [live, beta]
+        default: live
+      langs:
+        description: "Gjuhët (me presje), p.sh. en,de"
+        default: "en,de"
+      theme:
+        description: "Pamja e fotove"
+        type: choice
+        options: [dark, light]
+        default: dark
 
 permissions:
   contents: write
@@ -25,6 +38,9 @@ jobs:
       - name: Bëj fotot
         env:
           PLAN: ${{ inputs.plan }}
+          SITE: ${{ inputs.site }}
+          THEME: ${{ inputs.theme }}
+          LANGS: ${{ inputs.langs }}
         run: |
           mkdir -p /tmp/sh && cd /tmp/sh
           npm init -y >/dev/null
@@ -32,7 +48,8 @@ jobs:
           npx playwright install --with-deps chromium >/dev/null
           cat > shots.mjs <<'JS'
           import { chromium } from 'playwright';
-          const URL = 'https://tonix92.github.io/tonix92/udhetimi/';
+          const URL = 'https://tonix92.github.io/tonix92/udhetimi/' + (process.env.SITE === 'beta' ? 'beta/' : '');
+          const TH = process.env.THEME === 'light' ? 'light' : 'dark';
           const OUT = process.env.GITHUB_WORKSPACE + '/udhetimi/store';
           const sets = [
             { name: 'play', w: 360, h: 640, dsf: 3 },     // 1080x1920
@@ -40,30 +57,43 @@ jobs:
             { name: 'iphone61', w: 393, h: 852, dsf: 3 }, // 1179x2556
             { name: 'ipad', w: 1024, h: 1366, dsf: 2 },   // 2048x2732
           ];
-          const langs = ['en', 'de', 'sq'];
+          const langs = (process.env.LANGS || 'en').split(',').map(x => x.trim()).filter(x => /^(en|de|sq|it|es|fr|uk|pl|hr)$/.test(x));
           const sleep = ms => new Promise(r => setTimeout(r, ms));
           const b = await chromium.launch();
           for (const s of sets) for (const lang of langs) {
-            const ctx = await b.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: s.dsf, colorScheme: 'dark', isMobile: s.name !== 'ipad', hasTouch: true, locale: lang });
+            const ctx = await b.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: s.dsf, colorScheme: TH, isMobile: s.name !== 'ipad', hasTouch: true, locale: lang });
+            await ctx.addInitScript(th => { try { localStorage.setItem('vianto_theme', th); localStorage.setItem('viaro_cookie_ok', '1'); } catch (e) {} }, TH);
             const pg = await ctx.newPage();
             await pg.goto(URL, { waitUntil: 'networkidle' });
             await pg.evaluate(l => { try { setLang(l); } catch (e) {} }, lang);
-            await pg.addStyleTag({ content: 'html,body,*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}' });
+            await pg.addStyleTag({ content: 'html,body,*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}.toast{display:none!important}' });
             await sleep(2500);
-            const shot = async n => { await pg.screenshot({ path: `${OUT}/${s.name}-${lang}-${n}.png` }); console.log(s.name, lang, n); };
+            const pre = TH === 'light' ? 'light-' : '';
+            const shot = async n => { await pg.screenshot({ path: `${OUT}/${pre}${s.name}-${lang}-${n}.png` }); console.log(s.name, lang, n); };
+            const toEl = async (sel, off) => { await pg.evaluate(([q, o]) => { const e = document.querySelector(q); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - o); }, [sel, off]); };
+            // 1) Faqja kryesore
             await pg.evaluate(() => scrollTo(0, 0)); await sleep(800);
             await shot(1);
-            await pg.evaluate(() => { try { go('explore'); } catch (e) {} }); await sleep(5000);
-            await pg.evaluate(() => scrollTo(0, 0)); await sleep(800);
+            // 2) Harta e Evropës me qytetet
+            await toEl('#euMap', Math.round(s.h * 0.12)); await sleep(1500);
+            await pg.waitForLoadState('networkidle').catch(() => {}); await sleep(3500);
             await shot(2);
+            // 3–5) Plani: kopertina, harta, ndalesat
             await pg.evaluate(id => { try { openById(id); } catch (e) {} }, process.env.PLAN); await sleep(7000);
+            await pg.evaluate(() => { document.querySelectorAll('#chatFab').forEach(e => e.style.display = 'none'); });
+            await toEl('.rhead', 70); await sleep(1500);
+            await shot(3);
             await pg.evaluate(() => { const m = document.getElementById('map'); if (m) scrollTo(0, m.getBoundingClientRect().top + scrollY - 150); });
             await sleep(1500);
-            await pg.evaluate(() => { try { map.invalidateSize(); map.zoomIn(); } catch (e) {} });
+            await pg.evaluate(() => { try { map.invalidateSize(); } catch (e) {} });
             await pg.waitForLoadState('networkidle').catch(() => {}); await sleep(4000);
-            await shot(3);
-            await pg.evaluate(h => scrollBy(0, h), Math.round(s.h * 0.8)); await sleep(3000);
             await shot(4);
+            await pg.evaluate(h => scrollBy(0, h), Math.round(s.h * 0.75)); await sleep(3000);
+            await shot(5);
+            // 6) Zbulo
+            await pg.evaluate(() => { try { go('explore'); } catch (e) {} }); await sleep(5000);
+            await pg.evaluate(() => scrollTo(0, 0)); await sleep(800);
+            await shot(6);
             await ctx.close();
           }
           await b.close();

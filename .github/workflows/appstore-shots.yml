@@ -8,8 +8,13 @@ on:
       lang:
         description: "Gjuha e fotove"
         type: choice
-        options: [en, de, sq]
+        options: [en, de, sq, it, es, fr, uk, pl, hr]
         default: en
+      theme:
+        description: "Pamja e fotove"
+        type: choice
+        options: [dark, light]
+        default: dark
 
 jobs:
   upload:
@@ -19,10 +24,11 @@ jobs:
 
       - name: Përgatit fotot
         run: |
+          P=""; [ "${{ inputs.theme }}" = "light" ] && P="light-"
           mkdir -p shots/en-US
-          cp udhetimi/store/iphone-${{ inputs.lang }}-*.png shots/en-US/
-          for f in udhetimi/store/iphone61-${{ inputs.lang }}-*.png; do [ -f "$f" ] && cp "$f" shots/en-US/; done
-          for f in udhetimi/store/ipad-${{ inputs.lang }}-*.png; do cp "$f" "shots/en-US/ipadPro129-$(basename $f)"; done
+          cp udhetimi/store/${P}iphone-${{ inputs.lang }}-*.png shots/en-US/
+          for f in udhetimi/store/${P}iphone61-${{ inputs.lang }}-*.png; do [ -f "$f" ] && cp "$f" shots/en-US/; done
+          for f in udhetimi/store/${P}ipad-${{ inputs.lang }}-*.png; do cp "$f" "shots/en-US/ipadPro129-$(basename $f)"; done
           ls -la shots/en-US
 
       - name: Ngarko me fastlane

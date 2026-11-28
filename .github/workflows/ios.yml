@@ -144,6 +144,9 @@ jobs:
           pb NSPhotoLibraryUsageDescription string "Choose a photo for your profile or a trip post."
           pb NSCameraUsageDescription string "Take a photo for your profile or a trip post."
           pb ITSAppUsesNonExemptEncryption bool false
+          # Skema viaro:// që aplikacioni të rihapet pas hyrjes me Google ose Apple
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleURLTypes" $P 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string tips.vianto.app.auth" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string viaro" $P
           pb CFBundleDisplayName string Viaro
           npx cap sync ios
 
