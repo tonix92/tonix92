@@ -784,6 +784,7 @@
 
   /* ---------- Zbulo, planet e mia, profili, modalet ---------- */
   .pcard .badge{background:var(--navy)!important;color:#F6F0E5!important}
+  html[data-theme=dark] .pcard .badge{background:#2B3A4A!important;color:#F6F0E5!important}
   .pill{background:var(--surface-3)!important;color:var(--mut)!important}
   .pill.pub{background:color-mix(in srgb,var(--olive) 18%,var(--surface))!important;color:var(--olive)!important}
   .exbar input{margin:0}
@@ -4636,8 +4637,27 @@ async function migrateLocal() {
 function planCard(o) {
   const pub = o.is_public ? `<span class="pill pub">${t("b_public")}</span>` : o.local ? `<span class="pill">${t("b_local")}</span>` : `<span class="pill">${t("b_private")}</span>`;
   const meta = [o.country, o.author && view === "explore" ? t("by", o.author) : null, o.date, o.saves ? `⭐ ${o.saves}` : null].filter(Boolean).join(" · ");
-  return `<div class="pcard" onclick="${o.onclick}">${o.photo_url ? `<img class="thumb" src="${esc(o.photo_url)}" alt="" loading="lazy">` : `<div class="badge">${t("days_badge", o.days)}</div>`}
+  return `<div class="pcard" onclick="${o.onclick}">${o.photo_url ? `<img class="thumb" src="${esc(o.photo_url)}" alt="" loading="lazy">` : `<div class="badge" data-city="${esc(o.city || "")}">${t("days_badge", o.days)}</div>`}
     <div class="t"><b>${esc(o.city)} ${view === "mine" || (view === "profile" && o.mine) ? pub : ""}</b><small>${esc(o.title || "")}</small><br><small>${esc(meta)}</small></div>${o.likes ? `<span class="likes">❤️ ${o.likes}</span>` : ""}<span>›</span></div>`;
+}
+// Foto e qytetit te kartat e planeve (e njëjta si kopertina e planit: imazhi kryesor i faqes së qytetit në Wikipedia)
+let CPH = {}; try { CPH = JSON.parse(localStorage.getItem("viaro_cph1") || "{}"); } catch {}
+async function fillCardPhotos() {
+  const bs = [...document.querySelectorAll(".pcard .badge[data-city]")].filter(b => b.dataset.city);
+  if (!bs.length) return;
+  const need = [...new Set(bs.map(b => b.dataset.city))].filter(c => CPH[c] === undefined);
+  if (need.length && navigator.onLine) {
+    try {
+      const u = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=330&titles=${encodeURIComponent(need.slice(0, 50).join("|"))}`;
+      const q = (await (await fetch(u)).json()).query || {};
+      const fwd = new Map(); (q.normalized || []).concat(q.redirects || []).forEach(x => fwd.set(x.from, x.to));
+      const pages = {}; Object.values(q.pages || {}).forEach(p => pages[p.title] = p.thumbnail?.source || null);
+      need.slice(0, 50).forEach(c => { let x = c; for (let g = 0; g < 4 && fwd.has(x); g++) x = fwd.get(x); CPH[c] = pages[x] || null; });
+      try { localStorage.setItem("viaro_cph1", JSON.stringify(CPH)); } catch {}
+    } catch {}
+  }
+  bs.forEach(b => { const src = CPH[b.dataset.city]; if (!src || !b.isConnected) return;
+    const im = new Image(); im.className = "thumb"; im.alt = ""; im.referrerPolicy = "no-referrer"; im.onload = () => { if (b.isConnected) b.replaceWith(im); }; im.src = src; });
 }
 const fmtDate = d => new Date(d).toLocaleDateString(t("locale"), LANG === "sq" ? { day: "2-digit", month: "2-digit", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" });
 
@@ -4656,7 +4676,7 @@ async function loadMine() {
   }
   local.forEach(x => html += planCard({ city: x.plan.city?.name, country: x.plan.city?.country, days: x.plan.days.length, title: x.plan.title,
     local: true, date: fmtDate(x.savedAt), onclick: `openLocal('${x.localId}')` }));
-  html = offlineSection() + html; loadPpMini();
+  html = offlineSection() + html; loadPpMini(); setTimeout(fillCardPhotos, 0);
   box.innerHTML = html || `<div class="empty">${t("empty_mine")} <br><br><button class="btn2 pri" onclick="go('create')">${t("create_first")}</button></div>`;
 }
 
@@ -4802,6 +4822,7 @@ async function openProfile(id) {
   if (!isMe && isBlocked(id)) { document.getElementById("pfList").innerHTML = `<div class="empty">${esc(t("blk_is"))}<br><br><button class="btn2" onclick="unblockUser('${id}')">${esc(t("unblk_btn"))}</button></div>`; return; }
   document.getElementById("pfList").innerHTML = plans.map(r => planCard({ ...r, mine: isMe, date: fmtDate(r.created_at), onclick: `openById('${r.id}')` })).join("")
     || `<div class="empty">${t("pf_empty")}</div>`;
+  fillCardPhotos();
   if (isMe) { document.getElementById("pfNameIn").value = prof?.name || ""; document.getElementById("pfBioIn").value = prof?.bio || ""; }
 }
 function toggleEdit() { const e = document.getElementById("pfEdit"); e.style.display = e.style.display === "none" ? "block" : "none"; if (e.style.display === "block") avPrev(); }
