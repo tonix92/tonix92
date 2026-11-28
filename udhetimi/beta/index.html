@@ -1348,6 +1348,7 @@
   <div class="card hk" id="hkCard" style="display:none"></div>
   <div class="card bud" id="budCard" style="display:none"></div>
   <div class="card grp" id="grpCard" style="display:none"></div>
+  <div class="card alb" id="albCard" style="display:none"></div>
   <div class="card"><b data-i18n="tips"></b><ul class="tips" id="rTips"></ul><div id="rCost" style="color:var(--mut);font-size:14px"></div></div>
   <div class="card ptools"><b data-i18n="take_h"></b><div class="tbtns"><button class="btn2" onclick="printPlan()" data-i18n="pdf"></button><button class="btn2" onclick="openCal()" data-i18n="cal"></button><button class="btn2" id="offBtn"></button></div><div class="dhint" data-i18n="off_hint"></div></div>
   <div class="card cmts" id="cmtCard" style="display:none"><h3 class="cmth" id="cmtH"></h3><div id="cmtList"></div>
@@ -4419,6 +4420,7 @@ async function deleteAccount() {
   try {
     const { data: files } = await sb.storage.from("photos").list(user.id, { limit: 1000 });
     if (files?.length) await sb.storage.from("photos").remove(files.map(f => `${user.id}/${f.name}`));
+    await albPurgeMine();
     const { error } = await sb.rpc("delete_my_account");
     if (error) throw error;
     await sb.auth.signOut().catch(() => {});
@@ -4932,7 +4934,7 @@ function openPlanHeader() {
     : "";
   document.getElementById("rTips").innerHTML = (p.tips || []).map(x => `<li>${esc(x)}</li>`).join("");
   document.getElementById("rCost").textContent = p.cost_estimate ? "💶 " + p.cost_estimate : "";
-  renderBudget(); renderHikes(); renderOffBtn(); renderRem(); wxRefresh();
+  renderBudget(); renderHikes(); loadAlbum(); renderOffBtn(); renderRem(); wxRefresh();
   if (p.kind === "now" && p.weather) document.getElementById("rGroup").textContent = t("wx", p.weather.temp, p.weather.rain || p.weather.snow);
 }
 function renderTabs() {
@@ -6339,6 +6341,7 @@ async function copyPersonalize() {
 }
 async function deletePlan() {
   if (!confirmTap("del")) return;
+  if (row.id && isPlanOwner()) await albPurge(row.id);
   if (row.id) { const { error } = await sb.from("plans").delete().eq("id", row.id); if (error) return toast(t("err") + error.message); }
   if (row.localId) removeLocal(row.localId);
   cancelTripReminders(row);
@@ -7047,7 +7050,7 @@ async function initGroup() {
     await loadProposals();
     subscribeGroup(pid);
   }
-  renderGroup();
+  renderGroup(); if (alb.pid === row.id) renderAlbum();
 }
 async function loadProposals() {
   const { data: pr } = await sb.from("trip_proposals").select("id,user_id,author_name,day,place,note,status,created_at").eq("plan_id", row.id).order("created_at", { ascending: false }).limit(100);
@@ -7815,6 +7818,364 @@ async function rlShare(i) {
     if (navigator.share) return await navigator.share(d);
   } catch (e) { return; }
   try { await navigator.clipboard.writeText(d.url); toast(t("link_copied")); } catch {}
+}
+
+// ================== ALBUMI I UDHËTIMIT + VIDEOJA PËR INSTAGRAM / TIKTOK ==================
+Object.assign(I18N.sq, { al_h: "Albumi i udhëtimit", al_sub: "Shtoni fotot tuaja dhe të shokëve. I shohin vetëm anëtarët e këtij udhëtimi.", al_add: "📷 Shto foto", al_video: "🎬 Krijo videon", al_need: "Ruaje planin në llogari që të shtosh foto.", al_none: "Ende pa foto. Shto të parat, ose fto shokët te udhëtimi në grup.", al_noday: "Pa ditë", al_up: n => `Po ngarkohen ${n} foto…`, al_upok: n => `${n} foto u shtuan`, al_err: "Fotoja nuk u ngarkua: ", al_full: "Albumi është plot.", al_min: "Shto të paktën 3 foto për videon.", al_load: "Po përgatiten fotot…", al_rec: s => `Po krijohet videoja… ${s}`, al_keep: "Mbaje ekranin hapur deri në fund.", al_done: "Videoja është gati!", al_share: "Ndaj në Instagram / TikTok", al_save: "Shkarko videon", al_music: "Këshillë: muzikën shtoje direkt te Instagram ose TikTok.", al_move: "Kalo te", al_del: "Fshi foton", al_delq: "Ta fshij këtë foto?", al_by: a => `nga ${a}`, al_made: "Planifikuar me Viaro", al_novid: "Ky shfletues nuk mund të krijojë video. Provoje në aplikacionin Viaro ose në Chrome/Safari.", al_webm: "Videoja u ruajt si WebM. Për Instagram përdor aplikacionin Viaro ose Safari/Chrome në telefon.", al_n: n => `${n} foto` });
+Object.assign(I18N.en, { al_h: "Trip album", al_sub: "Add your photos and your friends'. Only members of this trip can see them.", al_add: "📷 Add photos", al_video: "🎬 Create video", al_need: "Save the plan to your account to add photos.", al_none: "No photos yet. Add the first ones, or invite friends to the group trip.", al_noday: "No day", al_up: n => `Uploading ${n} photo${n === 1 ? "" : "s"}…`, al_upok: n => `${n} photo${n === 1 ? "" : "s"} added`, al_err: "Photo not uploaded: ", al_full: "The album is full.", al_min: "Add at least 3 photos for the video.", al_load: "Preparing photos…", al_rec: s => `Creating your video… ${s}`, al_keep: "Keep the screen open until it's done.", al_done: "Your video is ready!", al_share: "Share to Instagram / TikTok", al_save: "Download video", al_music: "Tip: add music directly in Instagram or TikTok.", al_move: "Move to", al_del: "Delete photo", al_delq: "Delete this photo?", al_by: a => `by ${a}`, al_made: "Planned with Viaro", al_novid: "This browser can't create videos. Try the Viaro app or Chrome/Safari.", al_webm: "The video was saved as WebM. For Instagram, use the Viaro app or Safari/Chrome on your phone.", al_n: n => `${n} photo${n === 1 ? "" : "s"}` });
+Object.assign(I18N.de, { al_h: "Reisealbum", al_sub: "Füge deine Fotos und die deiner Freunde hinzu. Nur Mitglieder dieser Reise sehen sie.", al_add: "📷 Fotos hinzufügen", al_video: "🎬 Video erstellen", al_need: "Speichere den Plan in deinem Konto, um Fotos hinzuzufügen.", al_none: "Noch keine Fotos. Füge die ersten hinzu oder lade Freunde zur Gruppenreise ein.", al_noday: "Ohne Tag", al_up: n => `${n} Foto${n === 1 ? "" : "s"} werden hochgeladen…`, al_upok: n => `${n} Foto${n === 1 ? "" : "s"} hinzugefügt`, al_err: "Foto nicht hochgeladen: ", al_full: "Das Album ist voll.", al_min: "Füge mindestens 3 Fotos für das Video hinzu.", al_load: "Fotos werden vorbereitet…", al_rec: s => `Video wird erstellt… ${s}`, al_keep: "Lass den Bildschirm offen, bis es fertig ist.", al_done: "Dein Video ist fertig!", al_share: "Auf Instagram / TikTok teilen", al_save: "Video herunterladen", al_music: "Tipp: Musik direkt in Instagram oder TikTok hinzufügen.", al_move: "Verschieben nach", al_del: "Foto löschen", al_delq: "Dieses Foto löschen?", al_by: a => `von ${a}`, al_made: "Geplant mit Viaro", al_novid: "Dieser Browser kann keine Videos erstellen. Probiere die Viaro-App oder Chrome/Safari.", al_webm: "Das Video wurde als WebM gespeichert. Für Instagram nutze die Viaro-App oder Safari/Chrome auf dem Handy.", al_n: n => `${n} Foto${n === 1 ? "" : "s"}` });
+Object.assign(I18N.it, { al_h: "Album del viaggio", al_sub: "Aggiungi le tue foto e quelle dei tuoi amici. Solo i membri di questo viaggio possono vederle.", al_add: "📷 Aggiungi foto", al_video: "🎬 Crea video", al_need: "Salva il piano nel tuo account per aggiungere foto.", al_none: "Ancora nessuna foto. Aggiungi le prime o invita gli amici al viaggio di gruppo.", al_noday: "Senza giorno", al_up: n => `Caricamento di ${n} foto…`, al_upok: n => `${n} foto aggiunte`, al_err: "Foto non caricata: ", al_full: "L'album è pieno.", al_min: "Aggiungi almeno 3 foto per il video.", al_load: "Preparazione delle foto…", al_rec: s => `Creazione del video… ${s}`, al_keep: "Tieni lo schermo aperto fino alla fine.", al_done: "Il tuo video è pronto!", al_share: "Condividi su Instagram / TikTok", al_save: "Scarica il video", al_music: "Consiglio: aggiungi la musica direttamente su Instagram o TikTok.", al_move: "Sposta a", al_del: "Elimina foto", al_delq: "Eliminare questa foto?", al_by: a => `di ${a}`, al_made: "Pianificato con Viaro", al_novid: "Questo browser non può creare video. Prova l'app Viaro o Chrome/Safari.", al_webm: "Il video è stato salvato come WebM. Per Instagram usa l'app Viaro o Safari/Chrome sul telefono.", al_n: n => `${n} foto` });
+Object.assign(I18N.es, { al_h: "Álbum del viaje", al_sub: "Añade tus fotos y las de tus amigos. Solo los miembros de este viaje pueden verlas.", al_add: "📷 Añadir fotos", al_video: "🎬 Crear vídeo", al_need: "Guarda el plan en tu cuenta para añadir fotos.", al_none: "Aún no hay fotos. Añade las primeras o invita a tus amigos al viaje en grupo.", al_noday: "Sin día", al_up: n => `Subiendo ${n} foto${n === 1 ? "" : "s"}…`, al_upok: n => `${n} foto${n === 1 ? "" : "s"} añadida${n === 1 ? "" : "s"}`, al_err: "No se subió la foto: ", al_full: "El álbum está lleno.", al_min: "Añade al menos 3 fotos para el vídeo.", al_load: "Preparando las fotos…", al_rec: s => `Creando tu vídeo… ${s}`, al_keep: "Mantén la pantalla abierta hasta que termine.", al_done: "¡Tu vídeo está listo!", al_share: "Compartir en Instagram / TikTok", al_save: "Descargar vídeo", al_music: "Consejo: añade la música directamente en Instagram o TikTok.", al_move: "Mover a", al_del: "Eliminar foto", al_delq: "¿Eliminar esta foto?", al_by: a => `de ${a}`, al_made: "Planificado con Viaro", al_novid: "Este navegador no puede crear vídeos. Prueba la app Viaro o Chrome/Safari.", al_webm: "El vídeo se guardó como WebM. Para Instagram usa la app Viaro o Safari/Chrome en el móvil.", al_n: n => `${n} foto${n === 1 ? "" : "s"}` });
+Object.assign(I18N.fr, { al_h: "Album du voyage", al_sub: "Ajoute tes photos et celles de tes amis. Seuls les membres de ce voyage peuvent les voir.", al_add: "📷 Ajouter des photos", al_video: "🎬 Créer la vidéo", al_need: "Enregistre le plan dans ton compte pour ajouter des photos.", al_none: "Pas encore de photos. Ajoute les premières ou invite tes amis au voyage de groupe.", al_noday: "Sans jour", al_up: n => `Envoi de ${n} photo${n === 1 ? "" : "s"}…`, al_upok: n => `${n} photo${n === 1 ? " ajoutée" : "s ajoutées"}`, al_err: "Photo non envoyée : ", al_full: "L'album est plein.", al_min: "Ajoute au moins 3 photos pour la vidéo.", al_load: "Préparation des photos…", al_rec: s => `Création de ta vidéo… ${s}`, al_keep: "Garde l'écran ouvert jusqu'à la fin.", al_done: "Ta vidéo est prête !", al_share: "Partager sur Instagram / TikTok", al_save: "Télécharger la vidéo", al_music: "Astuce : ajoute la musique directement dans Instagram ou TikTok.", al_move: "Déplacer vers", al_del: "Supprimer la photo", al_delq: "Supprimer cette photo ?", al_by: a => `par ${a}`, al_made: "Planifié avec Viaro", al_novid: "Ce navigateur ne peut pas créer de vidéos. Essaie l'app Viaro ou Chrome/Safari.", al_webm: "La vidéo a été enregistrée en WebM. Pour Instagram, utilise l'app Viaro ou Safari/Chrome sur ton téléphone.", al_n: n => `${n} photo${n === 1 ? "" : "s"}` });
+Object.assign(I18N.uk, { al_h: "Альбом подорожі", al_sub: "Додавай свої фото й фото друзів. Їх бачать лише учасники цієї подорожі.", al_add: "📷 Додати фото", al_video: "🎬 Створити відео", al_need: "Збережи план в акаунті, щоб додавати фото.", al_none: "Поки немає фото. Додай перші або запроси друзів до групової подорожі.", al_noday: "Без дня", al_up: n => `Завантаження фото: ${n}…`, al_upok: n => `Додано фото: ${n}`, al_err: "Фото не завантажено: ", al_full: "Альбом заповнений.", al_min: "Додай щонайменше 3 фото для відео.", al_load: "Готуємо фото…", al_rec: s => `Створюємо відео… ${s}`, al_keep: "Не закривай екран до завершення.", al_done: "Твоє відео готове!", al_share: "Поділитися в Instagram / TikTok", al_save: "Завантажити відео", al_music: "Порада: музику додай прямо в Instagram або TikTok.", al_move: "Перемістити в", al_del: "Видалити фото", al_delq: "Видалити це фото?", al_by: a => `від ${a}`, al_made: "Сплановано з Viaro", al_novid: "Цей браузер не може створювати відео. Спробуй застосунок Viaro або Chrome/Safari.", al_webm: "Відео збережено у форматі WebM. Для Instagram використай застосунок Viaro або Safari/Chrome на телефоні.", al_n: n => `Фото: ${n}` });
+Object.assign(I18N.pl, { al_h: "Album podróży", al_sub: "Dodaj swoje zdjęcia i zdjęcia znajomych. Widzą je tylko uczestnicy tej podróży.", al_add: "📷 Dodaj zdjęcia", al_video: "🎬 Utwórz wideo", al_need: "Zapisz plan na koncie, aby dodawać zdjęcia.", al_none: "Brak zdjęć. Dodaj pierwsze albo zaproś znajomych do wyjazdu grupowego.", al_noday: "Bez dnia", al_up: n => `Przesyłanie zdjęć: ${n}…`, al_upok: n => `Dodano zdjęcia: ${n}`, al_err: "Nie przesłano zdjęcia: ", al_full: "Album jest pełny.", al_min: "Dodaj co najmniej 3 zdjęcia do wideo.", al_load: "Przygotowywanie zdjęć…", al_rec: s => `Tworzenie wideo… ${s}`, al_keep: "Nie zamykaj ekranu do końca.", al_done: "Twoje wideo jest gotowe!", al_share: "Udostępnij na Instagramie / TikToku", al_save: "Pobierz wideo", al_music: "Wskazówka: muzykę dodaj bezpośrednio na Instagramie lub TikToku.", al_move: "Przenieś do", al_del: "Usuń zdjęcie", al_delq: "Usunąć to zdjęcie?", al_by: a => `od ${a}`, al_made: "Zaplanowane z Viaro", al_novid: "Ta przeglądarka nie może tworzyć wideo. Spróbuj aplikacji Viaro lub Chrome/Safari.", al_webm: "Wideo zapisano jako WebM. Na Instagram użyj aplikacji Viaro lub Safari/Chrome na telefonie.", al_n: n => `Zdjęcia: ${n}` });
+Object.assign(I18N.hr, { al_h: "Album putovanja", al_sub: "Dodaj svoje fotografije i fotografije prijatelja. Vide ih samo članovi ovog putovanja.", al_add: "📷 Dodaj fotografije", al_video: "🎬 Napravi video", al_need: "Spremi plan na račun da bi dodao fotografije.", al_none: "Još nema fotografija. Dodaj prve ili pozovi prijatelje na grupno putovanje.", al_noday: "Bez dana", al_up: n => `Učitavanje fotografija: ${n}…`, al_upok: n => `Dodano fotografija: ${n}`, al_err: "Fotografija nije učitana: ", al_full: "Album je pun.", al_min: "Dodaj barem 3 fotografije za video.", al_load: "Pripremam fotografije…", al_rec: s => `Izrađujem video… ${s}`, al_keep: "Drži zaslon otvorenim do kraja.", al_done: "Tvoj video je spreman!", al_share: "Podijeli na Instagram / TikTok", al_save: "Preuzmi video", al_music: "Savjet: glazbu dodaj izravno na Instagramu ili TikToku.", al_move: "Premjesti u", al_del: "Izbriši fotografiju", al_delq: "Izbrisati ovu fotografiju?", al_by: a => `od ${a}`, al_made: "Isplanirano s Viaro", al_novid: "Ovaj preglednik ne može izraditi video. Probaj aplikaciju Viaro ili Chrome/Safari.", al_webm: "Video je spremljen kao WebM. Za Instagram koristi aplikaciju Viaro ili Safari/Chrome na mobitelu.", al_n: n => `Fotografija: ${n}` });
+
+(function () {
+  const s = document.createElement("style");
+  s.textContent = `
+  .alb .alh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .alb .alh b{font-size:17px}
+  .alb .albtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+  .alb .alday{margin:14px 0 6px;font-weight:700;font-size:14px;color:var(--mut)}
+  .alb .algrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  .alb .alth{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line,#ddd);border:0;padding:0;cursor:pointer}
+  .alb .alth img{width:100%;height:100%;object-fit:cover;display:block}
+  .alb .alth i{position:absolute;left:5px;bottom:5px;width:20px;height:20px;border-radius:50%;font:700 10px/20px system-ui;color:#fff;text-align:center;font-style:normal;border:1.5px solid #fff}
+  .alb .alprog{margin-top:8px;font-size:13px;color:var(--mut)}
+  .allb{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff}
+  .allb img{max-width:100%;max-height:72vh;border-radius:12px;object-fit:contain}
+  .allb .alinfo{margin:10px 0;font-size:14px;opacity:.9;text-align:center}
+  .allb .alact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .allb select,.allb button{border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff}
+  .allb select option{color:#000}
+  .allb .alx{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;width:38px;height:38px;padding:0;font-size:22px}
+  .alvid video{width:100%;max-height:60vh;border-radius:14px;background:#000;display:block;margin:10px 0}
+  .alvid .albar{height:6px;border-radius:3px;background:var(--line,#ddd);overflow:hidden;margin:14px 0 6px}
+  .alvid .albar b{display:block;height:100%;width:0;background:var(--terra,#C8202F);transition:width .3s}
+  `;
+  document.head.appendChild(s);
+})();
+
+let alb = { pid: null, rows: [], th: {}, busy: false, ch: null };
+
+function albOk() { return !!(sb && user && row && row.id && mode === "own" && plan && plan.kind !== "now"); }
+async function loadAlbum(force) {
+  const el = document.getElementById("albCard"); if (!el) return;
+  if (!sb || mode !== "own" || !plan || plan.kind === "now") { el.style.display = "none"; return; }
+  if (!user || !row.id) { el.style.display = row.localId && sb ? "block" : "none"; el.innerHTML = `<div class="alh"><b>📸 ${esc(t("al_h"))}</b></div><div class="dhint">${esc(t("al_need"))}</div>`; return; }
+  const pid = row.id;
+  if (alb.pid !== pid) {
+    if (alb.ch) { try { sb.removeChannel(alb.ch); } catch {} alb.ch = null; }
+    alb = { pid, rows: [], th: {}, busy: false, ch: null };
+    try { alb.ch = sb.channel("alb-" + pid).on("postgres_changes", { event: "*", schema: "public", table: "trip_photos", filter: "plan_id=eq." + pid }, () => { if (!alb.busy) loadAlbum(true); }).subscribe(); } catch {}
+  } else if (!force) { renderAlbum(); return; }
+  el.style.display = "block";
+  const { data, error } = await sb.from("trip_photos").select("id,user_id,path,day,stop,taken_at,created_at").eq("plan_id", pid).order("day", { ascending: true, nullsFirst: false }).order("taken_at", { ascending: true, nullsFirst: false }).order("created_at").limit(400);
+  if (row.id !== pid) return;
+  if (error) { el.style.display = "none"; return; }
+  alb.rows = data || [];
+  const need = alb.rows.map(r => thumbPath(r.path)).filter(p => !alb.th[p]);
+  if (need.length) {
+    const { data: su } = await sb.storage.from("trip").createSignedUrls(need, 3600 * 6);
+    (su || []).forEach(x => { if (x.signedUrl) alb.th[x.path] = x.signedUrl; });
+  }
+  renderAlbum();
+}
+const thumbPath = p => p.replace(/\.jpg$/, "_t.jpg");
+function albName(uid) {
+  if (user && uid === user.id) return displayName(user) || "?";
+  const m = (grp.members || []).find(x => x.user_id === uid); return m?.name || "?";
+}
+function renderAlbum(prog) {
+  const el = document.getElementById("albCard"); if (!el || !albOk()) return;
+  el.style.display = "block";
+  let h = `<div class="alh"><b>📸 ${esc(t("al_h"))}</b>${alb.rows.length ? `<small class="dhint" style="margin-left:auto">${esc(t("al_n", alb.rows.length))}</small>` : ""}</div><small class="dhint">${esc(t("al_sub"))}</small>`;
+  h += `<div class="albtns"><button class="btn2 pri" onclick="document.getElementById('albIn').click()">${esc(t("al_add"))}</button>${alb.rows.length ? `<button class="btn2" onclick="albVideo()">${esc(t("al_video"))}</button>` : ""}</div>`;
+  h += `<input type="file" id="albIn" accept="image/*" multiple hidden onchange="albAdd(this.files);this.value=''">`;
+  if (prog) h += `<div class="alprog">${esc(prog)}</div>`;
+  if (!alb.rows.length) h += `<div class="dhint" style="margin-top:8px">${esc(t("al_none"))}</div>`;
+  const groups = new Map();
+  alb.rows.forEach((r, i) => { const k = r.day || 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+  [...groups.keys()].sort((a, b) => (a || 99) - (b || 99)).forEach(k => {
+    const D = plan.days[k - 1];
+    h += `<div class="alday">${k ? esc(`${t("rl_day", k)}${D?.theme ? " · " + D.theme : ""}`) : esc(t("al_noday"))}</div><div class="algrid">`;
+    h += groups.get(k).map(i => { const r = alb.rows[i], u = alb.th[thumbPath(r.path)], nm = albName(r.user_id);
+      return `<button class="alth" onclick="albOpen(${i})" aria-label="${esc(r.stop || "")}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""}<i style="background:${avColor(r.user_id)}">${esc(initials(nm))}</i></button>`; }).join("");
+    h += `</div>`;
+  });
+  el.innerHTML = h;
+}
+
+// ---- EXIF: data e fotos dhe vendndodhja (vetëm JPEG) ----
+function exifRead(buf) {
+  try {
+    const v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return {};
+    let o = 2;
+    while (o < v.byteLength - 4) {
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const T = o + 10, le = v.getUint16(T) === 0x4949;
+        const u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+        const ifd = (p, want) => { const out = {}; const n = u16(p); for (let i = 0; i < n; i++) { const e = p + 2 + i * 12, tag = u16(e); if (want.includes(tag)) out[tag] = { type: u16(e + 2), cnt: u32(e + 4), off: e + 8 }; } return out; };
+        const str = en => { const p = en.cnt > 4 ? T + u32(en.off) : en.off; let s = ""; for (let i = 0; i < en.cnt - 1; i++) s += String.fromCharCode(v.getUint8(p + i)); return s; };
+        const rats = en => { const p = T + u32(en.off), a = []; for (let i = 0; i < en.cnt; i++) { const d = u32(p + i * 8 + 4); a.push(d ? u32(p + i * 8) / d : 0); } return a; };
+        const r = {}, i0 = ifd(T + u32(T + 4), [0x8769, 0x8825, 0x0132]);
+        let ds = "";
+        if (i0[0x8769]) { const ex = ifd(T + u32(i0[0x8769].off), [0x9003]); if (ex[0x9003]) ds = str(ex[0x9003]); }
+        if (!ds && i0[0x0132]) ds = str(i0[0x0132]);
+        const mm = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(ds);
+        if (mm) r.t = new Date(+mm[1], +mm[2] - 1, +mm[3], +mm[4], +mm[5], +mm[6]);
+        if (i0[0x8825]) {
+          const g = ifd(T + u32(i0[0x8825].off), [1, 2, 3, 4]);
+          if (g[2] && g[4]) {
+            const la = rats(g[2]), lo = rats(g[4]);
+            let lat = la[0] + la[1] / 60 + la[2] / 3600, lon = lo[0] + lo[1] / 60 + lo[2] / 3600;
+            if (g[1] && String.fromCharCode(v.getUint8(g[1].off)) === "S") lat = -lat;
+            if (g[3] && String.fromCharCode(v.getUint8(g[3].off)) === "W") lon = -lon;
+            if (Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) { r.lat = lat; r.lon = lon; }
+          }
+        }
+        return r;
+      }
+      if ((m & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch {}
+  return {};
+}
+const albDist = (a, b, c, d) => { const R = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+function albPlace(ex) {
+  let day = null, stop = null;
+  if (ex.t) { const ds = `${ex.t.getFullYear()}-${String(ex.t.getMonth() + 1).padStart(2, "0")}-${String(ex.t.getDate()).padStart(2, "0")}`; const i = plan.days.findIndex(d => d.date === ds); if (i >= 0) day = i + 1; }
+  if (ex.lat != null) {
+    let best = null;
+    plan.days.forEach((d, i) => { if (day && i !== day - 1) return; (d.stops || []).forEach(s => { if (s.lat == null || s.lon == null) return; const m = albDist(ex.lat, ex.lon, s.lat, s.lon); if (!best || m < best.m) best = { m, i, name: s.name }; }); });
+    if (best && best.m < 1500) { stop = best.name; if (!day) day = best.i + 1; }
+  }
+  if (!day) day = Math.min(plan.days.length, (curDay || 0) + 1) || null;
+  return { day, stop };
+}
+async function albShrink(file, max, q) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+    return { blob, w: c.width, h: c.height };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function albAdd(files) {
+  if (!albOk() || !files?.length) return;
+  const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/i.test(f.name)).slice(0, 30);
+  if (!list.length) return;
+  alb.busy = true; let ok = 0, n = 0;
+  const pid = row.id;
+  renderAlbum(t("al_up", list.length));
+  const one = async f => {
+    try {
+      const ex = /jpe?g/i.test(f.type) || /\.jpe?g$/i.test(f.name) ? exifRead(await f.slice(0, 262144).arrayBuffer()) : {};
+      const pl = albPlace(ex);
+      const big = await albShrink(f, 1600, .82), small = await albShrink(f, 420, .72);
+      const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+      const path = `${user.id}/${pid}/${id}.jpg`;
+      let up = await sb.storage.from("trip").upload(path, big.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+      if (up.error) throw up.error;
+      up = await sb.storage.from("trip").upload(thumbPath(path), small.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+      if (up.error) { sb.storage.from("trip").remove([path]).catch(() => {}); throw up.error; }
+      const { error } = await sb.from("trip_photos").insert({ plan_id: pid, user_id: user.id, path, day: pl.day, stop: pl.stop, taken_at: ex.t ? ex.t.toISOString() : null, lat: ex.lat ?? null, lon: ex.lon ?? null, w: big.w, h: big.h });
+      if (error) { sb.storage.from("trip").remove([path, thumbPath(path)]).catch(() => {}); throw error; }
+      ok++;
+    } catch (e) { toast(/album_full/.test(e?.message || "") ? t("al_full") : t("al_err") + (e?.message || e)); }
+    n++; if (row.id === pid) renderAlbum(t("al_up", list.length - n));
+  };
+  const q = list.slice(); await Promise.all([0, 1].map(async () => { while (q.length) await one(q.shift()); }));
+  alb.busy = false;
+  if (row.id === pid) { await loadAlbum(true); if (ok) toast(t("al_upok", ok)); }
+}
+async function albOpen(i) {
+  const r = alb.rows[i]; if (!r) return;
+  const { data } = await sb.storage.from("trip").createSignedUrl(r.path, 3600);
+  const can = user && (r.user_id === user.id || isPlanOwner());
+  const d = document.createElement("div"); d.className = "allb"; d.id = "albLb";
+  d.innerHTML = `<button class="alx" onclick="albClose()" aria-label="×">×</button>
+    <img src="${esc(data?.signedUrl || alb.th[thumbPath(r.path)] || "")}" alt="">
+    <div class="alinfo">${esc([r.stop, t("al_by", albName(r.user_id)), r.taken_at ? fmtDate(r.taken_at) : ""].filter(Boolean).join(" · "))}</div>
+    <div class="alact"><select aria-label="${esc(t("al_move"))}" onchange="albMove('${r.id}',this.value)"><option value="">${esc(t("al_noday"))}</option>${plan.days.map((x, k) => `<option value="${k + 1}"${r.day === k + 1 ? " selected" : ""}>${esc(t("al_move"))}: ${esc(t("rl_day", k + 1))}</option>`).join("")}</select>
+    ${can ? `<button onclick="albDel('${r.id}')">🗑 ${esc(t("al_del"))}</button>` : ""}</div>`;
+  d.addEventListener("click", e => { if (e.target === d) albClose(); });
+  document.body.appendChild(d);
+}
+function albClose() { document.getElementById("albLb")?.remove(); }
+async function albMove(id, v) {
+  const { error } = await sb.from("trip_photos").update({ day: v ? +v : null }).eq("id", id);
+  if (error) return toast(t("err") + error.message);
+  albClose(); loadAlbum(true);
+}
+async function albDel(id) {
+  const r = alb.rows.find(x => x.id === id); if (!r || !confirm(t("al_delq"))) return;
+  const { error } = await sb.from("trip_photos").delete().eq("id", id);
+  if (error) return toast(t("err") + error.message);
+  sb.storage.from("trip").remove([r.path, thumbPath(r.path)]).catch(() => {});
+  albClose(); loadAlbum(true);
+}
+// Pronari fshin planin: hiqen edhe fotot e albumit
+async function albPurge(pid) {
+  try {
+    const { data } = await sb.from("trip_photos").select("path").eq("plan_id", pid).limit(400);
+    const ps = (data || []).flatMap(r => [r.path, thumbPath(r.path)]);
+    for (let i = 0; i < ps.length; i += 100) await sb.storage.from("trip").remove(ps.slice(i, i + 100));
+  } catch {}
+}
+// Fshirja e llogarisë: hiqen të gjitha fotot e mia në të gjitha udhëtimet
+async function albPurgeMine() {
+  try {
+    const { data } = await sb.from("trip_photos").select("path").eq("user_id", user.id).limit(2000);
+    const ps = (data || []).flatMap(r => [r.path, thumbPath(r.path)]);
+    for (let i = 0; i < ps.length; i += 100) await sb.storage.from("trip").remove(ps.slice(i, i + 100));
+  } catch {}
+}
+
+// ---- Videoja 9:16 (1080×1920) ----
+function albMime() {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+  for (const m of ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {} }
+  return null;
+}
+function albModal(html) {
+  let bg = document.getElementById("albVBg");
+  if (!bg) { bg = document.createElement("div"); bg.className = "modal-bg"; bg.id = "albVBg"; bg.innerHTML = `<div class="modal alvid" id="albVBody"></div>`; document.body.appendChild(bg); }
+  document.getElementById("albVBody").innerHTML = html; openModal("albVBg");
+}
+async function albVideo() {
+  if (alb.rows.length < 3) return toast(t("al_min"));
+  const mime = albMime(); if (!mime) return toast(t("al_novid"));
+  const sorted = alb.rows.slice().sort((a, b) => (a.day || 99) - (b.day || 99) || String(a.taken_at || a.created_at).localeCompare(String(b.taken_at || b.created_at)));
+  const MAX = 15, pick = sorted.length <= MAX ? sorted : Array.from({ length: MAX }, (_, k) => sorted[Math.round(k * (sorted.length - 1) / (MAX - 1))]);
+  albModal(`<h3>🎬 ${esc(t("al_video"))}</h3><div class="albar"><b id="albBar"></b></div><div class="dhint" id="albMsg">${esc(t("al_load"))}</div><div class="dhint">${esc(t("al_keep"))}</div>`);
+  const bar = p => { const b = document.getElementById("albBar"); if (b) b.style.width = Math.round(p * 100) + "%"; };
+  const msg = s => { const m = document.getElementById("albMsg"); if (m) m.textContent = s; };
+  // Ngarko fotot
+  const { data: su } = await sb.storage.from("trip").createSignedUrls(pick.map(r => r.path), 3600);
+  const imgs = [];
+  for (let k = 0; k < pick.length; k++) {
+    try { const b = await (await fetch(su[k].signedUrl)).blob(); imgs.push({ r: pick[k], bmp: await createImageBitmap(b) }); } catch {}
+    bar(.3 * (k + 1) / pick.length);
+  }
+  if (imgs.length < 3) { closeModal("albVBg"); return toast(t("al_min")); }
+  let logo = null; try { logo = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(VIARO_LOGO_SVG); }); } catch {}
+  // Skenari
+  const W = 1080, H = 1920, X = 0.4, segs = [];
+  const names = [...new Set(alb.rows.map(r => albName(r.user_id)).filter(n => n && n !== "?"))].slice(0, 4);
+  segs.push({ k: "intro", d: 2.8, img: imgs[0].bmp });
+  let lastDay = -1;
+  imgs.forEach((o, n) => {
+    const dy = o.r.day || 0;
+    if (dy !== lastDay && dy) { const D = plan.days[dy - 1] || {}; segs.push({ k: "day", d: 1.5, day: dy, theme: D.theme || D.area || "", stops: (D.stops || []).filter(s => s.lat != null && s.lon != null), img: o.bmp }); lastDay = dy; }
+    segs.push({ k: "photo", d: 1.7, img: o.bmp, cap: o.r.stop || "", day: dy, n });
+  });
+  segs.push({ k: "outro", d: 3.2, imgs: imgs.slice(0, 4).map(o => o.bmp) });
+  let acc = 0; segs.forEach(s => { s.t0 = acc; acc += s.d; }); const TOTAL = acc;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+  const cover = (img, sc, dx, dy) => { const k = Math.max(W / img.width, H / img.height) * sc, w = img.width * k, h = img.height * k; x.drawImage(img, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h); };
+  const shade = (a, b) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.35, "rgba(0,0,0,0)"); g.addColorStop(.55, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${b})`); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+  const txt = (s, X0, Y, font, col, al) => { x.font = font; x.fillStyle = col || "#fff"; x.textAlign = al || "left"; x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 18; x.fillText(s, X0, Y); x.shadowBlur = 0; };
+  const fit = (s, maxW, font) => { x.font = font; if (x.measureText(s).width <= maxW) return s; while (s.length > 1 && x.measureText(s + "…").width > maxW) s = s.slice(0, -1); return s + "…"; };
+  const city = plan.city?.name || row.city || "";
+  const brand = () => { if (logo) x.drawImage(logo, 60, 70, 64, 64); txt("viaro", 140, 118, "700 40px system-ui,-apple-system,sans-serif"); };
+  function draw(s, lt) {
+    const p = lt / s.d;
+    if (s.k === "intro") {
+      cover(s.img, 1.05 + .1 * p, 0, -30 * p); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(0, 0, W, H); shade(.4, .85);
+      const a = ease(lt / .8); x.globalAlpha *= a;
+      txt(fit(city, W - 120, "700 150px Georgia,serif"), 60, H - 430 + 40 * (1 - a), "700 150px Georgia,serif");
+      txt(t("days_n", plan.days.length), 60, H - 340, "600 54px system-ui,-apple-system,sans-serif");
+      if (names.length) txt(fit(names.join(", "), W - 120, "500 44px system-ui,-apple-system,sans-serif"), 60, H - 270, "500 44px system-ui,-apple-system,sans-serif", "rgba(255,255,255,.9)");
+      const d0 = plan.days[0]?.date, d1 = plan.days[plan.days.length - 1]?.date;
+      if (d0) txt(d1 && d1 !== d0 ? `${fmtDate(d0)} – ${fmtDate(d1)}` : fmtDate(d0), 60, H - 205, "500 40px system-ui,-apple-system,sans-serif", "rgba(255,255,255,.8)");
+      brand();
+    } else if (s.k === "day") {
+      cover(s.img, 1.25, 0, 0); x.fillStyle = "rgba(15,20,30,.72)"; x.fillRect(0, 0, W, H);
+      const pts = s.stops;
+      if (pts.length >= 2) {
+        const la = pts.map(q => q.lat), lo = pts.map(q => q.lon), kk = Math.cos((Math.min(...la) + Math.max(...la)) / 2 * Math.PI / 180);
+        const x0 = Math.min(...lo) * kk, x1 = Math.max(...lo) * kk, y0 = Math.min(...la), y1 = Math.max(...la), BOX = 640;
+        const sc = BOX / Math.max(x1 - x0, y1 - y0, 1e-4), ox = (W - (x1 - x0) * sc) / 2, oy = 380 + (BOX - (y1 - y0) * sc) / 2;
+        const P = pts.map(q => [(q.lon * kk - x0) * sc + ox, (y1 - q.lat) * sc + oy]);
+        const L = P.reduce((a, q, k) => k ? a + Math.hypot(q[0] - P[k - 1][0], q[1] - P[k - 1][1]) : 0, 0), want = L * ease(p * 1.4);
+        x.strokeStyle = "#fff"; x.lineWidth = 9; x.lineCap = x.lineJoin = "round"; x.beginPath(); x.moveTo(P[0][0], P[0][1]);
+        let run = 0; for (let k = 1; k < P.length; k++) { const sl = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); if (run + sl <= want) { x.lineTo(P[k][0], P[k][1]); run += sl; } else { const f = (want - run) / sl; x.lineTo(P[k - 1][0] + (P[k][0] - P[k - 1][0]) * f, P[k - 1][1] + (P[k][1] - P[k - 1][1]) * f); break; } }
+        x.stroke();
+        P.forEach(q => { x.fillStyle = "#EF4D5C"; x.beginPath(); x.arc(q[0], q[1], 16, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = "#fff"; x.stroke(); });
+      }
+      const a = ease(lt / .5);
+      txt(t("rl_day", s.day), W / 2, 1300 + 30 * (1 - a), "700 130px Georgia,serif", `rgba(255,255,255,${a})`, "center");
+      if (s.theme) txt(fit(s.theme, W - 140, "500 50px system-ui,-apple-system,sans-serif"), W / 2, 1390, "500 50px system-ui,-apple-system,sans-serif", `rgba(255,255,255,${.9 * a})`, "center");
+      brand();
+    } else if (s.k === "photo") {
+      const dir = s.n % 2 ? 1 : -1; cover(s.img, 1.04 + .12 * p, dir * 40 * p, -20 * p); shade(.35, .7);
+      if (s.day) txt(t("rl_day", s.day), 60, H - 250, "600 46px system-ui,-apple-system,sans-serif", "rgba(255,255,255,.85)");
+      if (s.cap) txt(fit(s.cap, W - 120, "700 76px Georgia,serif"), 60, H - 160, "700 76px Georgia,serif");
+      brand(); txt(city, W - 60, 118, "600 40px system-ui,-apple-system,sans-serif", "#fff", "right");
+    } else if (s.k === "outro") {
+      const g = s.imgs, cw = W / 2, ch = H / 2;
+      g.forEach((im, k) => { x.save(); x.beginPath(); x.rect((k % 2) * cw, Math.floor(k / 2) * ch, cw, ch); x.clip(); const kk = Math.max(cw / im.width, ch / im.height) * (1.05 + .08 * p), w = im.width * kk, h = im.height * kk; x.drawImage(im, (k % 2) * cw + (cw - w) / 2, Math.floor(k / 2) * ch + (ch - h) / 2, w, h); x.restore(); });
+      x.fillStyle = `rgba(12,14,20,${.55 + .3 * ease(p * 1.5)})`; x.fillRect(0, 0, W, H);
+      const a = ease((lt - .3) / .7);
+      if (logo) { x.save(); x.globalAlpha *= a; x.drawImage(logo, W / 2 - 110, 640, 220, 220); x.restore(); }
+      txt("Viaro", W / 2, 1010, "700 120px Georgia,serif", `rgba(255,255,255,${a})`, "center");
+      txt(t("al_made"), W / 2, 1100, "500 52px system-ui,-apple-system,sans-serif", `rgba(255,255,255,${.9 * a})`, "center");
+      txt("App Store · Google Play", W / 2, 1180, "500 40px system-ui,-apple-system,sans-serif", `rgba(255,255,255,${.75 * a})`, "center");
+    }
+  }
+  function frame(tm) {
+    x.globalAlpha = 1; x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+    const i = segs.findIndex(s => tm < s.t0 + s.d), si = i < 0 ? segs.length - 1 : i, s = segs[si], lt = tm - s.t0;
+    if (si > 0 && lt < X) { x.globalAlpha = 1; draw(segs[si - 1], segs[si - 1].d + lt); x.globalAlpha = ease(lt / X); draw(s, lt); x.globalAlpha = 1; }
+    else draw(s, lt);
+  }
+  // Regjistrimi (kanvasi shfaqet si parapamje, që shfletuesi ta regjistrojë me siguri)
+  c.style.cssText = "width:100%;max-height:46vh;object-fit:contain;border-radius:14px;background:#000;display:block;margin-top:10px";
+  document.getElementById("albVBody")?.appendChild(c);
+  frame(0);
+  const stream = c.captureStream(30), chunks = [];
+  let rec; try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 }); } catch { rec = new MediaRecorder(stream); }
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => { rec.onstop = r; });
+  rec.start(250);
+  const t0 = performance.now();
+  await new Promise(res => {
+    const loop = () => {
+      const tm = (performance.now() - t0) / 1000;
+      frame(Math.min(tm, TOTAL - .001));
+      bar(.3 + .7 * Math.min(1, tm / TOTAL)); msg(t("al_rec", Math.max(0, Math.ceil(TOTAL - tm)) + "s"));
+      if (tm >= TOTAL) return res(); requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  rec.stop(); await done; stream.getTracks().forEach(tr => tr.stop());
+  const type = (rec.mimeType || mime).split(";")[0], ext = /mp4/.test(type) ? "mp4" : "webm";
+  const blob = new Blob(chunks, { type });
+  const name = `viaro-${(city || "trip").toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.${ext}`;
+  const url = URL.createObjectURL(blob);
+  albV = { blob, name, url };
+  albModal(`<h3>✅ ${esc(t("al_done"))}</h3><video src="${url}" controls playsinline loop autoplay muted></video>
+    <button class="go" onclick="albShareV()">📤 ${esc(t("al_share"))}</button>
+    <a class="go sec" href="${url}" download="${esc(name)}" style="display:block;text-align:center;text-decoration:none">⬇️ ${esc(t("al_save"))}</a>
+    <div class="dhint" style="margin-top:8px">${esc(t("al_music"))}${ext === "webm" ? "<br>" + esc(t("al_webm")) : ""}</div>
+    <button class="go sec" onclick="closeModal('albVBg')">OK</button>`);
+}
+let albV = null;
+async function albShareV() {
+  if (!albV) return;
+  const title = plan?.title || "Viaro";
+  if (isNative()) { try { if (await shareFile(albV.name, albV.blob, title)) return; } catch {} }
+  const file = new File([albV.blob], albV.name, { type: albV.blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = albV.url; a.download = albV.name; document.body.appendChild(a); a.click(); a.remove();
 }
 
 // ================== NJOFTIMET ==================
