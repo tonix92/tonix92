@@ -1247,6 +1247,7 @@
 
 <!-- ============ KRIJO ============ -->
 <section class="view on" id="v-create">
+  <div id="tripCd" style="display:none"></div>
   <div class="hero wz-hero">
     <h1 data-i18n="h_where"></h1>
     <p class="lead" data-i18n="lead"></p>
@@ -4271,6 +4272,7 @@ function go(v) {
   if (v !== "plan") setUrlPlan(null);
   if (v === "mine") loadMine();
   if (v === "explore") loadExplore();
+  if (v === "create" && typeof loadCountdown === "function") loadCountdown();
   if (v !== "profile") setUrlParam("u", null);
   window.scrollTo({ top: 0 });
 }
@@ -4299,6 +4301,7 @@ async function loadMyProfile() {
   myProfile = data; AVS.set(user.id, data.avatar_url || null); refreshAcct();
   pushAfterLogin();
   await loadBlocks();
+  loadCountdown();
   if (view === "explore") loadExplore();
 }
 function refreshAcct() {
@@ -5246,11 +5249,15 @@ async function scheduleTripReminders(p, r, ask) {
     const b = planRemId(r), city = p.city?.name || p.request?.city || "", now = new Date(), extra = { rid: r?.id || null, lid: r?.localId || null }, list = [];
     const eve = remAt(days[0].date, 19); eve.setDate(eve.getDate() - 1);
     if (eve > now) list.push({ id: b, title: t("rem_eve_t", city), body: t("rem_eve_b", p.days.length, remFirst(days[0])), schedule: { at: eve, allowWhileIdle: true }, extra });
-    days.slice(0, 30).forEach((d, i) => {
+    const d0 = remAt(days[0].date, 10), pre = (k, ttl, body) => { const at = new Date(d0); at.setDate(at.getDate() - k); if (at > now) list.push({ id: b + (k === 7 ? 29 : 30), title: ttl, body, schedule: { at, allowWhileIdle: true }, extra }); };
+    const book = [...new Set((p.days || []).flatMap(d => (d.stops || []).filter(x => x.fee === "yes" && x.type !== "meal" && x.name).map(x => x.name)))].slice(0, 3);
+    pre(7, t("rem_w_t", 7, city), book.length ? t("rem_w_b", book.join(", ")) : t("rem_w_b0"));
+    pre(3, t("rem_3_t", city), t("rem_3_b") + wxRemTxt(p, days[0].date));
+    days.slice(0, 28).forEach((d, i) => {
       const first = (d.stops || []).find(x => x.start)?.start || "09:00";
       let [hh, mm] = first.split(":").map(Number); hh -= 1; if (hh < 6) { hh = 6; mm = 0; }
       const at = remAt(d.date, hh, mm);
-      if (at > now) list.push({ id: b + 1 + i, title: t("rem_day_t", d.day || i + 1, city), body: t("rem_day_b", d.theme || "", remFirst(d)) + wxRemTxt(p, d.date), schedule: { at, allowWhileIdle: true }, extra });
+      if (at > now) list.push({ id: b + 1 + i, title: t("rem_day_t", d.day || i + 1, city), body: t("rem_day_b", d.theme || "", remFirst(d)) + wxRemTxt(p, d.date), schedule: { at, allowWhileIdle: true }, extra: { ...extra, day: p.days.indexOf(d) } });
     });
     if (list.length) await LN.schedule({ notifications: list });
     return list.length;
@@ -5276,7 +5283,8 @@ async function setRem(v) {
 }
 if (window.Capacitor?.isNativePlatform?.()) window.Capacitor?.Plugins?.LocalNotifications?.addListener?.("localNotificationActionPerformed", e => {
   const x = e?.notification?.extra || {};
-  if (x.rid) openById(x.rid); else if (x.lid) openLocal(x.lid);
+  const go = x.rid ? openById(x.rid) : x.lid ? Promise.resolve(openLocal(x.lid)) : null;
+  if (go && Number.isInteger(x.day) && x.day >= 0) go.then(() => setTimeout(() => { try { selectDay(x.day); } catch {} }, 300));
 });
 // ---- Moti real për ditët e planit (Open-Meteo, falas, pa çelës) ----
 Object.assign(I18N.sq, { wx_rain_at: h => `🌧 Pritet shi nga ora ${h}.`, wx_rain_day: "🌧 Pritet shi gjatë ditës.", wx_hot: n => `🥵 Ditë e nxehtë, deri në ${n}°.`, wx_cold: n => `🥶 Ditë e ftohtë, maksimumi ${n}°.`, wx_fix: "Përshtate ditën", wx_src: "Parashikimi: Open-Meteo", wx_rem: (e, a, b) => ` · ${e} ${a}–${b}°` });
@@ -8409,6 +8417,82 @@ function gameLoop() {
 }
 function closeGame() { cancelAnimationFrame(GM.raf); document.getElementById("gmO")?.classList.remove("on"); document.documentElement.classList.remove("gmopen"); }
 
+// ================== NUMËRIMI MBRAPSHT + KUJTESAT PARA UDHËTIMIT ==================
+Object.assign(I18N.sq, { cd_soon: (c, n) => `${c}: edhe ${n} ditë ✈️`, cd_tom: c => `Nesër nisesh për ${c}! ✈️`, cd_now: (c, d) => `Dita ${d} në ${c} 📍`, cd_open: "Hap planin", cd_today: "Shiko ditën e sotme", rem_w_t: (n, c) => `Edhe ${n} ditë deri në ${c} ✈️`, rem_w_b: l => `Rezervo biletat paraprakisht: ${l}`, rem_w_b0: "Shiko planin dhe fto shokët te udhëtimi.", rem_3_t: c => `Edhe 3 ditë: ${c} 🎒`, rem_3_b: "Kontrollo motin dhe përgatit çantën." });
+Object.assign(I18N.en, { cd_soon: (c, n) => `${c}: ${n} day${n === 1 ? "" : "s"} to go ✈️`, cd_tom: c => `You leave for ${c} tomorrow! ✈️`, cd_now: (c, d) => `Day ${d} in ${c} 📍`, cd_open: "Open plan", cd_today: "See today", rem_w_t: (n, c) => `${n} days until ${c} ✈️`, rem_w_b: l => `Book tickets in advance: ${l}`, rem_w_b0: "Check your plan and invite friends to the trip.", rem_3_t: c => `3 days to go: ${c} 🎒`, rem_3_b: "Check the weather and pack your bag." });
+Object.assign(I18N.de, { cd_soon: (c, n) => `${c}: noch ${n} Tag${n === 1 ? "" : "e"} ✈️`, cd_tom: c => `Morgen geht's nach ${c}! ✈️`, cd_now: (c, d) => `Tag ${d} in ${c} 📍`, cd_open: "Plan öffnen", cd_today: "Heute ansehen", rem_w_t: (n, c) => `Noch ${n} Tage bis ${c} ✈️`, rem_w_b: l => `Tickets vorab buchen: ${l}`, rem_w_b0: "Schau dir deinen Plan an und lade Freunde zur Reise ein.", rem_3_t: c => `Noch 3 Tage: ${c} 🎒`, rem_3_b: "Wetter checken und Koffer packen." });
+Object.assign(I18N.it, { cd_soon: (c, n) => `${c}: mancano ${n} giorn${n === 1 ? "o" : "i"} ✈️`, cd_tom: c => `Domani parti per ${c}! ✈️`, cd_now: (c, d) => `Giorno ${d} a ${c} 📍`, cd_open: "Apri il piano", cd_today: "Vedi oggi", rem_w_t: (n, c) => `Mancano ${n} giorni a ${c} ✈️`, rem_w_b: l => `Prenota i biglietti in anticipo: ${l}`, rem_w_b0: "Controlla il piano e invita gli amici al viaggio.", rem_3_t: c => `Mancano 3 giorni: ${c} 🎒`, rem_3_b: "Controlla il meteo e prepara la valigia." });
+Object.assign(I18N.es, { cd_soon: (c, n) => `${c}: faltan ${n} día${n === 1 ? "" : "s"} ✈️`, cd_tom: c => `¡Mañana sales hacia ${c}! ✈️`, cd_now: (c, d) => `Día ${d} en ${c} 📍`, cd_open: "Abrir plan", cd_today: "Ver hoy", rem_w_t: (n, c) => `Faltan ${n} días para ${c} ✈️`, rem_w_b: l => `Reserva las entradas con antelación: ${l}`, rem_w_b0: "Revisa tu plan e invita a tus amigos al viaje.", rem_3_t: c => `Faltan 3 días: ${c} 🎒`, rem_3_b: "Mira el tiempo y prepara la maleta." });
+Object.assign(I18N.fr, { cd_soon: (c, n) => `${c} : encore ${n} jour${n === 1 ? "" : "s"} ✈️`, cd_tom: c => `Demain tu pars pour ${c} ! ✈️`, cd_now: (c, d) => `Jour ${d} à ${c} 📍`, cd_open: "Ouvrir le plan", cd_today: "Voir aujourd'hui", rem_w_t: (n, c) => `Plus que ${n} jours avant ${c} ✈️`, rem_w_b: l => `Réserve tes billets à l'avance : ${l}`, rem_w_b0: "Regarde ton plan et invite tes amis au voyage.", rem_3_t: c => `Plus que 3 jours : ${c} 🎒`, rem_3_b: "Vérifie la météo et prépare ta valise." });
+Object.assign(I18N.uk, { cd_soon: (c, n) => `${c}: ще ${n} ${P3(n, "день", "дні", "днів")} ✈️`, cd_tom: c => `Завтра вирушаєш до ${c}! ✈️`, cd_now: (c, d) => `День ${d} у ${c} 📍`, cd_open: "Відкрити план", cd_today: "Сьогоднішній день", rem_w_t: (n, c) => `Ще ${n} днів до ${c} ✈️`, rem_w_b: l => `Забронюй квитки заздалегідь: ${l}`, rem_w_b0: "Переглянь план і запроси друзів до поїздки.", rem_3_t: c => `Ще 3 дні: ${c} 🎒`, rem_3_b: "Перевір погоду та збери валізу." });
+Object.assign(I18N.pl, { cd_soon: (c, n) => `${c}: jeszcze ${n} ${PP(n, "dzień", "dni", "dni")} ✈️`, cd_tom: c => `Jutro wyjeżdżasz do ${c}! ✈️`, cd_now: (c, d) => `Dzień ${d} w ${c} 📍`, cd_open: "Otwórz plan", cd_today: "Zobacz dzisiejszy dzień", rem_w_t: (n, c) => `Jeszcze ${n} dni do ${c} ✈️`, rem_w_b: l => `Zarezerwuj bilety wcześniej: ${l}`, rem_w_b0: "Sprawdź plan i zaproś znajomych do podróży.", rem_3_t: c => `Jeszcze 3 dni: ${c} 🎒`, rem_3_b: "Sprawdź pogodę i spakuj walizkę." });
+Object.assign(I18N.hr, { cd_soon: (c, n) => `${c}: još ${n} ${P3(n, "dan", "dana", "dana")} ✈️`, cd_tom: c => `Sutra putuješ u ${c}! ✈️`, cd_now: (c, d) => `Dan ${d} u ${c} 📍`, cd_open: "Otvori plan", cd_today: "Pogledaj današnji dan", rem_w_t: (n, c) => `Još ${n} dana do ${c} ✈️`, rem_w_b: l => `Rezerviraj ulaznice unaprijed: ${l}`, rem_w_b0: "Pogledaj plan i pozovi prijatelje na putovanje.", rem_3_t: c => `Još 3 dana: ${c} 🎒`, rem_3_b: "Provjeri vrijeme i spakiraj kofer." });
+
+(function () {
+  const s = document.createElement("style");
+  s.textContent = `
+  .tcd{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 16px;border-radius:18px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#214F78,#C8202F);box-shadow:0 10px 24px -14px rgba(0,0,0,.6);border:0;width:100%;text-align:left;font:inherit}
+  .tcd .tn{flex:none;width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:24px;line-height:1}
+  .tcd .tn small{font-size:10px;font-weight:700;opacity:.9;margin-top:3px;text-transform:none}
+  .tcd b{display:block;font-size:16.5px}
+  .tcd span{font-size:13px;opacity:.9}
+  `;
+  document.head.appendChild(s);
+})();
+
+const cdDay = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+const cdToday = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+let cdTrip = null, cdSched = false;
+// Udhëtimi më i afërt (që po ndodh tani ose fillon së shpejti): nga llogaria + planet lokale
+async function loadCountdown() {
+  const el = document.getElementById("tripCd"); if (!el) return;
+  const today = cdToday(), all = [];
+  try {
+    if (sb && user) {
+      const { data } = await sb.from("plans").select("id,city,days,d0:data->days->0->>date").eq("user_id", user.id).not("data->days->0->>date", "is", null).order("created_at", { ascending: false }).limit(40);
+      (data || []).forEach(r => all.push({ id: r.id, city: r.city, n: r.days || 1, d0: r.d0 }));
+      const { data: mem } = await sb.from("trip_members").select("plan_id").eq("user_id", user.id).limit(20);
+      const ids = (mem || []).map(m => m.plan_id).filter(id => !all.some(a => a.id === id));
+      if (ids.length) { const { data: gp } = await sb.from("plans").select("id,city,days,d0:data->days->0->>date").in("id", ids); (gp || []).forEach(r => r.d0 && all.push({ id: r.id, city: r.city, n: r.days || 1, d0: r.d0 })); }
+    }
+  } catch {}
+  localList().forEach(x => { const d0 = x.plan?.days?.[0]?.date; if (d0) all.push({ lid: x.localId, city: x.plan.city?.name || x.plan.request?.city || "", n: x.plan.days.length, d0 }); });
+  const up = all.filter(a => /^\d{4}-\d{2}-\d{2}$/.test(a.d0 || "")).map(a => { const s = cdDay(a.d0), e = new Date(s); e.setDate(e.getDate() + a.n - 1); return { ...a, s, e }; })
+    .filter(a => a.e >= today && (a.s - today) / 864e5 <= 120).sort((a, b) => a.s - b.s);
+  cdTrip = up[0] || null;
+  renderCountdown();
+  if (!cdSched && window.Capacitor?.isNativePlatform?.()) { cdSched = true; setTimeout(() => cdReschedule(up.slice(0, 4)).catch(() => {}), 1500); }
+}
+function renderCountdown() {
+  const el = document.getElementById("tripCd"); if (!el) return;
+  const a = cdTrip; if (!a) { el.style.display = "none"; el.innerHTML = ""; return; }
+  const today = cdToday(), left = Math.round((a.s - today) / 864e5), city = a.city || "";
+  let big, small, title, sub;
+  if (left > 1) { big = left; small = t("days_n", left).replace(/^\d+\s*/, ""); title = t("cd_soon", city, left); sub = t("cd_open"); }
+  else if (left === 1) { big = "1"; small = t("days_n", 1).replace(/^\d+\s*/, ""); title = t("cd_tom", city); sub = t("cd_open"); }
+  else { const d = Math.round((today - a.s) / 864e5) + 1; big = "📍"; small = t("rl_day", d); title = t("cd_now", city, d); sub = t("cd_today"); }
+  el.innerHTML = `<button type="button" class="tcd" onclick="cdOpen()"><span class="tn">${esc(String(big))}<small>${esc(small)}</small></span><span><b>${esc(title)}</b><span>${esc(sub)} →</span></span></button>`;
+  el.style.display = "block";
+}
+async function cdOpen() {
+  const a = cdTrip; if (!a) return;
+  const d = Math.round((cdToday() - a.s) / 864e5);
+  if (a.id) await openById(a.id); else if (a.lid) openLocal(a.lid);
+  if (d >= 0 && d < a.n && typeof selectDay === "function") setTimeout(() => selectDay(d), 300);
+}
+// Në aplikacion: rifresko kujtesat e udhëtimeve të ardhshme sa herë hapet aplikacioni (pa pyetur për leje)
+async function cdReschedule(list) {
+  const LN = window.Capacitor?.Plugins?.LocalNotifications; if (!LN || !remOn()) return;
+  let perm = "prompt"; try { perm = (await LN.checkPermissions()).display; } catch {}
+  if (perm !== "granted") return;
+  for (const a of list) {
+    try {
+      if (a.id) { const { data } = await sb.from("plans").select("*").eq("id", a.id).maybeSingle(); if (data) await scheduleTripReminders(sanePlan(data.data), data, false); }
+      else if (a.lid) { const x = localList().find(l => l.localId === a.lid); if (x) await scheduleTripReminders(sanePlan(JSON.parse(JSON.stringify(x.plan))), { localId: a.lid }, false); }
+    } catch {}
+  }
+}
+
 // ================== NJOFTIMET ==================
 async function refreshBell() {
   const b = document.getElementById("bellBtn"); if (!b) return;
@@ -8629,7 +8713,7 @@ function downloadIcs() {
   else if (pid && sb) openById(pid);
   else if (uid && sb) openProfile(uid);
   else if (params.get("reels") && sb) openReels();
-  loadHome();
+  loadHome(); loadCountdown();
   setInterval(() => { if (user && document.visibilityState === "visible") refreshBell(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (user && document.visibilityState === "visible") refreshBell(); });
 })();
