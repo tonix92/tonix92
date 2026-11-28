@@ -8073,7 +8073,7 @@ async function albVideo() {
   segs.push({ k: "intro", d: 2.8, img: imgs[0].bmp });
   let lastDay = -1;
   const GD = {};
-  for (const dy of [...new Set(imgs.map(o => o.r.day).filter(Boolean))]) { try { GD[dy] = await gameDay(dy - 1); } catch {} }
+  for (const dy of [...new Set(imgs.map(o => o.r.day).filter(Boolean))]) { try { GD[dy] = await gameDay(dy - 1); GD[dy].view = await gmView(GD[dy], 1080, 1920, false); } catch {} }
   imgs.forEach((o, n) => {
     const dy = o.r.day || 0;
     if (dy !== lastDay && dy) { const D = plan.days[dy - 1] || {}; segs.push({ k: "day", d: GD[dy]?.stops.length ? 3.4 : 1.5, day: dy, theme: D.theme || D.area || "", stops: (D.stops || []).filter(s => s.lat != null && s.lon != null), img: o.bmp, gd: GD[dy] }); lastDay = dy; }
@@ -8200,7 +8200,7 @@ Object.assign(I18N.hr, { gm_btn: "🎮 Prikaz igre", gm_play: "▶ Igraj", gm_km
   .gmrow{display:flex;justify-content:flex-end;margin:-4px 0 8px}
   .gmbtn{border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer;color:#3A2A00;background:linear-gradient(180deg,#FFE08A,#FFC93C);box-shadow:0 3px 0 #D89B00,0 6px 14px -6px rgba(0,0,0,.35)}
   .gmbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #D89B00}
-  .gmo{position:fixed;inset:0;z-index:98;background:#5DB54A;display:none}
+  .gmo{position:fixed;inset:0;z-index:98;background:#2A2420;display:none}
   .gmo.on{display:block}
   .gmo canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
   .gmo .gmb{position:absolute;z-index:2;border:0;border-radius:999px;font-weight:800;cursor:pointer;background:#fff;color:#2A2420;box-shadow:0 3px 0 rgba(0,0,0,.25)}
@@ -8213,8 +8213,6 @@ Object.assign(I18N.hr, { gm_btn: "🎮 Prikaz igre", gm_play: "▶ Igraj", gm_km
   document.head.appendChild(s);
 })();
 
-// Rastësi e përsëritshme (e njëjta pamje për të njëjtën ditë)
-function gmRng(seed) { let a = seed >>> 0 || 1; return () => { a ^= a << 13; a ^= a >>> 17; a ^= a << 5; return ((a >>> 0) % 100000) / 100000; }; }
 function gmStar(x, cx, cy, r, fill) {
   x.beginPath();
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
@@ -8222,122 +8220,115 @@ function gmStar(x, cx, cy, r, fill) {
 }
 function gmRound(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
 
-// Vizaton hartën-lojë për një ditë. o: { stops:[{name,img,done}], day, theme, photos, km, prog, t, seed, more }
-// prog = pozicioni i figurës (0 = niveli i parë, n-1 = i fundit). Kthen pozicionet e niveleve (për prekjet).
+// ---- Harta reale (pllaka Esri) në stilin e niveleve ----
+const GM_TILE = (z, x, y, sat) => `https://server.arcgisonline.com/ArcGIS/rest/services/${sat ? "World_Imagery" : "World_Street_Map"}/MapServer/tile/${z}/${y}/${x}`;
+const GM_TC = new Map();
+function gmTile(url) { if (!GM_TC.has(url)) GM_TC.set(url, fetch(url).then(r => r.ok ? r.blob() : null).then(b => b ? createImageBitmap(b) : null).catch(() => null)); return GM_TC.get(url); }
+const gmMx = lon => (lon + 180) / 360, gmMy = lat => { const s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+async function gmView(d, W, H, sat) {
+  const pts = [];
+  d.stops.forEach(s => { if (s.lat != null) pts.push([s.lat, s.lon]); (s.line || []).forEach(q => pts.push(q)); });
+  if (!pts.length) return null;
+  const u = W / 1080, left = 90 * u, right = W - 90 * u, top = H * .2, bottom = H * .84, aw = right - left, ah = bottom - top;
+  const X = pts.map(p => gmMx(p[1])), Y = pts.map(p => gmMy(p[0]));
+  const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+  const span = Math.max((x1 - x0) / aw, (y1 - y0) / ah, 1e-12);
+  const zf = Math.max(3, Math.min(17.5, Math.log2(1 / (span * 256)))), z = Math.min(17, Math.floor(zf)), ppw = 256 * 2 ** zf;
+  const cxw = (x0 + x1) / 2, cyw = (y0 + y1) / 2, cx = left + aw / 2, cy = top + ah / 2;
+  const toXY = (lat, lon) => [(gmMx(lon) - cxw) * ppw + cx, (gmMy(lat) - cyw) * ppw + cy];
+  const n = 2 ** z, ts = ppw / n, wx0 = cxw - cx / ppw, wy0 = cyw - cy / ppw;
+  const tiles = [];
+  for (let ty = Math.floor(wy0 * n); ty <= Math.floor((wy0 + H / ppw) * n); ty++) {
+    if (ty < 0 || ty >= n) continue;
+    for (let tx = Math.floor(wx0 * n); tx <= Math.floor((wx0 + W / ppw) * n); tx++)
+      tiles.push({ p: gmTile(GM_TILE(z, ((tx % n) + n) % n, ty, sat)), dx: (tx / n - wx0) * ppw, dy: (ty / n - wy0) * ppw, ts });
+  }
+  await Promise.all(tiles.map(async t => { t.img = await t.p; }));
+  return { toXY, tiles, sat, W, H };
+}
+
+// Vizaton ditën: harta reale, rruga e vërtetë si shteg loje, nivele me foto, yje dhe figura.
+// o: { stops:[{name,img,done,lat,lon,line}], day, theme, photos, km, prog, t, view }. Kthen pozicionet (për prekjet).
 function drawGameMap(x, W, H, o) {
-  const u = W / 1080, rnd = gmRng(o.seed || 7), n = o.stops.length;
-  // Sfondi: bar
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#9BDB72"); g.addColorStop(1, "#56AE44");
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,255,255,${.05 + rnd() * .06})`; x.beginPath(); x.ellipse(rnd() * W, rnd() * H, (40 + rnd() * 90) * u, (20 + rnd() * 40) * u, rnd() * 3, 0, 7); x.fill(); }
-  // Lumi / deti
-  if (o.seed % 3 !== 0) {
-    const y0 = H * (.3 + rnd() * .35), amp = 120 * u;
-    x.beginPath(); x.moveTo(-20, y0 - 90 * u);
-    for (let X = 0; X <= W + 40; X += 40) x.lineTo(X, y0 - 90 * u + Math.sin(X / W * 6 + o.seed) * amp);
-    for (let X = W + 40; X >= -40; X -= 40) x.lineTo(X, y0 + 90 * u + Math.sin(X / W * 6 + o.seed) * amp);
-    x.closePath(); x.fillStyle = "#5BC0EB"; x.fill(); x.lineWidth = 14 * u; x.strokeStyle = "#E8F7FF"; x.stroke();
-    x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 5 * u;
-    for (let k = 0; k < 7; k++) { const X = rnd() * W, Y = y0 + Math.sin(X / W * 6 + o.seed) * amp + (rnd() - .5) * 90 * u, ph = (o.t || 0) * 1.5 + k; x.beginPath(); x.arc(X + Math.sin(ph) * 8 * u, Y, 22 * u, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); }
-  }
-  // Pozicionet e niveleve: shteg gjarpëror nga poshtë lart
-  const top = H * .26, bot = H * .78, P = [];
-  for (let i = 0; i < n; i++) { const f = n > 1 ? i / (n - 1) : .5; P.push([W / 2 + W * .27 * Math.sin(i * 2.1 + (o.seed % 5)), bot - f * (bot - top)]); }
-  // Kampionimi i rrugës (Catmull-Rom)
-  const S = [], idx = [];
-  const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return [.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3), .5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)]; };
-  for (let i = 0; i < n; i++) {
-    idx.push(S.length); S.push(P[i]);
-    if (i < n - 1) for (let k = 1; k < 24; k++) S.push(cr(P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(n - 1, i + 2)], k / 24));
-  }
-  // Pemë dhe shtëpi (larg rrugës)
-  const far = (X, Y, d) => S.every(q => Math.hypot(q[0] - X, q[1] - Y) > d);
-  const deco = [];
-  for (let k = 0; k < 90 && deco.length < 34; k++) { const X = rnd() * W, Y = H * .14 + rnd() * H * .84; if (far(X, Y, 150 * u)) deco.push([X, Y, rnd() < .72 ? "tree" : "house", rnd()]); }
-  deco.sort((a, b) => a[1] - b[1]).forEach(([X, Y, k, r]) => {
-    x.fillStyle = "rgba(0,0,0,.14)"; x.beginPath(); x.ellipse(X, Y + 6 * u, 46 * u, 14 * u, 0, 0, 7); x.fill();
-    if (k === "tree") {
-      x.fillStyle = "#8B5A2B"; x.fillRect(X - 7 * u, Y - 34 * u, 14 * u, 36 * u);
-      const c = r < .5 ? ["#2E8B3E", "#3FA34D"] : ["#2F7D32", "#58B85C"];
-      x.fillStyle = c[0]; x.beginPath(); x.arc(X, Y - 58 * u, 40 * u, 0, 7); x.fill();
-      x.fillStyle = c[1]; x.beginPath(); x.arc(X - 12 * u, Y - 68 * u, 24 * u, 0, 7); x.fill();
-    } else {
-      const cols = ["#F4A259", "#F7EDE2", "#E9C46A", "#F28482"], w = 70 * u, h = 52 * u;
-      x.fillStyle = cols[Math.floor(r * 4)]; x.fillRect(X - w / 2, Y - h, w, h);
-      x.fillStyle = "#C8553D"; x.beginPath(); x.moveTo(X - w / 2 - 8 * u, Y - h); x.lineTo(X, Y - h - 40 * u); x.lineTo(X + w / 2 + 8 * u, Y - h); x.closePath(); x.fill();
-      x.fillStyle = "#6D4C41"; x.fillRect(X - 9 * u, Y - 26 * u, 18 * u, 26 * u);
-      x.fillStyle = "#BDE0FE"; x.fillRect(X + 14 * u, Y - 42 * u, 14 * u, 14 * u);
+  const u = W / 1080, v = o.view;
+  x.fillStyle = "#E8E2D6"; x.fillRect(0, 0, W, H);
+  if (v) v.tiles.forEach(t => { if (t.img) x.drawImage(t.img, Math.floor(t.dx), Math.floor(t.dy), Math.ceil(t.ts) + 1, Math.ceil(t.ts) + 1); });
+  x.fillStyle = v?.sat ? "rgba(0,0,0,.12)" : "rgba(255,255,255,.12)"; x.fillRect(0, 0, W, H);
+  const st = o.stops.filter(s => s.lat != null && s.lon != null), n = st.length;
+  const hits = [];
+  if (v && n) {
+    const P = st.map(s => v.toXY(s.lat, s.lon));
+    // Shtegu sipas rrugës së vërtetë
+    const S = [P[0]], idx = [0];
+    for (let i = 1; i < n; i++) {
+      const ln = st[i].line && st[i].line.length > 1 ? st[i].line.map(q => v.toXY(q[0], q[1])) : null;
+      if (ln) ln.forEach(q => S.push(q)); else for (let k = 1; k <= 12; k++) S.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k / 12, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k / 12]);
+      S.push(P[i]); idx.push(S.length - 1);
     }
-  });
-  // Rruga
-  const line = (w, col, dash) => { x.beginPath(); S.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.lineWidth = w; x.strokeStyle = col; x.lineCap = x.lineJoin = "round"; x.setLineDash(dash || []); x.stroke(); x.setLineDash([]); };
-  if (n > 1) {
-    line(96 * u, "#B98B3A"); line(80 * u, "#F1D08A"); line(8 * u, "rgba(255,255,255,.9)", [22 * u, 26 * u]);
-    // pjesa e kaluar ndriçon
-    const pr = Math.max(0, Math.min(n - 1, o.prog || 0)), li = Math.floor(pr), end = li >= n - 1 ? idx[n - 1] : Math.round(idx[li] + (idx[li + 1] - idx[li]) * (pr - li));
-    if (end > 0) { x.beginPath(); for (let i = 0; i <= end; i++) i ? x.lineTo(S[i][0], S[i][1]) : x.moveTo(S[i][0], S[i][1]); x.lineWidth = 14 * u; x.strokeStyle = "#FF6B6B"; x.lineCap = "round"; x.stroke(); }
+    const line = (w, col, dash, end) => { x.beginPath(); for (let i = 0; i <= (end ?? S.length - 1); i++) i ? x.lineTo(S[i][0], S[i][1]) : x.moveTo(S[i][0], S[i][1]); x.lineWidth = w; x.strokeStyle = col; x.lineCap = x.lineJoin = "round"; x.setLineDash(dash || []); x.stroke(); x.setLineDash([]); };
+    const pr = Math.max(0, Math.min(n - 1, o.prog || 0)), li = Math.min(Math.max(0, n - 2), Math.floor(pr)), f = n > 1 ? pr - li : 0;
+    const posAt = (i, ff) => { if (n === 1) return P[0]; const a = idx[i], b = idx[i + 1], k = a + (b - a) * ff, j = Math.floor(k), r = k - j, q0 = S[j], q1 = S[Math.min(S.length - 1, j + 1)]; return [q0[0] + (q1[0] - q0[0]) * r, q0[1] + (q1[1] - q0[1]) * r]; };
+    if (n > 1) {
+      line(44 * u, "rgba(120,80,20,.85)"); line(32 * u, "#F6D98E"); line(5 * u, "rgba(255,255,255,.95)", [16 * u, 18 * u]);
+      const endIdx = Math.round(idx[li] + (idx[li + 1] - idx[li]) * f);
+      if (endIdx > 0) line(11 * u, "#FF4D5E", null, endIdx);
+    }
+    // Madhësia e niveleve sipas largësisë mes tyre
+    let md = Infinity; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) md = Math.min(md, Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]));
+    const R = Math.max(46 * u, Math.min(88 * u, (md === Infinity ? 200 * u : md) * .42));
+    // Nivelet (nga larg te afër që etiketat të mos mbulohen keq)
+    P.map((p, i) => [p, i]).sort((a, b) => a[0][1] - b[0][1]).forEach(([p, i]) => {
+      const s = st[i], reached = pr >= i - .02 || s.done;
+      x.save(); x.shadowColor = "rgba(0,0,0,.4)"; x.shadowBlur = 16 * u; x.shadowOffsetY = 6 * u;
+      x.beginPath(); x.arc(p[0], p[1], R + 10 * u, 0, 7); x.fillStyle = reached ? "#FFD166" : "#FFFFFF"; x.fill(); x.restore();
+      x.save(); x.beginPath(); x.arc(p[0], p[1], R, 0, 7); x.clip();
+      if (s.img) { const k = Math.max(2 * R / s.img.width, 2 * R / s.img.height); x.drawImage(s.img, p[0] - s.img.width * k / 2, p[1] - s.img.height * k / 2, s.img.width * k, s.img.height * k); if (!reached) { x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); } }
+      else { const gg = x.createLinearGradient(p[0], p[1] - R, p[0], p[1] + R); gg.addColorStop(0, "#6EC6FF"); gg.addColorStop(1, "#2A7FD4"); x.fillStyle = gg; x.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); x.fillStyle = "#fff"; x.font = `900 ${R * .9}px system-ui,-apple-system,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), p[0], p[1] + R * .05); x.textBaseline = "alphabetic"; }
+      x.restore();
+      const bx = p[0] + R * .72, by = p[1] + R * .72; x.beginPath(); x.arc(bx, by, 26 * u, 0, 7); x.fillStyle = "#E63946"; x.fill(); x.lineWidth = 5 * u; x.strokeStyle = "#fff"; x.stroke();
+      x.fillStyle = "#fff"; x.font = `900 ${28 * u}px system-ui,-apple-system,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), bx, by + 1); x.textBaseline = "alphabetic";
+      if (reached) [-1, 0, 1].forEach(k => gmStar(x, p[0] + k * 40 * u, p[1] - R - 26 * u - (k ? 0 : 12 * u), 20 * u, "#FFD43B"));
+      const nm = String(s.name || ""), fs = 30 * u; x.font = `800 ${fs}px system-ui,-apple-system,sans-serif`;
+      let label = nm; while (label.length > 3 && x.measureText(label).width > W * .42) label = label.slice(0, -2);
+      if (label !== nm) label += "…";
+      const tw = x.measureText(label).width + 30 * u, ty = p[1] + R + 18 * u, lx = Math.max(10 * u + tw / 2, Math.min(W - 10 * u - tw / 2, p[0]));
+      gmRound(x, lx - tw / 2, ty, tw, 48 * u, 24 * u); x.fillStyle = "rgba(42,36,32,.85)"; x.fill();
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(label, lx, ty + 34 * u);
+      hits.push({ x: p[0], y: p[1], r: R + 14 * u, i });
+    });
+    // Figura
+    const [fx, fy] = posAt(li, f);
+    const hop = n > 1 && f > .02 && f < .98 ? Math.abs(Math.sin(f * Math.PI * 3)) * 50 * u : 0, bob = Math.sin((o.t || 0) * 5) * 4 * u;
+    const at = Math.abs(pr - Math.round(pr)) < .03, cx = fx + (at ? R * .15 : 0), cy = fy - (at ? R + 64 * u : 78 * u) - hop + bob;
+    x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath(); x.ellipse(fx, fy + (at ? -R * .1 : 0), 30 * u, 10 * u, 0, 0, 7); x.fill();
+    x.fillStyle = "#8D5524"; gmRound(x, cx + 26 * u, cy - 22 * u, 26 * u, 40 * u, 9 * u); x.fill();
+    x.beginPath(); x.moveTo(cx - 30 * u, cy + 9 * u); x.quadraticCurveTo(cx, cy + 78 * u, cx, cy + 80 * u); x.quadraticCurveTo(cx, cy + 78 * u, cx + 30 * u, cy + 9 * u); x.closePath(); x.fillStyle = "#E63946"; x.fill();
+    x.beginPath(); x.arc(cx, cy, 42 * u, 0, 7); x.fillStyle = "#E63946"; x.fill(); x.lineWidth = 6 * u; x.strokeStyle = "#fff"; x.stroke();
+    x.beginPath(); x.arc(cx, cy, 26 * u, 0, 7); x.fillStyle = "#fff"; x.fill();
+    x.fillStyle = "#2A2420"; x.beginPath(); x.arc(cx - 9 * u, cy - 4 * u, 4.5 * u, 0, 7); x.arc(cx + 9 * u, cy - 4 * u, 4.5 * u, 0, 7); x.fill();
+    x.beginPath(); x.arc(cx, cy + 3 * u, 10 * u, .15 * Math.PI, .85 * Math.PI); x.lineWidth = 3.5 * u; x.strokeStyle = "#2A2420"; x.stroke();
   }
-  // Retë
-  for (let k = 0; k < 4; k++) { const X = ((rnd() * W + (o.t || 0) * (12 + k * 6) * u) % (W + 300 * u)) - 150 * u, Y = H * (.05 + k * .045) + rnd() * 30 * u; x.fillStyle = "rgba(255,255,255,.6)"; [[0, 0, 46], [40, -14, 38], [78, 0, 40], [38, 10, 40]].forEach(([dx, dy, r]) => { x.beginPath(); x.arc(X + dx * u, Y + dy * u, r * u, 0, 7); x.fill(); }); }
-  // Nivelet
-  const gap = n > 1 ? (bot - top) / (n - 1) : 400 * u, R = Math.min(105 * u, gap * .42), hits = [];
-  P.forEach((p, i) => {
-    const s = o.stops[i], reached = (o.prog || 0) >= i - .02 || s.done;
-    x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 18 * u; x.shadowOffsetY = 8 * u;
-    x.beginPath(); x.arc(p[0], p[1], R + 12 * u, 0, 7); x.fillStyle = reached ? "#FFD166" : "#FFFFFF"; x.fill(); x.restore();
-    x.save(); x.beginPath(); x.arc(p[0], p[1], R, 0, 7); x.clip();
-    if (s.img) { const k = Math.max(2 * R / s.img.width, 2 * R / s.img.height); x.drawImage(s.img, p[0] - s.img.width * k / 2, p[1] - s.img.height * k / 2, s.img.width * k, s.img.height * k); if (!reached) { x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); } }
-    else { const gg = x.createLinearGradient(p[0], p[1] - R, p[0], p[1] + R); gg.addColorStop(0, "#6EC6FF"); gg.addColorStop(1, "#2A7FD4"); x.fillStyle = gg; x.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); x.fillStyle = "#fff"; x.font = `900 ${R * .9}px system-ui,-apple-system,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), p[0], p[1] + R * .05); x.textBaseline = "alphabetic"; }
-    x.restore();
-    // numri
-    const bx = p[0] + R * .72, by = p[1] + R * .72; x.beginPath(); x.arc(bx, by, 30 * u, 0, 7); x.fillStyle = "#E63946"; x.fill(); x.lineWidth = 6 * u; x.strokeStyle = "#fff"; x.stroke();
-    x.fillStyle = "#fff"; x.font = `900 ${32 * u}px system-ui,-apple-system,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), bx, by + 1); x.textBaseline = "alphabetic";
-    // yjet
-    if (reached) [-1, 0, 1].forEach(k => gmStar(x, p[0] + k * 46 * u, p[1] - R - 30 * u - (k ? 0 : 14 * u), 24 * u, "#FFD43B"));
-    // emri
-    const nm = String(s.name || ""), fs = 34 * u; x.font = `800 ${fs}px system-ui,-apple-system,sans-serif`;
-    let label = nm; while (label.length > 3 && x.measureText(label).width > W * .44) label = label.slice(0, -2);
-    if (label !== nm) label += "…";
-    const tw = x.measureText(label).width + 36 * u, ty = p[1] + R + 26 * u;
-    gmRound(x, p[0] - tw / 2, ty, tw, 54 * u, 27 * u); x.fillStyle = "rgba(42,36,32,.82)"; x.fill();
-    x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(label, p[0], ty + 38 * u);
-    hits.push({ x: p[0], y: p[1], r: R + 14 * u, i });
-  });
-  // Figura (pin me sy dhe çantë shpine)
-  if (n) {
-    const pr = Math.max(0, Math.min(n - 1, o.prog || 0)), li = Math.min(n - 2, Math.floor(pr)), f = n > 1 ? pr - Math.max(0, li) : 0;
-    let fx, fy;
-    if (n === 1) { fx = P[0][0]; fy = P[0][1]; }
-    else { const a = idx[Math.max(0, li)], b = idx[Math.max(0, li) + 1], q = S[Math.round(a + (b - a) * f)]; fx = q[0]; fy = q[1]; }
-    const hop = n > 1 && f > .02 && f < .98 ? Math.abs(Math.sin(f * Math.PI * 3)) * 60 * u : 0, bob = Math.sin((o.t || 0) * 5) * 5 * u;
-    const cx = fx + R * .2, cy = fy - R - 70 * u - hop + bob;
-    x.fillStyle = "rgba(0,0,0,.25)"; x.beginPath(); x.ellipse(fx + R * .2, fy - R * .15, 36 * u, 12 * u, 0, 0, 7); x.fill();
-    x.fillStyle = "#8D5524"; gmRound(x, cx + 30 * u, cy - 26 * u, 30 * u, 46 * u, 10 * u); x.fill();
-    x.beginPath(); x.moveTo(cx - 34 * u, cy + 10 * u); x.quadraticCurveTo(cx, cy + 90 * u, cx, cy + 92 * u); x.quadraticCurveTo(cx, cy + 90 * u, cx + 34 * u, cy + 10 * u); x.closePath(); x.fillStyle = "#E63946"; x.fill();
-    x.beginPath(); x.arc(cx, cy, 48 * u, 0, 7); x.fillStyle = "#E63946"; x.fill(); x.lineWidth = 7 * u; x.strokeStyle = "#fff"; x.stroke();
-    x.beginPath(); x.arc(cx, cy, 30 * u, 0, 7); x.fillStyle = "#fff"; x.fill();
-    x.fillStyle = "#2A2420"; x.beginPath(); x.arc(cx - 10 * u, cy - 4 * u, 5 * u, 0, 7); x.arc(cx + 10 * u, cy - 4 * u, 5 * u, 0, 7); x.fill();
-    x.beginPath(); x.arc(cx, cy + 4 * u, 11 * u, .15 * Math.PI, .85 * Math.PI); x.lineWidth = 4 * u; x.strokeStyle = "#2A2420"; x.stroke();
-  }
-  // Titulli si në lojë
-  const bw = W * .78, bh = 150 * u, bxx = (W - bw) / 2, byy = H * .045;
+  // Titulli
+  const bw = W * .8, bh = 140 * u, bxx = (W - bw) / 2, byy = H * .04;
   x.save(); x.shadowColor = "rgba(0,0,0,.3)"; x.shadowBlur = 20 * u; x.shadowOffsetY = 8 * u;
-  gmRound(x, bxx, byy, bw, bh, 40 * u); x.fillStyle = "#FFFFFF"; x.fill(); x.restore();
-  gmRound(x, bxx, byy, bw, bh, 40 * u); x.lineWidth = 8 * u; x.strokeStyle = "#FFC93C"; x.stroke();
-  x.textAlign = "center"; x.fillStyle = "#E63946"; x.font = `900 ${60 * u}px system-ui,-apple-system,sans-serif`;
-  x.fillText(`${t("rl_day", o.day)} · Level ${o.day}`, W / 2, byy + 70 * u);
-  x.fillStyle = "#5A4A3A"; x.font = `700 ${34 * u}px system-ui,-apple-system,sans-serif`;
+  gmRound(x, bxx, byy, bw, bh, 38 * u); x.fillStyle = "#FFFFFF"; x.fill(); x.restore();
+  gmRound(x, bxx, byy, bw, bh, 38 * u); x.lineWidth = 7 * u; x.strokeStyle = "#FFC93C"; x.stroke();
+  x.textAlign = "center"; x.fillStyle = "#E63946"; x.font = `900 ${56 * u}px system-ui,-apple-system,sans-serif`;
+  x.fillText(`${t("rl_day", o.day)} · Level ${o.day}`, W / 2, byy + 66 * u);
+  x.fillStyle = "#5A4A3A"; x.font = `700 ${32 * u}px system-ui,-apple-system,sans-serif`;
   const stats = [o.photos ? `📸 ${o.photos}` : "", o.km ? `👣 ${t("gm_km", o.km)}` : "", o.more ? t("gm_more", o.more) : ""].filter(Boolean).join("   ");
   let th = o.theme || ""; while (th.length > 3 && x.measureText(th).width > bw - 60 * u) th = th.slice(0, -2);
-  x.fillText(stats || th, W / 2, byy + 122 * u);
+  x.fillText(stats || th, W / 2, byy + 114 * u);
+  x.textAlign = "left"; x.font = `600 ${20 * u}px system-ui,sans-serif`; x.fillStyle = "rgba(0,0,0,.55)"; x.fillText("© Esri · OpenStreetMap", 14 * u, H - 14 * u);
   return hits;
 }
 
 // Përgatit ndalesat e një dite me foto: fotoja jote nga albumi, përndryshe nga Wikipedia
 const GM_MAX = 8;
 async function gameDay(di, urlsOnly) {
-  const D = plan.days[di] || {}, all = (D.stops || []).filter(s => s.name);
-  const stops = all.slice(0, GM_MAX).map(s => ({ name: s.name, done: !!s.done, wiki: s.wiki, img: null }));
+  const D = plan.days[di] || {}, lines = new Map((D.route || []).map(r => [r.to, r.line]));
+  const all = (D.stops || []).map((s, k) => ({ s, k })).filter(z => z.s.name && z.s.lat != null && z.s.lon != null);
+  const stops = all.slice(0, GM_MAX).map(({ s, k }) => ({ name: s.name, done: !!s.done, wiki: s.wiki, img: null, lat: s.lat ?? null, lon: s.lon ?? null, line: lines.get(k) || null }));
   const mine = (alb.pid === row?.id ? alb.rows : []).filter(r => r.day === di + 1);
   const want = [];
   stops.forEach((s, i) => { const r = mine.find(m => m.stop && m.stop === s.name); if (r) want.push([i, "a", r.path]); else if (s.wiki) want.push([i, "w", s.wiki]); });
@@ -8349,25 +8340,25 @@ async function gameDay(di, urlsOnly) {
     if (!u) return;
     try { stops[i].img = await createImageBitmap(await (await fetch(u)).blob()); } catch {}
   }));
-  const km = Math.round(all.reduce((a, s) => a + (s.travel_m || 0), 0) / 100) / 10;
+  const km = Math.round(all.reduce((a, z) => a + (z.s.travel_m || 0), 0) / 100) / 10;
   return { stops, day: di + 1, theme: D.theme || D.area || "", photos: mine.length, km: km || 0, more: Math.max(0, all.length - GM_MAX), seed: (di + 1) * 7919 + String(plan.city?.name || "").length * 131 };
 }
 
-let GM = { di: 0, data: null, hits: [], raf: 0, t0: 0, from: 0, to: 0 };
+let GM = { di: 0, data: null, hits: [], raf: 0, t0: 0, from: 0, to: 0, sat: false };
 async function openGame() {
   if (!plan?.days?.length) return;
   let el = document.getElementById("gmO");
   if (!el) {
     el = document.createElement("div"); el.id = "gmO"; el.className = "gmo";
     el.innerHTML = `<canvas id="gmC"></canvas><button class="gmb gmx" onclick="closeGame()" aria-label="×">×</button>
-      <div class="gmbar"><button class="gmb" onclick="gameDayGo(-1)" aria-label="‹">‹</button><button class="gmb gp" onclick="gamePlay()">${esc(t("gm_play"))}</button><button class="gmb" onclick="gameDayGo(1)" aria-label="›">›</button></div>`;
+      <div class="gmbar"><button class="gmb" onclick="gameDayGo(-1)" aria-label="‹">‹</button><button class="gmb gp" onclick="gamePlay()">${esc(t("gm_play"))}</button><button class="gmb" onclick="gameDayGo(1)" aria-label="›">›</button><button class="gmb" onclick="gameSat()" aria-label="🛰️">🛰️</button></div>`;
     document.body.appendChild(el);
     el.querySelector("canvas").addEventListener("click", e => {
       const c = e.currentTarget, r = c.getBoundingClientRect(), k = c.width / r.width, X = (e.clientX - r.left) * k, Y = (e.clientY - r.top) * k;
       const h = GM.hits.find(q => Math.hypot(q.x - X, q.y - Y) < q.r); if (!h) return;
       const s = GM.data.stops[h.i]; GM.from = GM.prog ?? 0; GM.to = h.i; GM.t0 = performance.now(); toast(`${h.i + 1}. ${s.name}`);
     });
-    window.addEventListener("resize", () => { if (el.classList.contains("on")) gameSize(); });
+    window.addEventListener("resize", () => { if (el.classList.contains("on")) { gameSize(); gameViewFit(); } });
   }
   el.classList.add("on"); document.documentElement.classList.add("gmopen");
   gameSize(); await gameLoad(curDay || 0);
@@ -8377,10 +8368,13 @@ async function gameLoad(di) {
   GM.di = Math.max(0, Math.min(plan.days.length - 1, di));
   GM.data = { stops: [], day: GM.di + 1, theme: "", seed: 1 }; gameLoop();
   const d = await gameDay(GM.di); if (GM.di !== d.day - 1) return;
-  GM.data = d;
+  GM.data = d; await gameViewFit();
   const lastDone = d.stops.reduce((a, s, i) => s.done ? i : a, -1);
   gamePlay(lastDone >= 0 ? lastDone : d.stops.length - 1);
 }
+function gameArea() { const c = document.getElementById("gmC"); return [Math.min(c.width, Math.round(c.height * .6)), c.height]; }
+async function gameViewFit() { if (!GM.data?.stops?.length) return; const [w, h] = gameArea(), d = GM.data; const v = await gmView(d, w, h, GM.sat); if (GM.data === d) d.view = v; }
+function gameSat() { GM.sat = !GM.sat; gameViewFit(); }
 function gamePlay(to) { GM.from = 0; GM.to = to ?? (GM.data.stops.length - 1); GM.t0 = performance.now(); gameLoop(); }
 function gameDayGo(k) { gameLoad(GM.di + k); }
 function gameLoop() {
@@ -8390,7 +8384,7 @@ function gameLoop() {
   const f = Math.min(1, el / dur), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
   GM.prog = GM.from + (GM.to - GM.from) * e;
   const pw = Math.min(c.width, Math.round(c.height * .6)), ox = Math.round((c.width - pw) / 2);
-  if (ox) { x.fillStyle = "#4E9E3D"; x.fillRect(0, 0, c.width, c.height); }
+  if (ox) { x.fillStyle = "#2A2420"; x.fillRect(0, 0, c.width, c.height); }
   x.save(); x.translate(ox, 0); x.beginPath(); x.rect(0, 0, pw, c.height); x.clip();
   GM.hits = drawGameMap(x, pw, c.height, { ...GM.data, prog: GM.prog, t: now / 1000 }).map(h => ({ ...h, x: h.x + ox }));
   x.restore();
