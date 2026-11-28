@@ -5801,15 +5801,15 @@ const EU_CITIES = [
 const euName = c => c[4][LANG] || c[0];
 let euMapO = null, euMk = [], euPh = {}, euStarted = false;
 function euPhotoLoad() {
-  try { euPh = JSON.parse(localStorage.getItem("viaro_euph1") || "{}"); } catch { euPh = {}; }
+  try { euPh = JSON.parse(localStorage.getItem("viaro_euph2") || "{}"); } catch { euPh = {}; }
   const miss = EU_CITIES.filter(c => !euPh[c[3]]);
   return Promise.all(miss.map(async c => {
     try {
       const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(c[3]));
       const d = await r.json(); const u = d?.thumbnail?.source || d?.originalimage?.source;
-      if (u) euPh[c[3]] = u.replace(/\/\d+px-/, "/320px-");
+      if (u) euPh[c[3]] = u.replace(/\/\d+px-/, "/330px-");
     } catch {}
-  })).then(() => { try { localStorage.setItem("viaro_euph1", JSON.stringify(euPh)); } catch {} });
+  })).then(() => { try { localStorage.setItem("viaro_euph2", JSON.stringify(euPh)); } catch {} });
 }
 const euImg = (c, cls = "") => euPh[c[3]] ? `<img src="${esc(euPh[c[3]])}" alt="" loading="lazy" ${cls}>` : `<i></i>`;
 function euIcon(c, k) {
@@ -5817,7 +5817,7 @@ function euIcon(c, k) {
     html: `<div class="eum drop${k >= 12 ? " minor" : ""}" style="animation-delay:${(k * 55)}ms">${euImg(c)}<s>${k + 1}</s><b>${esc(euName(c))}</b></div>` });
 }
 function euPopup(c) {
-  const big = euPh[c[3]] ? euPh[c[3]].replace(/\/320px-/, "/640px-") : "";
+  const big = euPh[c[3]] ? euPh[c[3]].replace(/\/330px-/, "/500px-") : "";
   return `<div class="eupc">${big ? `<img src="${esc(big)}" alt="${esc(euName(c))}">` : ""}<div><h3>${esc(euName(c))}</h3><button type="button" onclick="euPlan('${c[0].replace(/'/g, "")}')">${esc(t("eu_plan", euName(c)))}</button></div></div>`;
 }
 function euDraw() {
