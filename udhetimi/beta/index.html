@@ -512,6 +512,15 @@
   .nav button[data-v=create]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5'/%3E%3C/svg%3E")}
   .nav button[data-v=mine]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E")}
   .nav button[data-v=explore]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
+  /* "Krijo" në mes, si buton i madh i ngritur */
+  @media(max-width:759px){
+    .nav button[data-v=create]{position:relative;isolation:isolate;justify-content:flex-end;color:var(--txt)!important;font-weight:700!important;overflow:visible}
+    .nav button[data-v=create]::before{position:absolute;top:-20px;left:50%;width:30px;height:30px;margin-left:-15px;background:#fff!important;z-index:1}
+    .nav button[data-v=create]::after{content:"";position:absolute;top:-34px;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:linear-gradient(160deg,#F2606D,#C8202F);box-shadow:0 10px 22px -8px rgba(200,32,47,.7),0 0 0 5px var(--surface);z-index:0;transition:transform .15s}
+    .nav button[data-v=create]:active::after{transform:scale(.94)}
+    .nav button[data-v=create].on{color:var(--terra)!important}
+  }
+  @media(min-width:760px){.nav button[data-v=create]:not(.on){color:var(--terra)!important}}
   .wrap{padding:6px 16px calc(var(--tab-h) + 28px + env(safe-area-inset-bottom))!important}
   .toast{top:calc(var(--hdr-h) + 12px + env(safe-area-inset-top))!important;background:var(--navy-d)!important;color:#F6F0E5;border-radius:12px;box-shadow:var(--sh-2)}
   @media(min-width:760px){
@@ -1139,6 +1148,70 @@
   label.rules input{margin-top:2px!important}
   label.rules a,.cmrules a{color:inherit;text-decoration:underline}
   .cmrules{flex-basis:100%;color:var(--mut);font-size:12px;margin-top:4px}
+
+  /* ---- Ecjet në natyrë ---- */
+  .hk .hkh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .hk .hkh b{font-size:17px}
+  .hk .seg{margin:12px 0 10px}
+  .hklist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .hkrow{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface,var(--card));cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+  .hkrow:hover{border-color:var(--terra,#EF4D5C)}
+  .hkrow svg.shape{flex:0 0 56px;width:56px;height:56px;border-radius:10px;background:var(--acc2)}
+  .hkrow .nm{font-weight:700;line-height:1.25}
+  .hkrow .mt{font-size:13px;color:var(--mut);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .hkd{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff}
+  .hkd.easy{background:#4E8B3A}.hkd.mid{background:#C98A1B}.hkd.hard{background:#B4322E}
+  .hksaved{font-size:13px;font-weight:700;color:var(--mut);margin-top:12px}
+  .modal.hkm{max-width:560px}
+  #hkMap{height:300px;border-radius:14px;margin:12px 0;overflow:hidden}
+  .hkstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+  .hkstats div{background:var(--acc2);border-radius:12px;padding:8px 6px;text-align:center}
+  .hkstats b{display:block;font-size:17px}.hkstats small{font-size:11px;color:var(--mut)}
+  .hkprof{width:100%;height:90px;display:block;margin:6px 0 2px}
+  .hkbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+  .hknote{font-size:12px;color:var(--mut);margin-top:8px}
+  .hkbtns a.btn2{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .hkbtns a.btn2 .ic{width:16px;height:16px}
+
+  /* ---- Harta e Evropës me qytetet më të mira ---- */
+  .eumap{margin:22px 0 6px}
+  .eubox{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--sh-2,0 10px 30px -12px rgba(0,0,0,.25));border:1px solid var(--line)}
+  #euLeaf{height:380px;background:#e9e6df}
+  html[data-theme=dark] #euLeaf{background:#2a2a2a}
+  @media(min-width:760px){#euLeaf{height:470px}}
+  .eurand{position:absolute;right:12px;bottom:12px;z-index:500;border:0;border-radius:999px;padding:10px 16px;font-weight:700;background:var(--surface);color:var(--txt);box-shadow:0 6px 18px -6px rgba(0,0,0,.35);cursor:pointer}
+  .eum{position:relative;width:52px;height:52px}
+  .eum img,.eum i{display:block;width:52px;height:52px;border-radius:50%;border:3px solid #fff;object-fit:cover;box-shadow:0 6px 14px -4px rgba(0,0,0,.45);background:#C8202F;transition:transform .18s}
+  .eum:hover img,.eum.on img{transform:scale(1.18)}
+  .eum b{position:absolute;left:50%;top:56px;transform:translateX(-50%);white-space:nowrap;font:700 11.5px/1 var(--ff,system-ui);padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.94);color:#1d1d1d;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .eum s{position:absolute;right:-4px;top:-4px;text-decoration:none;min-width:20px;height:20px;border-radius:10px;background:#C8202F;color:#fff;font:800 11px/20px system-ui;text-align:center;border:2px solid #fff}
+  #euLeaf.zlo .eum img,#euLeaf.zlo .eum i{width:34px;height:34px;margin:9px;border-width:2px}
+  #euLeaf.zlo .eum b,#euLeaf.zlo .eum s{display:none}
+  #euLeaf.zlo .eum.minor{display:none}
+  #euLeaf.zmid .eum b{display:none}
+  .eum.drop{animation:eudrop .5s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes eudrop{from{opacity:0;transform:translateY(-26px) scale(.6)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.eum.drop{animation:none}}
+  .leaflet-popup.eupop .leaflet-popup-content-wrapper{padding:0;border-radius:18px;overflow:hidden}
+  .leaflet-popup.eupop .leaflet-popup-content{margin:0;width:230px!important}
+  .eupc img{display:block;width:100%;height:130px;object-fit:cover;background:#ddd}
+  .eupc div{padding:10px 12px 12px}
+  .eupc h3{margin:0 0 2px;font-size:19px}
+  .eupc small{color:#777}
+  .eupc button{margin-top:10px;width:100%;border:0;border-radius:999px;padding:10px;font-weight:700;background:#C8202F;color:#fff;cursor:pointer}
+  .eurow{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+  .eurow::-webkit-scrollbar{display:none}
+  .eurow button{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--txt);border-radius:999px;padding:5px 12px 5px 5px;font-weight:600;cursor:pointer}
+  .eurow button img,.eurow button i{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#C8202F}
+
+  /* ---- Butonat e hyrjes me Google / Apple ---- */
+  .oauth{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px}
+  .oa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:999px;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+  .oa-g{background:#fff;color:#1f1f1f;border:1px solid #DADCE0}
+  .oa-a{background:#000;color:#fff;border:1px solid #000}
+  html[data-theme=dark] .oa-a{background:#fff;color:#000;border-color:#fff}
+  .oa-or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin-top:4px}
+  .oa-or::before,.oa-or::after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -1146,14 +1219,14 @@
 <div class="top">
   <div class="topin">
     <div class="brand" onclick="go('create')" role="link" aria-label="Viaro"><svg class="lg" aria-hidden="true" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><rect width="160" height="160" rx="36" fill="#C8202F"/><path d="M46 52 L80 110 L114 52" fill="none" stroke="#FAF4EC" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="14" fill="#F6C945"/><circle cx="114" cy="52" r="14" fill="#EBB2B0"/><circle cx="80" cy="110" r="15" fill="#FAF4EC"/><circle cx="80" cy="110" r="6" fill="#C8202F"/></svg><span class="wmt" aria-hidden="true">viaro</span><span id="brandName" class="sr">Viaro</span></div>
-    <div class="langsw" id="langSw"><button class="lcur" id="langCur" aria-haspopup="menu" aria-expanded="false" aria-label="Language"><span id="langCurT">EN</span><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="lmenu" id="langMenu" role="menu" hidden><button data-l="en" role="menuitemradio"><b>EN</b>English</button><button data-l="de" role="menuitemradio"><b>DE</b>Deutsch</button><button data-l="it" role="menuitemradio"><b>IT</b>Italiano</button><button data-l="es" role="menuitemradio"><b>ES</b>Español</button><button data-l="fr" role="menuitemradio"><b>FR</b>Français</button><button data-l="sq" role="menuitemradio"><b>SQ</b>Shqip</button></div></div>
+    <div class="langsw" id="langSw"><button class="lcur" id="langCur" aria-haspopup="menu" aria-expanded="false" aria-label="Language"><span id="langCurT">EN</span><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="lmenu" id="langMenu" role="menu" hidden><button data-l="en" role="menuitemradio"><b>EN</b>English</button><button data-l="de" role="menuitemradio"><b>DE</b>Deutsch</button><button data-l="it" role="menuitemradio"><b>IT</b>Italiano</button><button data-l="es" role="menuitemradio"><b>ES</b>Español</button><button data-l="fr" role="menuitemradio"><b>FR</b>Français</button><button data-l="pl" role="menuitemradio"><b>PL</b>Polski</button><button data-l="uk" role="menuitemradio"><b>UK</b>Українська</button><button data-l="hr" role="menuitemradio"><b>HR</b>Hrvatski</button><button data-l="sq" role="menuitemradio"><b>SQ</b>Shqip</button></div></div>
     <button class="thm" id="thmBtn" type="button" onclick="toggleTheme()"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
     <button class="bell" id="bellBtn" onclick="openNotifs()" style="display:none"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="bdg" id="bellN"></span></button>
     <button class="acct" id="acctBtn" onclick="acctClick()">Hyr</button>
   </div>
   <div class="nav">
-    <button data-v="create" class="on" onclick="go('create')" data-i18n="nav_create"></button>
     <button data-v="mine" onclick="go('mine')" data-i18n="nav_mine"></button>
+    <button data-v="create" class="on" onclick="go('create')" data-i18n="nav_create"></button>
     <button data-v="explore" onclick="go('explore')" data-i18n="nav_explore"></button>
   </div>
 </div>
@@ -1226,7 +1299,7 @@
     <div class="ncount" id="notesCount"></div>
     <div id="swCta"></div>
     <label data-i18n="plang"></label>
-    <div class="seg" data-name="lang"><button data-v="en">English</button><button data-v="de">Deutsch</button><button data-v="it">Italiano</button><button data-v="es">Español</button><button data-v="fr">Français</button><button data-v="sq" class="on">Shqip</button></div>
+    <div class="seg" data-name="lang"><button data-v="en">English</button><button data-v="de">Deutsch</button><button data-v="it">Italiano</button><button data-v="es">Español</button><button data-v="fr">Français</button><button data-v="pl">Polski</button><button data-v="uk">Українська</button><button data-v="hr">Hrvatski</button><button data-v="sq" class="on">Shqip</button></div>
     </div>
     <div class="wzbar"><button type="button" class="wzback" id="wzBack" onclick="wzGo(wz - 1)" data-i18n="wz_back"></button><button type="button" class="go wznext" id="wzNext" onclick="wzGo(wz + 1)" data-i18n="wz_next"></button><button class="go" id="goBtn" onclick="makePlan()" data-i18n="go" hidden></button></div>
     <div class="quota" id="quota"></div>
@@ -1240,6 +1313,12 @@
     <ol class="lsteps" id="lSteps"></ol>
     <div class="lsub"><span data-i18n="load_sub"></span> · <span id="lTime">0 s</span></div>
   </div>
+  <section class="eumap" id="euMap" aria-labelledby="euH">
+    <div class="vrh"><h2 id="euH" data-i18n="eu_h"></h2><small data-i18n="eu_sub"></small></div>
+    <div class="eubox"><div id="euLeaf"></div><button type="button" class="eurand" onclick="euRandom()" data-i18n="eu_rand"></button></div>
+    <div class="eurow" id="euRow"></div>
+    <div class="vcred" data-i18n="eu_src"></div>
+  </section>
   <div class="hfeed" id="homeFeed" style="display:none">
     <div class="hfh"><h2 data-i18n="home_h"></h2><button class="link" onclick="go('explore')" data-i18n="home_more"></button></div>
     <div class="hrow" id="homeRow"></div>
@@ -1261,6 +1340,7 @@
     <div class="edrow"><input id="edIn" maxlength="400" data-i18n-ph="ed_ph" onkeydown="if(event.key==='Enter')sendEdit()"><button class="btn2 pri" id="edBtn" onclick="sendEdit()" data-i18n="ed_send"></button></div>
     <div id="edLog"></div>
   </div>
+  <div class="card hk" id="hkCard" style="display:none"></div>
   <div class="card bud" id="budCard" style="display:none"></div>
   <div class="card grp" id="grpCard" style="display:none"></div>
   <div class="card"><b data-i18n="tips"></b><ul class="tips" id="rTips"></ul><div id="rCost" style="color:var(--mut);font-size:14px"></div></div>
@@ -1407,6 +1487,7 @@
 <div class="modal-bg" id="swBg" onclick="if(event.target===this)swFinish()"><div class="modal sw"><button class="x" onclick="swFinish()">×</button><h3 data-i18n="sw_h"></h3><div class="swprog" id="swProg"></div><div class="swdeck" id="swDeck"></div>
   <div class="swbtns" id="swBtns" hidden><button type="button" class="swb nope" onclick="swAct(false)" aria-label="✕">✕</button><button type="button" class="swb undo" id="swUndo" onclick="swUndo()" data-i18n="sw_undo"></button><button type="button" class="swb like" onclick="swAct(true)" aria-label="♥">♥</button></div>
   <button type="button" class="lnk swdone" onclick="swFinish()" data-i18n="sw_done"></button></div></div>
+<div class="modal-bg" id="hkBg" onclick="if(event.target===this)closeHike()"><div class="modal hkm"><button class="x" onclick="closeHike()">×</button><div id="hkBody"></div><div id="hkMap"></div><div id="hkMore"></div></div></div>
 <div class="modal-bg" id="rpBg" onclick="if(event.target===this)closeModal('rpBg')">
   <div class="modal">
     <button class="x" onclick="closeModal('rpBg')">×</button>
@@ -2074,6 +2155,1966 @@ const I18N = {
   },
 };
 
+// Shumësi për ukrainisht/kroatisht (P3) dhe polonisht (PP): një / pak (2–4) / shumë
+const P3 = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+const PP = (n, a, b, c) => { const m = n % 10, h = n % 100; return n === 1 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+I18N.uk = {
+  privacy: "Конфіденційність",
+  del_acc: "Видалити акаунт",
+  del_q: "Видалити акаунт назавжди?",
+  del_txt: "Твій акаунт, плани, фото, вподобання, коментарі та підписники буде видалено одразу. Це не можна скасувати.",
+  del_yes: "Так, видалити назавжди",
+  del_no: "Скасувати",
+  del_done: "Твій акаунт видалено.",
+  del_err: "Не вдалося видалити. Спробуй ще раз за хвилину.",
+  date_q: "Коли починається поїздка?",
+  date_hint: "Необов’язково: з датою години роботи перевіряються для кожного дня.",
+  h_closed: "Того дня зачинено",
+  h_closes: "Зачиняється до кінця твого візиту",
+  h_unconf: "години не підтверджено",
+  h_unknown: "Години невідомі — перевір перед візитом",
+  free: "Вхід безкоштовний",
+  fee_yes: "Вхід платний (ціна невідома)",
+  unverified: "Не підтверджено",
+  overtime: m => `Цей день триває приблизно на ${m} хв довше, ніж ти обрав(-ла).`,
+  est_note: "~ = приблизний час, не виміряний.",
+  gm_leg: "Маршрут ↗",
+  bud_h: "Бюджет",
+  bud_est: "Оцінка для всієї групи — реальні ціни можуть відрізнятися.",
+  bud_none: "У цього плану ще немає оцінки бюджету.",
+  bud_calc: "Оцінити бюджет за допомогою ШІ",
+  bud_msg: "Оціни бюджет для цього плану",
+  bud_total: "Разом",
+  bud_pp: n => `На людину (${n})`,
+  bud_my: "Твій бюджет",
+  bud_left: "Залишилось",
+  bud_over: "Понад бюджет",
+  bud_ver: "Ціни з OpenStreetMap (перевірені)",
+  bud_free: "Безкоштовні альтернативи",
+  bk_tickets: "Квитки",
+  bk_food: "Їжа",
+  bk_transport: "Транспорт",
+  bk_parking: "Паркування",
+  bk_activities: "Розваги",
+  bk_other: "Інше",
+  off_save: "⬇ Зберегти офлайн",
+  off_remove: "✓ Збережено офлайн · Видалити",
+  off_hint: "План, час, адреси й нотатки відкриваються без інтернету. Офлайн на мапі видно лише позначки.",
+  off_saved: "План збережено на цьому пристрої.",
+  off_removed: "Видалено з цього пристрою.",
+  off_full: "На цьому пристрої замало місця.",
+  off_list: "Збережено офлайн",
+  off_later: "Немає інтернету: зміну буде збережено, щойно з’явиться зв’язок.",
+  off_synced: n => `Синхронізовано планів: ${n}.`,
+  off_mode: "Ти офлайн. Ось плани, збережені на цьому пристрої.",
+  note_add: "＋ Нотатка",
+  note_edit: "Змінити нотатку",
+  loc: "Де я",
+  you_here: "Ти тут",
+  grp_h: "Групова поїздка",
+  grp_intro: "Запроси друзів за посиланням: усі можуть переглядати й змінювати план, пропонувати місця та голосувати. Зміни бачать усі одразу.",
+  grp_need_acct: "Збережи план у своєму акаунті, щоб поділитися ним із групою.",
+  grp_unavail: "Групові поїздки ще не ввімкнено.",
+  grp_invite: "Запросити друзів",
+  grp_invite_more: "Запросити ще",
+  grp_new_link: "Нове посилання",
+  grp_renew_q: "Старе посилання перестане працювати. Ті, хто вже приєднався, залишаться в групі. Продовжити?",
+  grp_invite_text: c => `Плануймо разом нашу поїздку до ${c} у Viaro!`,
+  grp_link_copied: "Посилання-запрошення скопійовано",
+  grp_link: "Посилання-запрошення",
+  grp_owner: "організатор",
+  grp_remove: "Видалити з групи",
+  grp_leave: "Вийти з групи",
+  grp_leave_q: "Вийти з цієї групової поїздки?",
+  grp_left: "Ти вийшов(-ла) з групи",
+  grp_removed: "Ти більше не в цій групі.",
+  grp_live: "Зміни синхронізуються з групою в реальному часі.",
+  grp_props: "Пропозиції",
+  grp_no_props: "Пропозицій ще немає. Натисни «Запропонувати місце», щоб щось запропонувати.",
+  grp_propose: "Запропонувати місце",
+  grp_propose_btn: "Запропонувати",
+  grp_proposed: "Запропоновано",
+  grp_note_q: "Нотатка для групи (необов’язково):",
+  grp_by: n => `від ${n}`,
+  grp_st_added: "додано",
+  grp_st_rejected: "відхилено",
+  grp_up: "За",
+  grp_down: "Проти",
+  grp_updated: "Група оновила план",
+  grp_conflict: "Хтось інший змінив план у той самий час. Я завантажив найновішу версію, спробуй ще раз.",
+  grp_join_login: "Увійди або створи акаунт, щоб приєднатися до поїздки.",
+  grp_joined: "Ти приєднався(-лася) до поїздки!",
+  grp_invalid: "Це посилання-запрошення більше не працює. Попроси в організатора нове.",
+  grp_full: "Група заповнена (макс. 12 людей).",
+  grp_mine: "Групові поїздки",
+  h_ver: "перевірені години",
+  far_removed: n => `Прибрано з цього дня: ${n}, бо це надто далеко від інших зупинок.`,
+  moved_in: n => `Перенесено в цей день: ${n}, бо це ближче до його зупинок.`,
+  bk_stay: "Проживання",
+  bud_spent: "Витрачено",
+  bud_planned: "Заплановано",
+  bud_pct: p => `Витрачено ${p}% бюджету`,
+  bud_w_near: "⚠️ Ти наближаєшся до межі бюджету (понад 80%).",
+  bud_w_over: "⛔ Ти перевищив(-ла) бюджет.",
+  bud_cheaper_btn: "Знайти дешевші варіанти",
+  bud_cheaper_msg: "Зроби план дешевшим: заміни дорогі місця безкоштовними або дешевшими поруч і знизь оцінку бюджету.",
+  bud_add_h: "Твої витрати",
+  bud_amt: "Сума €",
+  bud_note: "Нотатка (необов’язково), напр. вечеря",
+  bud_add: "Додати",
+  bud_added: "Витрату додано",
+  bud_amt_bad: "Введи суму більшу за 0.",
+  bud_del: "Видалити",
+  vr_h: "Куди далі?",
+  vr_sub: "Торкнися міста й отримай план за кілька секунд.",
+  vr_cta: "Спланувати →",
+  vr_go: n => `Створити план для ${n}`,
+  vr_picked: n => `Обрано ${n}. Вибери кількість днів і продовжуй.`,
+  vr_cred: "Відео: Pexels",
+  nr_btn: "Поруч зі мною",
+  nr_h: "Що поруч?",
+  nr_sub: "Перевірені місця біля тебе, відкриті сьогодні, з відстанню та часом у дорозі.",
+  nr_see: "🏛 Пам’ятки",
+  nr_food: "🍽 Їжа",
+  nr_cafe: "☕ Кав’ярні",
+  nr_time: "Скільки в тебе часу?",
+  nr_from_stop: "Шукати біля наступної зупинки",
+  nr_wait: "Шукаю місця поруч…",
+  nr_nogeo: "Не вдалося визначити твоє місцезнаходження. Дозволь його в налаштуваннях телефона.",
+  nr_nogeo_plan: "Не вдалося визначити місцезнаходження. Спробуй «Шукати біля наступної зупинки».",
+  nr_open: o => `Сьогодні відкрито ${o}`,
+  nr_opens: o => `Відкривається о ${o}`,
+  nr_hunk: "Години невідомі",
+  nr_found: (n, d) => `${n} ${P3(n, "місце", "місця", "місць")} у межах ${d}`,
+  nr_none: "Поруч не знайдено відкритих місць. Спробуй іншу категорію або більше часу.",
+  nr_src: "Дані: OpenStreetMap і Wikipedia. Перевір години роботи перед візитом.",
+  nr_add: "Додати до плану",
+  nr_added: "Додано тобою",
+  nr_added_ok: n => `${n} додано до плану`,
+  nr_added_at: (n, s) => `${n} додано до плану${s ? " о " + s : ""}. Час перераховано.`,
+  ch_fab: "Асистент",
+  ch_h: "Помічник у подорожі",
+  ch_sub: "Знає твій план, час і місця поруч. Радить лише перевірені місця.",
+  ch_hi: "Привіт! Спитай, що робити зараз, де поїсти або як дістатися до наступної зупинки.",
+  ch_ph: "Напиши своє запитання…",
+  ch_q_now: "Що я можу зробити зараз?",
+  ch_q_near: "Що цікавого поруч зі мною?",
+  ch_q_eat: "Де поїсти за розумною ціною?",
+  ch_q_go: "Як дістатися до наступної зупинки?",
+  ch_q_change: "Можна змінити план на сьогодні?",
+  ch_geo_on: "Твоє місцезнаходження використовується для місць поруч",
+  ch_geo_off: "Місцезнаходження не використовується",
+  ch_login: "Увійди, щоб поспілкуватися з асистентом.",
+  ch_map: "Мапа",
+  ch_route: "Маршрут",
+  ch_dir: n => `Маршрут до ${n}`,
+  ch_do_late: (n, m) => `Так, зсунь план на ${m} хв`,
+  ch_do_closed: n => `Так, знайди заміну для ${n}`,
+  ch_do_weather: () => "Так, підлаштуй день під погоду",
+  ch_do_remove: n => `Так, прибери ${n}`,
+  ch_left: n => `На сьогодні залишилося повідомлень: ${n}.`,
+  rp_btn: "Щось змінилося?",
+  rp_h: "Щось змінилося?",
+  rp_sub: "Змінюється лише решта дня. Попередні зупинки й інші дні залишаються як є.",
+  rp_late: "Я запізнююсь",
+  rp_late_s: "Зсунути розклад",
+  rp_closed: "Зачинено",
+  rp_closed_s: "ШІ знайде заміну",
+  rp_weather: "Змінилася погода",
+  rp_weather_s: "ШІ підлаштує день",
+  rp_remove: "Прибрати",
+  rp_remove_s: "Пропустити цю зупинку",
+  rp_howlate: "На скільки запізнюєшся?",
+  rp_wx: "Яка погода?",
+  rp_wx_rain: "🌧 Дощ",
+  rp_wx_hot: "☀️ Спека",
+  rp_wx_cold: "❄️ Холодно",
+  rp_which_late: "З якої зупинки продовжуєш?",
+  rp_which_closed: "Яке місце зачинене?",
+  rp_which_weather: "Змінити з якої зупинки?",
+  rp_which_remove: "Яку зупинку прибрати?",
+  rp_go: "Виправити план",
+  rp_wait: "Виправляю решту дня…",
+  rp_login: "Увійди, щоб ШІ міг знайти заміну.",
+  rp_new: "Нова альтернатива",
+  rp_done_remove: n => `${n} прибрано. Час на день перераховано.`,
+  rp_done_late: s => `Розклад зсунуто. Продовжуєш о ${s}.`,
+  rp_dropped: n => `Сьогодні вже не вміщується: ${n}.`,
+  ed_h: "Змінити план за допомогою ШІ",
+  ed_sub: "Скажи, що змінити. Змінюється лише ця частина, решта залишається.",
+  ed_ph: "напр. Прибери музей у 2-й день",
+  ed_send: "Надіслати",
+  ed_wait: "Змінюю план…",
+  ed_done: "План змінено.",
+  ed_none: "Нічого не змінено.",
+  ed_undo: "Скасувати",
+  ed_undone: "відновлено",
+  ed_login: "Увійди, щоб змінювати план за допомогою ШІ.",
+  ed_ex: ["Зроби 1-й день спокійнішим","Додай ресторан поруч","Знайди безкоштовні пам’ятки","Додай розваги для дітей","Скороти ходьбу"],
+  now_h: "Що відвідати зараз?",
+  now_sub: "Відкриті місця поруч із тобою — на скільки маєш часу.",
+  now_btn: "Спробувати",
+  now_q: "Скільки в тебе часу?",
+  now_time: "Вільний час",
+  now_geo: "📍 Використати моє місцезнаходження",
+  now_or: "або напиши, де ти",
+  now_ph: "напр. Piazza Navona, Рим",
+  now_find: "Знайти",
+  now_wait: "Шукаю відкриті місця поруч… (близько 30 секунд)",
+  now_nogeo: "Не вдалося визначити місцезнаходження. Напиши, де ти.",
+  wx: (c, r) => `Погода зараз: ${c}°C${r ? " · дощ" : ""}`,
+  who_q: "Хто подорожує?",
+  adults: "Дорослі",
+  kids: "Діти",
+  kid_ages: "Вік дітей",
+  yrs: "р.",
+  grp: (a, k) => `👥 ${a} ${P3(a, "дорослий", "дорослих", "дорослих")}${k ? ` · ${k} ${P3(k, "дитина", "дитини", "дітей")}` : ""}`,
+  quick: "Або вибери:",
+  home_h: "Плани від мандрівників",
+  home_more: "Дивитися всі",
+  home_by: a => `від ${a}`,
+  take_h: "Візьми план із собою",
+  pdf: "📄 PDF / Друк",
+  cal: "📅 Додати в календар",
+  cal_h: "Додати в календар",
+  cal_sub: "Коли починається поїздка? Кожна зупинка додається як подія у свій час.",
+  cal_date: "Дата 1-го дня",
+  cal_shared: "Вибери застосунок календаря, щоб додати план.",
+  pdf_fail: "На цьому телефоні не вийшло. Спробуй натомість «Поділитися».",
+  cal_btn: "Завантажити файл календаря",
+  cal_done: "Завантажено. Відкрий файл, щоб додати його в календар.",
+  made_with: "Створено у Viaro",
+  notif_h: "Сповіщення",
+  notif_empty: "Сповіщень ще немає. Коли хтось вподобає чи прокоментує твій план або підпишеться на тебе, ти побачиш це тут.",
+  n_grp_join: (a, c) => `${a} приєднався(-лася) до поїздки${c ? " до " + c : ""}`,
+  n_grp_prop: (a, c) => `${a} запропонував(-ла) місце${c ? " для " + c : ""}`,
+  n_grp_added: (a, c) => `${a} додав(-ла) твою пропозицію до плану${c ? " для " + c : ""}`,
+  push_h: "Сповіщення на телефоні",
+  push_s: "Коли хтось коментує, підписується на тебе або пропонує місце у твоїй групі.",
+  push_denied: "Сповіщення заблоковані в налаштуваннях телефона.",
+  push_on: "Сповіщення ввімкнено.",
+  push_off: "Сповіщення вимкнено.",
+  n_like: (a, c) => `${a} вподобав(-ла) твій план${c ? " для " + c : ""}`,
+  n_comment: (a, c) => `${a} прокоментував(-ла) твій план${c ? " для " + c : ""}`,
+  n_follow: a => `${a} підписався(-лася) на тебе`,
+  nav_create: "✨ Створити",
+  nav_mine: "📁 Мої плани",
+  nav_explore: "🌍 Огляд",
+  login: "Увійти",
+  h_where: "Куди їдеш?",
+  rem_h: "Нагадування про поїздку",
+  rem_s: "Увечері перед від’їздом і щоранку, за годину до першої зупинки.",
+  rem_denied: "Сповіщення вимкнено. Дозволь їх у налаштуваннях телефона.",
+  rem_off: "Нагадування вимкнено.",
+  rem_none: "Немає майбутніх днів для нагадувань.",
+  rem_ok: n => `Налаштовано ${n} ${P3(n, "нагадування", "нагадування", "нагадувань")}`,
+  rem_eve_t: c => `Завтра починається твоя поїздка до ${c}`,
+  rem_eve_b: (n, f) => `Заплановано ${n} ${P3(n, "день", "дні", "днів")}.${f ? " Перша зупинка: " + f : ""}`,
+  rem_day_t: (d, c) => `День ${d} · ${c}`,
+  rem_day_b: (th, f) => `${th}${f ? (th ? " · " : "") + "Починаємо з " + f : ""}`,
+  wz1: "Куди",
+  wz2: "Настрій",
+  wz3: "Твій день",
+  wz4: "Створити",
+  wz_next: "Далі →",
+  wz_back: "← Назад",
+  wz_t: ["Напрямок","Обери свій стиль","Твій день","Останні штрихи"],
+  wz_s: ["Місто, скільки днів і хто їде.","Що ти любиш і в якому темпі.","Години, пересування та бюджет.","Мова плану й побажання. Потім створюй."],
+  wz_of: n => `Крок ${n} з 4`,
+  lead: "Скажи місто й що ти любиш — я спланую все по днях.",
+  city: "Яке місто?",
+  city_ph: "напр. Рим, Париж, Барселона, Відень, Тирана…",
+  days_q: "Скільки днів?",
+  days_n: n => `${n} ${P3(n, "день", "дні", "днів")}`,
+  start: "Початок дня",
+  end: "Кінець",
+  pace: "Темп",
+  pace_qete: "🐢 Спокійний",
+  pace_normal: "🚶 Звичайний",
+  pace_intensiv: "🏃 Інтенсивний",
+  move: "Пересування",
+  tr_kembe: "👟 Пішки",
+  tr_publik: "🚇 + Транспорт",
+  tr_vetura: "🚗 Авто",
+  interests: "Що тебе цікавить?",
+  i_histori: "🏛️ Історія",
+  i_muze: "🖼️ Музеї",
+  i_art: "🎨 Мистецтво",
+  i_arkitekture: "🏰 Архітектура",
+  i_natyre: "🌳 Природа й парки",
+  i_pamje: "🌅 Оглядові майданчики",
+  i_ushqim: "🍝 Місцева кухня",
+  i_blerje: "🛍️ Шопінг",
+  i_nate: "🌙 Нічне життя",
+  i_femije: "👨‍👩‍👧 З дітьми",
+  i_fe: "⛪ Релігійні місця",
+  i_fotografi: "📸 Фотографія",
+  budget: "Бюджет",
+  b_ulet: "€ Низький",
+  b_mesem: "€€ Середній",
+  b_larte: "€€€ Високий",
+  plang: "Мова плану",
+  notes: "Що хочеш зробити в цій поїздці? (необов’язково)",
+  notes_ph: "напр. Приїжджаю першого дня о 14:00. Хочу побачити захід сонця.",
+  go: "✨ Створити мій план",
+  load_sub: "Зазвичай займає 15–40 секунд",
+  creating: "Створюю твій план…",
+  retry: "Спробувати ще",
+  err_h: "Не вдалося створити план",
+  ld_steps: ["Шукаю пам’ятки міста","Перевіряю години роботи й популярність","Впорядковую за районами й маршрутом","Пишу план по днях"],
+  ph_credit: "Фото: Wikipedia",
+  theme_d: "Темний режим",
+  theme_l: "Світлий режим",
+  d_stops: n => `${n} ${P3(n, "зупинка", "зупинки", "зупинок")}`,
+  loads: ["Шукаю пам’ятки…","Перевіряю, які найвідоміші…","Групую за районами…","Пишу твій план по днях…","Майже готово…"],
+  q_left: (l, n) => `Цього місяця залишилося ${l} з ${n} планів.`,
+  q_none: d => `Плани на цей місяць використано. Нові з’являться ${d}.`,
+  q_guest: "Без акаунта: 1 пробний план на день.",
+  q_guest_link: "Увійди безкоштовно — 5 планів на місяць",
+  need_city: "Введи місто.",
+  no_conn: "Не вдалося з’єднатися із сервером. Перевір інтернет.",
+  bad_resp: "Неправильна відповідь сервера.",
+  tips: "💡 Поради",
+  foot: "Перевір години роботи й ціни перед візитом. Дані: © OpenStreetMap, Wikidata · План: Claude",
+  mine_h: "Мої плани",
+  mine_lead_in: "Усі плани, які ти створив(-ла) або зберіг(-ла).",
+  mine_lead_out: "Увійди або створи акаунт, щоб зберігати плани назавжди й ділитися ними.",
+  mine_local: "Плани збережено на цьому пристрої.",
+  create_acct_btn: "Створити акаунт",
+  empty_mine: "Планів ще немає.",
+  create_first: "✨ Створи перший",
+  ex_h: "Огляд поїздок",
+  ex_lead: "Плани, якими поділилися інші мандрівники. Фільтруй, зберігай або скопіюй і підлаштуй за допомогою ШІ.",
+  exf_btn: "⚙️ Фільтри",
+  exf_country: "Країна",
+  exf_country_ph: "напр. Італія",
+  exf_days: "Дні",
+  exf_type: "Тип",
+  exf_pop: "Популярність",
+  exf_any: "Усі",
+  exf_likes: "Найбільше вподобань",
+  exf_saves: "Найчастіше збережені",
+  exf_cmts: "Найбільше коментарів",
+  exf_clear: "Скинути фільтри",
+  a_copyai: "✨ Копіювати й налаштувати з ШІ",
+  need_acct_copyai: "Створи безкоштовний акаунт, щоб скопіювати цей план і налаштувати його з ШІ.",
+  copyai_ph: "напр. Додай музей у 2-й день або зроби дешевше…",
+  copyai_ok: "План скопійовано. Напиши тут, що хочеш змінити.",
+  exf_found: n => `${n} ${P3(n, "план", "плани", "планів")}`,
+  ex_ph: "Шукай місто або людину…",
+  a_post: "📸 Опублікувати",
+  a_edit_post: "📸 Редагувати допис",
+  post_h: "Опублікуй свій план",
+  post_edit_h: "Редагувати допис",
+  post_sub: "Твій допис з’явиться в «Огляді», де інші зможуть вподобати й прокоментувати його.",
+  post_photo: "Додай фото з поїздки (необов’язково)",
+  post_photo_change: "Змінити фото",
+  post_cap_lbl: "Підпис",
+  post_cap_ph: "Як пройшла поїздка? Є поради для інших?",
+  post_btn: "Опублікувати",
+  post_update: "Зберегти зміни",
+  post_unpost: "Видалити допис",
+  posting: "Публікую…",
+  posted: "Опубліковано!",
+  unposted: "Допис видалено.",
+  post_login: "Створи безкоштовний акаунт, щоб публікувати свої плани.",
+  ex_open: "Переглянути план",
+  cm_h: "Коментарі",
+  cm_ph: "Напиши коментар…",
+  cm_send: "Надіслати",
+  cm_login: "Увійди, щоб коментувати.",
+  cm_empty: "Коментарів ще немає. Будь першим!",
+  cm_del: "Видалити",
+  users_h: "Люди",
+  photo_big: "Фото надто велике або його не вдається прочитати.",
+  ex_empty: "Публічних планів ще немає. Поділися першим!",
+  ex_empty_q: "Для цього міста ще немає планів.",
+  ex_off: "Цей розділ запрацює, щойно буде підключено базу даних.",
+  loading: "Завантаження…",
+  b_public: "публічний",
+  b_private: "приватний",
+  b_local: "лише на цьому пристрої",
+  by: a => `від ${a}`,
+  days_badge: n => `${n}<br>${P3(n, "день", "дні", "днів")}`,
+  share_h: "Поділися планом",
+  public_t: "Публічний план",
+  public_s: "Будь-хто з посиланням може його бачити, і він з’являється в «Огляді»",
+  copy: "Копіювати",
+  share_more: "📤 Поділитися в інших застосунках…",
+  story_btn: "🖼️ Зображення для Instagram / TikTok Story",
+  story_help: "Натисни й утримуй зображення → <b>Зберегти у Фото</b>, потім опублікуй в Instagram/TikTok.",
+  download: "⬇️ Завантажити",
+  share_need: "Щоб ділитися посиланням, потрібен акаунт.",
+  share_story_only: "Зображення для Story можна зробити й без акаунта:",
+  share_story_noacct: "Зроби зображення свого плану для соцмереж:",
+  share_own: "Зроби план публічним, щоб друзі могли відкрити його за посиланням.",
+  share_other: "Надішли цей план комусь.",
+  share_text: (n, c) => `${n} ${P3(n, "день", "дні", "днів")} у ${c} 🧭 Глянь мій план:`,
+  welcome: "З поверненням 👋",
+  tab_login: "Увійти",
+  tab_signup: "Реєстрація",
+  email: "Ел. пошта",
+  password: "Пароль",
+  forgot: "Забув(-ла) пароль",
+  signup_h: "Створи акаунт",
+  signup_sub: "Зберігай плани, ділися ними з друзями й публікуй у соцмережах.",
+  name_lbl: "Ім’я (видно в публічних планах)",
+  pass8: "Пароль (щонайменше 8 символів)",
+  create_acct: "Створити акаунт",
+  reset_h: "Скинути пароль",
+  reset_sub: "Ми надішлемо тобі посилання ел. поштою.",
+  send_link: "Надіслати посилання",
+  back: "← Назад",
+  newpass_h: "Новий пароль",
+  newpass_lbl: "Новий пароль",
+  save: "Зберегти",
+  my_plans_btn: "📁 Мої плани",
+  logout: "Вийти",
+  e_invalid: "Неправильна ел. пошта або пароль.",
+  e_exists: "З цією ел. поштою вже є акаунт. Спробуй увійти.",
+  e_unconfirmed: "Спершу підтвердь ел. пошту (перевір вхідні).",
+  e_rate: "Забагато спроб. Спробуй за кілька хвилин.",
+  e_pass: "Пароль має містити щонайменше 8 символів.",
+  need_name: "Введи своє ім’я.",
+  check_email: "📧 Ми надіслали тобі лист. Натисни посилання, щоб підтвердити акаунт, а потім увійди тут.",
+  reset_sent: "📧 Якщо з цією адресою є акаунт, ми надіслали посилання для скидання пароля.",
+  logged_in: "Вхід виконано ✓",
+  acct_created: "Акаунт створено ✓",
+  pass_changed: "Пароль змінено ✓",
+  logged_out: "Ти вийшов(-ла)",
+  accounts_off: "Акаунти ще не ввімкнено.",
+  need_acct_save: "Створи акаунт (або увійди), щоб зберегти цей план.",
+  a_share: "🔗 Поділитися / Опублікувати",
+  a_regen: "🔄 Створити інший",
+  a_copy: "📋 Копіювати",
+  a_save: "⭐ Зберегти в мої плани",
+  a_share2: "🔗 Поділитися",
+  a_similar: "✏️ Створити схожий",
+  local_note: "💾 Цей план збережено лише на цьому пристрої.",
+  local_btn: "Створи акаунт, щоб зберегти й поділитися ним",
+  saved_ok: "Збережено у твої плани ✓",
+  deleted: "План видалено",
+  copied: "План скопійовано ✓",
+  link_copied: "Посилання скопійовано ✓",
+  copy_fail: "Копіювання заборонено",
+  press_again: "Натисни ще раз, щоб видалити",
+  pub_on: "План публічний ✓",
+  pub_off: "План приватний",
+  err: "Помилка: ",
+  not_found: "План не знайдено або він приватний.",
+  migrated: n => `Збережено у твій акаунт планів: ${n} ✓`,
+  edit_create: "Зміни що завгодно й створи свій",
+  not_saved: "План не збережено в акаунті: ",
+  day: "День",
+  all: "🗺️ Усі",
+  gmaps: "🧭 Маршрут у Google Maps",
+  map: "📍 Мапа",
+  h: "год",
+  plan_by: a => `План від ${a}`,
+  saved_times: n => `⭐ збережено ${n} ${P3(n, "раз", "рази", "разів")}`,
+  story_days: (n, c) => `${n} ${P3(n, "день", "дні", "днів")}${c ? " · " + c : ""}`,
+  story_more: n => `+ ще ${n} ${P3(n, "день", "дні", "днів")}`,
+  story_free: "Створи свій план безкоштовно:",
+  tips_label: "Поради:",
+  ex_new: "🆕 Нові",
+  ex_top: "🔥 Найпопулярніші",
+  ex_following: "👥 Підписки",
+  pf_name: "Ім’я",
+  pf_bio: "Про мене (необов’язково)",
+  pf_plans: "Плани",
+  my_profile: "👤 Мій профіль",
+  follow_login: "Створи акаунт, щоб підписуватися на інших мандрівників.",
+  follow_none: "Ти ще ні на кого не підписаний(-а). Відкрий чийсь профіль в «Огляді» й натисни «Підписатися».",
+  pf_n_plans: "плани",
+  pf_followers: "підписники",
+  pf_following: "підписки",
+  pf_edit: "✏️ Редагувати профіль",
+  follow: "➕ Підписатися",
+  unfollow: "✓ Ви підписані",
+  pf_empty: "Публічних планів ще немає.",
+  saved_ok_short: "Збережено ✓",
+  followed: "Ти підписався(-лася) ✓",
+  unfollowed: "Підписку скасовано",
+  like_login: "Створи акаунт, щоб вподобати плани.",
+  locale: "uk-UA",
+  rep_btn: "⚑ Поскаржитися",
+  rep_user_btn: "⚑ Поскаржитися або заблокувати",
+  rep_short: "Поскаржитися",
+  rep_h_plan: "Поскаржитися на план",
+  rep_h_comment: "Поскаржитися на коментар",
+  rep_h_user: "Поскаржитися на користувача",
+  rep_why: "Що не так?",
+  rep_r_spam: "Спам або реклама",
+  rep_r_abuse: "Образи, ненависть або цькування",
+  rep_r_sexual: "Сексуальний вміст",
+  rep_r_violence: "Насильство або погрози",
+  rep_r_illegal: "Щось незаконне",
+  rep_r_other: "Інше",
+  rep_note: "Подробиці (необов’язково)",
+  rep_send: "Надіслати скаргу",
+  rep_pick: "Вибери причину.",
+  rep_done: "Дякуємо. Ми розглядаємо скарги протягом 24 годин. Ти більше цього не побачиш.",
+  rep_limit: "Сьогодні ти надіслав(-ла) забагато скарг. Спробуй завтра.",
+  rep_login: "Увійди, щоб поскаржитися або заблокувати.",
+  blk_btn: n => `🚫 Заблокувати ${n}`,
+  blk_sub: "Ти більше не бачитимеш їхніх планів і коментарів. Вони не зможуть коментувати твої плани чи підписуватися на тебе.",
+  blk_done: "Заблоковано.",
+  unblk_btn: "Розблокувати",
+  unblk_done: "Розблоковано.",
+  blk_is: "Ти заблокував(-ла) цього користувача.",
+  blk_list: "🚫 Заблоковані користувачі",
+  blk_none: "Ти нікого не блокував(-ла).",
+  rules_ok: u => `Я приймаю <a href="${u}" target="_blank" rel="noopener">правила спільноти</a>: без образ, ненависті, сексуального вмісту, насильства чи будь-чого незаконного.`,
+  rules_need: "Прийми правила спільноти, щоб публікувати.",
+  cm_rules: u => `Коментарі, що порушують <a href="${u}" target="_blank" rel="noopener">правила</a>, видаляються.`,
+  wx_rain_at: h => `🌧 Очікується дощ з ${h}.`,
+  wx_rain_day: "🌧 Протягом дня очікується дощ.",
+  wx_hot: n => `🥵 Спекотний день, до ${n}°.`,
+  wx_cold: n => `🥶 Холодний день, максимум ${n}°.`,
+  wx_fix: "Підлаштувати день",
+  wx_src: "Прогноз: Open-Meteo",
+  wx_rem: (e, a, b) => ` · ${e} ${a}–${b}°`,
+  ck_btn: "✓ Я тут був(-ла)",
+  ck_done: "✓ Відвідано",
+  ck_undo: "Скасувати",
+  ck_prog: (a, b) => `${a} з ${b} зупинок`,
+  ck_next: "Далі",
+  ck_dir: "Маршрут",
+  ck_at: h => `початок о ${h}`,
+  ck_walk: m => `${m} хв звідси`,
+  ck_last: "Остання зупинка дня",
+  dd_h: d => `День ${d} завершено! 🎉`,
+  dd_s: (n, km) => `${n} ${P3(n, "зупинка", "зупинки", "зупинок")}${km ? ` · ${km} км` : ""}. Чудово!`,
+  dd_trip: c => `Ти завершив(-ла) всю поїздку до ${c}. Штамп уже в твоєму паспорті.`,
+  dd_pp: "🛂 Переглянути паспорт",
+  dd_close: "Продовжити",
+  fk_btn: "💡 А ти знав(-ла)?",
+  fk_load: "Шукаю…",
+  fk_none: "Не вдалося нічого знайти про це місце.",
+  fk_src: "Детальніше у Wikipedia",
+  pp_h: "Мій паспорт",
+  pp_btn: "🛂 Мій паспорт",
+  pp_lead: "Штампи міст і значки збираються, коли під час поїздки ти позначаєш зупинки кнопкою «Я тут був(-ла)».",
+  pp_empty: "Штампів ще немає. Відкрий план під час поїздки й натискай «✓ Я тут був(-ла)» на кожній зупинці.",
+  pp_cities: "міста",
+  pp_countries: "країни",
+  pp_stops: "зупинки",
+  pp_km: "км пішки",
+  pp_stamps: "Штампи",
+  pp_badges: "Значки",
+  pp_share: "📤 Поділитися паспортом",
+  pp_loading: "Збираю штампи…",
+  pp_mini: (c, b) => `${c} ${P3(c, "місто", "міста", "міст")} · ${b} ${P3(b, "значок", "значки", "значків")}`,
+  pp_full: "Повністю",
+  pp_vis: n => `${n} ${P3(n, "зупинка", "зупинки", "зупинок")}`,
+  pp_toast: c => `🛂 Штамп ${c} додано до твого паспорта!`,
+  pp_new: b => `🏅 Новий значок: ${b}`,
+  pp_title: "Паспорт мандрівника",
+  pp_dl: "Завантажити зображення",
+  bg_first: "Перший крок",
+  bg_first_s: "Перша відвідана зупинка",
+  bg_explorer: "Дослідник",
+  bg_explorer_s: "25 зупинок",
+  bg_museum: "Куратор",
+  bg_museum_s: "10 музеїв або галерей",
+  bg_walker: "Пішохід",
+  bg_walker_s: "20 км пішки",
+  bg_cities: "Громадянин світу",
+  bg_cities_s: "5 міст",
+  bg_countries: "Без кордонів",
+  bg_countries_s: "3 країни",
+  bg_fullday: "Повний день",
+  bg_fullday_s: "Усі зупинки одного дня",
+  bg_marathon: "Марафон",
+  bg_marathon_s: "8 зупинок за один день",
+  ck_ver: "📍 Перевірено",
+  ck_nover: "✓ Позначено · не перевірено",
+  ck_far: "Позначено, але ти не поруч із цим місцем, тому в паспорті воно не врахується.",
+  ck_auto_ok: n => `📍 Ти на місці: ${n}. Позначено автоматично.`,
+  au_h: "📍 Позначати місця, коли я прибуваю",
+  au_s: "Поки план на сьогодні відкрито, телефон помічає, коли ти дістаєшся зупинки, і позначає її. Твоє місцезнаходження ніколи не зберігається.",
+  au_on: "Автоматичну відмітку ввімкнено.",
+  au_off: "Автоматичну відмітку вимкнено.",
+  au_denied: "Місцезнаходження заблоковано. Дозволь його в налаштуваннях телефона.",
+  pp_lead2: "Штампи зараховують лише місця, де ти справді побував(-ла), перевірені за місцезнаходженням.",
+  pp_planned: "Заплановано, ще не відвідано",
+  pp_tap: "Торкнися штампа, щоб побачити, де ти був(-ла), а де ні.",
+  pp_been: "Де я побував(-ла)",
+  pp_notyet: "Ще ні",
+  pp_unver: "не перевірено",
+  pp_title2: "Мій паспорт мандрівника",
+  pp_cta: "Сплануй поїздку з ШІ",
+  pp_more: n => `+ ще ${n}`,
+  pd_name: "Ім’я",
+  pd_since: "Мандрує з",
+  pd_no: "Паспорт №",
+  pd_guest: "Мандрівник",
+  pd_type: "Паспорт мандрівника",
+  pp_get: "Сплануй поїздку з ШІ. Завантаж Viaro:",
+  pp_gp: "ДОСТУПНО В",
+  pp_as: "Завантажте в",
+  eu_h: "Найкращі міста Європи",
+  eu_sub: "Торкнися міста на мапі й отримай план за кілька секунд.",
+  eu_rand: "🎲 Здивуй мене",
+  eu_plan: c => `Спланувати: ${c}`,
+  eu_src: "Фото: Wikipedia",
+  hk_h: c => `Піші маршрути поблизу: ${c}`,
+  hk_sub: "Справжні марковані стежки з OpenStreetMap, до 30 км.",
+  hk_find: "Знайти стежки",
+  hk_any: "Усі",
+  hk_easy: "Легкий",
+  hk_mid: "Середній",
+  hk_hard: "Складний",
+  hk_wait: "Шукаю стежки… (до 30 секунд)",
+  hk_none: "Поблизу не знайдено маркованих стежок.",
+  hk_loop: "Кільцевий",
+  hk_ab: "З A до B",
+  hk_far: n => `${n} км від центру`,
+  hk_up: "підйом",
+  hk_down: "спуск",
+  hk_len: "довжина",
+  hk_time: "час у дорозі",
+  hk_gpx: "Завантажити GPX",
+  hk_nav: "Як дістатися до старту",
+  hk_det: "Деталі маршруту",
+  hk_add: "Додати до плану",
+  hk_rm: "Прибрати з плану",
+  hk_added: "Додано до твого плану",
+  hk_mine: "Маршрути у твоєму плані",
+  hk_safe: "Перед виходом перевір погоду, світловий день і стан стежки. Час приблизний.",
+  hk_src: "Стежки © учасники OpenStreetMap · Висота: Open-Meteo",
+  hk_prof: "Профіль висот",
+  sw_cta: "👆 Вибери місця, які тобі подобаються",
+  sw_cta_s: "Необов’язково: гортай праворуч — «так», ліворуч — «ні». План будується довкола них.",
+  sw_h: "Що тобі подобається?",
+  sw_load: "Шукаю найвідоміші місця…",
+  sw_err: "Зараз не вдалося завантажити місця. Спробуй трохи пізніше.",
+  sw_of: (a, b) => `${a} / ${b}`,
+  sw_like: "Так",
+  sw_skip: "Ні",
+  sw_undo: "Назад",
+  sw_done: "Готово",
+  sw_sum: n => `♥ ${n} ${P3(n, "місце обрано", "місця обрано", "місць обрано")}`,
+  sw_edit: "Змінити",
+  sw_clear: "Очистити",
+  sw_end: (n) => `Ти обрав(-ла) ${n} ${P3(n, "місце", "місця", "місць")}. План їх врахує.`,
+  sw_end_btn: "Назад до плану",
+  sw_nophoto: "Без фото",
+  av_change: "📷 Змінити фото",
+  av_add: "📷 Додати фото",
+  av_remove: "Видалити фото",
+  av_hint: "Фото профілю бачать усі.",
+  av_saving: "Зберігаю фото…",
+  av_saved: "Фото збережено.",
+  av_removed: "Фото видалено.",
+  wishes: [["🌅","Захід сонця","Хочу побачити захід сонця з гарного місця."],["🍝","Місцева кухня","Лише місцева кухня, без мережевих ресторанів."],["🚫","Без музеїв","Без музеїв."],["🛍️","Час на шопінг","Залиш час на покупки."],["💎","Приховані перлини","Хочу також менш туристичні місця."],["☕","Повільні ранки","Повільні ранки, початок після 10:00."],["📸","Місця для фото","Хочу гарні місця для фото."],["🌙","Нічне життя","Трохи нічного життя ввечері."]],
+  n_count: (a, b) => `${a}/${b}`
+};
+I18N.pl = {
+  privacy: "Prywatność",
+  del_acc: "Usuń konto",
+  del_q: "Usunąć konto na zawsze?",
+  del_txt: "Twoje konto, plany, zdjęcia, polubienia, komentarze i obserwujący zostaną od razu usunięte. Tego nie da się cofnąć.",
+  del_yes: "Tak, usuń na zawsze",
+  del_no: "Anuluj",
+  del_done: "Twoje konto zostało usunięte.",
+  del_err: "Nie udało się usunąć. Spróbuj ponownie za chwilę.",
+  date_q: "Kiedy zaczyna się podróż?",
+  date_hint: "Opcjonalnie: z datą godziny otwarcia są sprawdzane dla każdego dnia.",
+  h_closed: "Tego dnia zamknięte",
+  h_closes: "Zamyka się, zanim skończysz zwiedzanie",
+  h_unconf: "godziny niepotwierdzone",
+  h_unknown: "Godziny nieznane — sprawdź przed wizytą",
+  free: "Wstęp wolny",
+  fee_yes: "Wstęp płatny (cena nieznana)",
+  unverified: "Niepotwierdzone",
+  overtime: m => `Ten dzień trwa około ${m} min dłużej niż wybrany czas.`,
+  est_note: "~ = czas szacowany, nie zmierzony.",
+  gm_leg: "Trasa ↗",
+  bud_h: "Budżet",
+  bud_est: "Szacunek dla całej grupy — rzeczywiste ceny mogą się różnić.",
+  bud_none: "Ten plan nie ma jeszcze szacunku budżetu.",
+  bud_calc: "Oszacuj budżet z AI",
+  bud_msg: "Oszacuj budżet dla tego planu",
+  bud_total: "Razem",
+  bud_pp: n => `Na osobę (${n})`,
+  bud_my: "Twój budżet",
+  bud_left: "Zostało",
+  bud_over: "Ponad budżet",
+  bud_ver: "Ceny z OpenStreetMap (zweryfikowane)",
+  bud_free: "Darmowe alternatywy",
+  bk_tickets: "Bilety",
+  bk_food: "Jedzenie",
+  bk_transport: "Transport",
+  bk_parking: "Parking",
+  bk_activities: "Atrakcje",
+  bk_other: "Inne",
+  off_save: "⬇ Zapisz offline",
+  off_remove: "✓ Zapisano offline · Usuń",
+  off_hint: "Plan, godziny, adresy i notatki otwierają się bez internetu. Offline mapa pokazuje tylko pinezki.",
+  off_saved: "Plan zapisano na tym urządzeniu.",
+  off_removed: "Usunięto z tego urządzenia.",
+  off_full: "Za mało miejsca na tym urządzeniu.",
+  off_list: "Zapisane offline",
+  off_later: "Brak internetu: zmiana zostanie zapisana, gdy wrócisz online.",
+  off_synced: n => `Zsynchronizowano plany: ${n}.`,
+  off_mode: "Jesteś offline. Oto plany zapisane na tym urządzeniu.",
+  note_add: "＋ Notatka",
+  note_edit: "Edytuj notatkę",
+  loc: "Gdzie jestem",
+  you_here: "Jesteś tutaj",
+  grp_h: "Wyjazd grupowy",
+  grp_intro: "Zaproś znajomych linkiem: każdy może oglądać i edytować plan, proponować miejsca i głosować. Zmiany widzą wszyscy od razu.",
+  grp_need_acct: "Zapisz plan na swoim koncie, aby udostępnić go grupie.",
+  grp_unavail: "Wyjazdy grupowe nie są jeszcze włączone.",
+  grp_invite: "Zaproś znajomych",
+  grp_invite_more: "Zaproś więcej osób",
+  grp_new_link: "Nowy link",
+  grp_renew_q: "Stary link przestanie działać. Osoby, które już dołączyły, zostaną w grupie. Kontynuować?",
+  grp_invite_text: c => `Zaplanujmy razem naszą podróż do ${c} w Viaro!`,
+  grp_link_copied: "Link z zaproszeniem skopiowany",
+  grp_link: "Link z zaproszeniem",
+  grp_owner: "organizator",
+  grp_remove: "Usuń z grupy",
+  grp_leave: "Opuść grupę",
+  grp_leave_q: "Opuścić ten wyjazd grupowy?",
+  grp_left: "Opuszczono grupę",
+  grp_removed: "Nie należysz już do tej grupy.",
+  grp_live: "Zmiany synchronizują się z grupą na bieżąco.",
+  grp_props: "Propozycje",
+  grp_no_props: "Brak propozycji. Kliknij „Zaproponuj miejsce”, aby coś zaproponować.",
+  grp_propose: "Zaproponuj miejsce",
+  grp_propose_btn: "Zaproponuj",
+  grp_proposed: "Zaproponowano",
+  grp_note_q: "Notatka dla grupy (opcjonalnie):",
+  grp_by: n => `od ${n}`,
+  grp_st_added: "dodano",
+  grp_st_rejected: "odrzucono",
+  grp_up: "Za",
+  grp_down: "Przeciw",
+  grp_updated: "Grupa zaktualizowała plan",
+  grp_conflict: "Ktoś inny zmienił plan w tym samym czasie. Wczytałem najnowszą wersję, spróbuj ponownie.",
+  grp_join_login: "Zaloguj się lub załóż konto, aby dołączyć do wyjazdu.",
+  grp_joined: "Dołączono do wyjazdu!",
+  grp_invalid: "Ten link z zaproszeniem już nie działa. Poproś organizatora o nowy.",
+  grp_full: "Grupa jest pełna (maks. 12 osób).",
+  grp_mine: "Wyjazdy grupowe",
+  h_ver: "zweryfikowane godziny",
+  far_removed: n => `Usunięto z tego dnia: ${n}, bo było za daleko od innych przystanków.`,
+  moved_in: n => `Przeniesiono na ten dzień: ${n}, bo jest bliżej jego przystanków.`,
+  bk_stay: "Nocleg",
+  bud_spent: "Wydano",
+  bud_planned: "Zaplanowano",
+  bud_pct: p => `Wydano ${p}% budżetu`,
+  bud_w_near: "⚠️ Zbliżasz się do limitu budżetu (ponad 80%).",
+  bud_w_over: "⛔ Budżet został przekroczony.",
+  bud_cheaper_btn: "Znajdź tańsze opcje",
+  bud_cheaper_msg: "Zrób plan tańszym: zastąp drogie miejsca darmowymi lub tańszymi w pobliżu i obniż szacunek budżetu.",
+  bud_add_h: "Twoje wydatki",
+  bud_amt: "Kwota €",
+  bud_note: "Notatka (opcjonalnie), np. kolacja",
+  bud_add: "Dodaj",
+  bud_added: "Wydatek dodany",
+  bud_amt_bad: "Wpisz kwotę większą niż 0.",
+  bud_del: "Usuń",
+  vr_h: "Dokąd teraz?",
+  vr_sub: "Dotknij miasta i otrzymaj plan w kilka sekund.",
+  vr_cta: "Zaplanuj →",
+  vr_go: n => `Utwórz plan: ${n}`,
+  vr_picked: n => `Wybrano: ${n}. Wybierz liczbę dni i kontynuuj.`,
+  vr_cred: "Filmy: Pexels",
+  nr_btn: "W pobliżu",
+  nr_h: "Co jest w pobliżu?",
+  nr_sub: "Sprawdzone miejsca obok ciebie, otwarte dziś, z odległością i czasem dojścia.",
+  nr_see: "🏛 Zabytki",
+  nr_food: "🍽 Jedzenie",
+  nr_cafe: "☕ Kawiarnie",
+  nr_time: "Ile masz czasu?",
+  nr_from_stop: "Szukaj przy następnym przystanku",
+  nr_wait: "Szukam miejsc w pobliżu…",
+  nr_nogeo: "Nie udało się ustalić lokalizacji. Zezwól na nią w ustawieniach telefonu.",
+  nr_nogeo_plan: "Nie udało się ustalić lokalizacji. Spróbuj „Szukaj przy następnym przystanku”.",
+  nr_open: o => `Dziś otwarte ${o}`,
+  nr_opens: o => `Otwarcie o ${o}`,
+  nr_hunk: "Godziny nieznane",
+  nr_found: (n, d) => `${n} ${PP(n, "miejsce", "miejsca", "miejsc")} w promieniu ${d}`,
+  nr_none: "Nie znaleziono otwartych miejsc w pobliżu. Spróbuj innej kategorii lub więcej czasu.",
+  nr_src: "Dane: OpenStreetMap i Wikipedia. Sprawdź godziny otwarcia przed wizytą.",
+  nr_add: "Dodaj do planu",
+  nr_added: "Dodane przez ciebie",
+  nr_added_ok: n => `${n} dodano do planu`,
+  nr_added_at: (n, s) => `${n} dodano do planu${s ? " o " + s : ""}. Godziny przeliczono.`,
+  ch_fab: "Asystent",
+  ch_h: "Asystent podróży",
+  ch_sub: "Zna twój plan, godzinę i miejsca w pobliżu. Poleca tylko sprawdzone miejsca.",
+  ch_hi: "Cześć! Zapytaj, co robić teraz, gdzie zjeść albo jak dojść do następnego przystanku.",
+  ch_ph: "Wpisz pytanie…",
+  ch_q_now: "Co mogę teraz zrobić?",
+  ch_q_near: "Co ciekawego jest obok mnie?",
+  ch_q_eat: "Gdzie zjeść w rozsądnej cenie?",
+  ch_q_go: "Jak dojść do następnego przystanku?",
+  ch_q_change: "Czy mogę zmienić dzisiejszy plan?",
+  ch_geo_on: "Twoja lokalizacja służy do wyszukiwania miejsc w pobliżu",
+  ch_geo_off: "Lokalizacja nie jest używana",
+  ch_login: "Zaloguj się, aby porozmawiać z asystentem.",
+  ch_map: "Mapa",
+  ch_route: "Trasa",
+  ch_dir: n => `Trasa do: ${n}`,
+  ch_do_late: (n, m) => `Tak, przesuń plan o ${m} min`,
+  ch_do_closed: n => `Tak, znajdź zamiennik dla: ${n}`,
+  ch_do_weather: () => "Tak, dopasuj dzień do pogody",
+  ch_do_remove: n => `Tak, usuń: ${n}`,
+  ch_left: n => `Pozostało wiadomości na dziś: ${n}.`,
+  rp_btn: "Coś się zmieniło?",
+  rp_h: "Coś się zmieniło?",
+  rp_sub: "Zmienia się tylko reszta dnia. Wcześniejsze przystanki i inne dni zostają bez zmian.",
+  rp_late: "Spóźniam się",
+  rp_late_s: "Przesuń harmonogram",
+  rp_closed: "Jest zamknięte",
+  rp_closed_s: "AI znajdzie zamiennik",
+  rp_weather: "Zmieniła się pogoda",
+  rp_weather_s: "AI dopasuje dzień",
+  rp_remove: "Usuń",
+  rp_remove_s: "Pomiń ten przystanek",
+  rp_howlate: "Ile spóźnienia?",
+  rp_wx: "Jaka jest pogoda?",
+  rp_wx_rain: "🌧 Deszcz",
+  rp_wx_hot: "☀️ Upał",
+  rp_wx_cold: "❄️ Zimno",
+  rp_which_late: "Od którego przystanku kontynuujesz?",
+  rp_which_closed: "Które miejsce jest zamknięte?",
+  rp_which_weather: "Od którego przystanku zmienić?",
+  rp_which_remove: "Który przystanek usunąć?",
+  rp_go: "Popraw plan",
+  rp_wait: "Poprawiam resztę dnia…",
+  rp_login: "Zaloguj się, aby AI mogło znaleźć zamienniki.",
+  rp_new: "Nowa alternatywa",
+  rp_done_remove: n => `Usunięto: ${n}. Godziny dnia przeliczono.`,
+  rp_done_late: s => `Harmonogram przesunięty. Kontynuujesz o ${s}.`,
+  rp_dropped: n => `Dziś już się nie mieści: ${n}.`,
+  ed_h: "Zmień plan z AI",
+  ed_sub: "Powiedz, co zmienić. Zmienia się tylko ta część, reszta zostaje.",
+  ed_ph: "np. Usuń muzeum w 2. dniu",
+  ed_send: "Wyślij",
+  ed_wait: "Zmieniam plan…",
+  ed_done: "Plan został zmieniony.",
+  ed_none: "Nic nie zmieniono.",
+  ed_undo: "Cofnij",
+  ed_undone: "przywrócono",
+  ed_login: "Zaloguj się, aby zmieniać plan z AI.",
+  ed_ex: ["Zrób 1. dzień spokojniejszym","Dodaj restaurację w pobliżu","Znajdź darmowe atrakcje","Dodaj atrakcje dla dzieci","Skróć chodzenie"],
+  now_h: "Co zwiedzić teraz?",
+  now_sub: "Otwarte miejsca w pobliżu, na tyle czasu, ile masz.",
+  now_btn: "Wypróbuj",
+  now_q: "Ile masz czasu?",
+  now_time: "Wolny czas",
+  now_geo: "📍 Użyj mojej lokalizacji",
+  now_or: "albo wpisz, gdzie jesteś",
+  now_ph: "np. Piazza Navona, Rzym",
+  now_find: "Szukaj",
+  now_wait: "Szukam otwartych miejsc w pobliżu… (około 30 sekund)",
+  now_nogeo: "Nie udało się ustalić lokalizacji. Wpisz, gdzie jesteś.",
+  wx: (c, r) => `Pogoda teraz: ${c}°C${r ? " · deszcz" : ""}`,
+  who_q: "Kto jedzie?",
+  adults: "Dorośli",
+  kids: "Dzieci",
+  kid_ages: "Wiek dzieci",
+  yrs: "lat",
+  grp: (a, k) => `👥 ${a} ${PP(a, "dorosły", "dorosłych", "dorosłych")}${k ? ` · ${k} ${PP(k, "dziecko", "dzieci", "dzieci")}` : ""}`,
+  quick: "Albo wybierz:",
+  home_h: "Plany od podróżników",
+  home_more: "Zobacz wszystkie",
+  home_by: a => `od ${a}`,
+  take_h: "Zabierz plan ze sobą",
+  pdf: "📄 PDF / Drukuj",
+  cal: "📅 Dodaj do kalendarza",
+  cal_h: "Dodaj do kalendarza",
+  cal_sub: "Kiedy zaczyna się podróż? Każdy przystanek zostanie dodany jako wydarzenie o swojej godzinie.",
+  cal_date: "Data 1. dnia",
+  cal_shared: "Wybierz aplikację kalendarza, aby dodać plan.",
+  pdf_fail: "Na tym telefonie to nie zadziałało. Spróbuj zamiast tego „Udostępnij”.",
+  cal_btn: "Pobierz plik kalendarza",
+  cal_done: "Pobrano. Otwórz plik, aby dodać go do kalendarza.",
+  made_with: "Stworzone w Viaro",
+  notif_h: "Powiadomienia",
+  notif_empty: "Brak powiadomień. Gdy ktoś polubi lub skomentuje twój plan albo zacznie cię obserwować, zobaczysz to tutaj.",
+  n_grp_join: (a, c) => `${a} dołącza do wyjazdu${c ? " do " + c : ""}`,
+  n_grp_prop: (a, c) => `${a} proponuje miejsce${c ? " — " + c : ""}`,
+  n_grp_added: (a, c) => `${a} dodaje twoją propozycję do planu${c ? " — " + c : ""}`,
+  push_h: "Powiadomienia na telefonie",
+  push_s: "Gdy ktoś skomentuje, zacznie cię obserwować lub zaproponuje miejsce w twojej grupie.",
+  push_denied: "Powiadomienia są zablokowane w ustawieniach telefonu.",
+  push_on: "Powiadomienia włączone.",
+  push_off: "Powiadomienia wyłączone.",
+  n_like: (a, c) => `${a} lubi twój plan${c ? " — " + c : ""}`,
+  n_comment: (a, c) => `${a} komentuje twój plan${c ? " — " + c : ""}`,
+  n_follow: a => `${a} zaczyna cię obserwować`,
+  nav_create: "✨ Utwórz",
+  nav_mine: "📁 Moje plany",
+  nav_explore: "🌍 Odkrywaj",
+  login: "Zaloguj się",
+  h_where: "Dokąd jedziesz?",
+  rem_h: "Przypomnienia o podróży",
+  rem_s: "Wieczorem przed wyjazdem i każdego ranka, godzinę przed pierwszym przystankiem.",
+  rem_denied: "Powiadomienia są wyłączone. Zezwól na nie w ustawieniach telefonu.",
+  rem_off: "Przypomnienia wyłączone.",
+  rem_none: "Brak nadchodzących dni do przypomnienia.",
+  rem_ok: n => `Ustawiono ${n} ${PP(n, "przypomnienie", "przypomnienia", "przypomnień")}`,
+  rem_eve_t: c => `Jutro zaczyna się twoja podróż: ${c}`,
+  rem_eve_b: (n, f) => `Zaplanowano ${n} ${PP(n, "dzień", "dni", "dni")}.${f ? " Pierwszy przystanek: " + f : ""}`,
+  rem_day_t: (d, c) => `Dzień ${d} · ${c}`,
+  rem_day_b: (th, f) => `${th}${f ? (th ? " · " : "") + "Zaczynasz od: " + f : ""}`,
+  wz1: "Dokąd",
+  wz2: "Klimat",
+  wz3: "Twój dzień",
+  wz4: "Utwórz",
+  wz_next: "Dalej →",
+  wz_back: "← Wstecz",
+  wz_t: ["Cel podróży","Wybierz klimat","Twój dzień","Ostatnie szczegóły"],
+  wz_s: ["Miasto, ile dni i kto jedzie.","Co lubisz i w jakim tempie.","Godziny, poruszanie się i budżet.","Język planu i życzenia. Potem utwórz."],
+  wz_of: n => `Krok ${n} z 4`,
+  lead: "Podaj miasto i to, co lubisz — zaplanuję każdy dzień.",
+  city: "Jakie miasto?",
+  city_ph: "np. Rzym, Paryż, Barcelona, Wiedeń, Tirana…",
+  days_q: "Ile dni?",
+  days_n: n => `${n} ${PP(n, "dzień", "dni", "dni")}`,
+  start: "Początek dnia",
+  end: "Koniec",
+  pace: "Tempo",
+  pace_qete: "🐢 Spokojne",
+  pace_normal: "🚶 Normalne",
+  pace_intensiv: "🏃 Intensywne",
+  move: "Poruszanie się",
+  tr_kembe: "👟 Pieszo",
+  tr_publik: "🚇 + Komunikacja",
+  tr_vetura: "🚗 Samochód",
+  interests: "Co cię interesuje?",
+  i_histori: "🏛️ Historia",
+  i_muze: "🖼️ Muzea",
+  i_art: "🎨 Sztuka",
+  i_arkitekture: "🏰 Architektura",
+  i_natyre: "🌳 Przyroda i parki",
+  i_pamje: "🌅 Punkty widokowe",
+  i_ushqim: "🍝 Lokalne jedzenie",
+  i_blerje: "🛍️ Zakupy",
+  i_nate: "🌙 Życie nocne",
+  i_femije: "👨‍👩‍👧 Z dziećmi",
+  i_fe: "⛪ Miejsca religijne",
+  i_fotografi: "📸 Fotografia",
+  budget: "Budżet",
+  b_ulet: "€ Niski",
+  b_mesem: "€€ Średni",
+  b_larte: "€€€ Wysoki",
+  plang: "Język planu",
+  notes: "Co chcesz robić podczas tej podróży? (opcjonalnie)",
+  notes_ph: "np. Przyjeżdżam pierwszego dnia o 14:00. Chcę zobaczyć zachód słońca.",
+  go: "✨ Utwórz mój plan",
+  load_sub: "Zwykle trwa 15–40 sekund",
+  creating: "Tworzę twój plan…",
+  retry: "Spróbuj ponownie",
+  err_h: "Nie udało się utworzyć planu",
+  ld_steps: ["Szukam atrakcji miasta","Sprawdzam godziny otwarcia i popularność","Układam je według dzielnic i trasy","Piszę plan na każdy dzień"],
+  ph_credit: "Zdjęcia: Wikipedia",
+  theme_d: "Tryb ciemny",
+  theme_l: "Tryb jasny",
+  d_stops: n => `${n} ${PP(n, "przystanek", "przystanki", "przystanków")}`,
+  loads: ["Szukam atrakcji…","Sprawdzam, które są najbardziej znane…","Grupuję je według dzielnic…","Piszę twój plan dzień po dniu…","Prawie gotowe…"],
+  q_left: (l, n) => `Zostało ci ${l} z ${n} planów w tym miesiącu.`,
+  q_none: d => `Wykorzystano plany na ten miesiąc. Nowe będą ${d}.`,
+  q_guest: "Bez konta: 1 próbny plan dziennie.",
+  q_guest_link: "Zaloguj się za darmo — 5 planów miesięcznie",
+  need_city: "Wpisz miasto.",
+  no_conn: "Nie udało się połączyć z serwerem. Sprawdź połączenie.",
+  bad_resp: "Nieprawidłowa odpowiedź serwera.",
+  tips: "💡 Wskazówki",
+  foot: "Sprawdź godziny otwarcia i ceny przed wizytą. Dane: © OpenStreetMap, Wikidata · Plan: Claude",
+  mine_h: "Moje plany",
+  mine_lead_in: "Wszystkie plany, które utworzono lub zapisano.",
+  mine_lead_out: "Zaloguj się lub załóż konto, aby zachować plany na zawsze i je udostępniać.",
+  mine_local: "Plany są zapisane na tym urządzeniu.",
+  create_acct_btn: "Załóż konto",
+  empty_mine: "Nie masz jeszcze planów.",
+  create_first: "✨ Utwórz pierwszy",
+  ex_h: "Odkrywaj podróże",
+  ex_lead: "Plany udostępnione przez innych podróżników. Filtruj je, zapisuj albo skopiuj i dopasuj z AI.",
+  exf_btn: "⚙️ Filtry",
+  exf_country: "Kraj",
+  exf_country_ph: "np. Włochy",
+  exf_days: "Dni",
+  exf_type: "Rodzaj",
+  exf_pop: "Popularność",
+  exf_any: "Wszystkie",
+  exf_likes: "Najczęściej lubiane",
+  exf_saves: "Najczęściej zapisywane",
+  exf_cmts: "Najczęściej komentowane",
+  exf_clear: "Wyczyść filtry",
+  a_copyai: "✨ Skopiuj i dopasuj z AI",
+  need_acct_copyai: "Załóż darmowe konto, aby skopiować ten plan i dopasować go z AI.",
+  copyai_ph: "np. Dodaj muzeum w 2. dniu albo zrób taniej…",
+  copyai_ok: "Plan skopiowany. Wpisz tutaj, co chcesz zmienić.",
+  exf_found: n => `${n} ${PP(n, "plan", "plany", "planów")}`,
+  ex_ph: "Szukaj miasta lub osoby…",
+  a_post: "📸 Opublikuj",
+  a_edit_post: "📸 Edytuj post",
+  post_h: "Opublikuj swój plan",
+  post_edit_h: "Edytuj post",
+  post_sub: "Twój post pojawi się w „Odkrywaj”, gdzie inni mogą go polubić i skomentować.",
+  post_photo: "Dodaj zdjęcie z podróży (opcjonalnie)",
+  post_photo_change: "Zmień zdjęcie",
+  post_cap_lbl: "Opis",
+  post_cap_ph: "Jak było? Masz wskazówki dla innych?",
+  post_btn: "Opublikuj",
+  post_update: "Zapisz zmiany",
+  post_unpost: "Usuń post",
+  posting: "Publikuję…",
+  posted: "Opublikowano!",
+  unposted: "Post usunięty.",
+  post_login: "Załóż darmowe konto, aby publikować swoje plany.",
+  ex_open: "Zobacz plan",
+  cm_h: "Komentarze",
+  cm_ph: "Napisz komentarz…",
+  cm_send: "Wyślij",
+  cm_login: "Zaloguj się, aby komentować.",
+  cm_empty: "Brak komentarzy. Bądź pierwszy!",
+  cm_del: "Usuń",
+  users_h: "Ludzie",
+  photo_big: "Zdjęcie jest za duże lub nie da się go odczytać.",
+  ex_empty: "Nie ma jeszcze publicznych planów. Udostępnij pierwszy!",
+  ex_empty_q: "Brak planów dla tego miasta.",
+  ex_off: "Ta sekcja zacznie działać po podłączeniu bazy danych.",
+  loading: "Ładowanie…",
+  b_public: "publiczny",
+  b_private: "prywatny",
+  b_local: "tylko to urządzenie",
+  by: a => `od ${a}`,
+  days_badge: n => `${n}<br>${PP(n, "dzień", "dni", "dni")}`,
+  share_h: "Udostępnij plan",
+  public_t: "Plan publiczny",
+  public_s: "Każdy z linkiem może go zobaczyć i pojawia się w „Odkrywaj”",
+  copy: "Kopiuj",
+  share_more: "📤 Udostępnij w innych aplikacjach…",
+  story_btn: "🖼️ Obraz do Instagram / TikTok Story",
+  story_help: "Przytrzymaj obraz → <b>Zapisz w Zdjęciach</b>, potem opublikuj na Instagramie/TikToku.",
+  download: "⬇️ Pobierz",
+  share_need: "Aby udostępniać linkiem, potrzebne jest konto.",
+  share_story_only: "Obraz do Story możesz zrobić bez konta:",
+  share_story_noacct: "Zrób obraz swojego planu do mediów społecznościowych:",
+  share_own: "Ustaw plan jako publiczny, aby znajomi mogli go otworzyć linkiem.",
+  share_other: "Wyślij ten plan komuś.",
+  share_text: (n, c) => `${n} ${PP(n, "dzień", "dni", "dni")} w ${c} 🧭 Zobacz mój plan:`,
+  welcome: "Witaj ponownie 👋",
+  tab_login: "Zaloguj się",
+  tab_signup: "Rejestracja",
+  email: "E-mail",
+  password: "Hasło",
+  forgot: "Nie pamiętam hasła",
+  signup_h: "Załóż konto",
+  signup_sub: "Zapisuj plany, udostępniaj je znajomym i publikuj w mediach społecznościowych.",
+  name_lbl: "Imię (widoczne w publicznych planach)",
+  pass8: "Hasło (co najmniej 8 znaków)",
+  create_acct: "Załóż konto",
+  reset_h: "Zresetuj hasło",
+  reset_sub: "Wyślemy ci link e-mailem.",
+  send_link: "Wyślij link",
+  back: "← Wstecz",
+  newpass_h: "Nowe hasło",
+  newpass_lbl: "Nowe hasło",
+  save: "Zapisz",
+  my_plans_btn: "📁 Moje plany",
+  logout: "Wyloguj się",
+  e_invalid: "Nieprawidłowy e-mail lub hasło.",
+  e_exists: "Ten e-mail ma już konto. Spróbuj się zalogować.",
+  e_unconfirmed: "Najpierw potwierdź e-mail (sprawdź skrzynkę).",
+  e_rate: "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+  e_pass: "Hasło musi mieć co najmniej 8 znaków.",
+  need_name: "Wpisz swoje imię.",
+  check_email: "📧 Wysłaliśmy ci e-mail. Kliknij link, aby potwierdzić konto, a potem zaloguj się tutaj.",
+  reset_sent: "📧 Jeśli ten e-mail ma konto, wysłaliśmy link do zresetowania hasła.",
+  logged_in: "Zalogowano ✓",
+  acct_created: "Konto utworzone ✓",
+  pass_changed: "Hasło zmienione ✓",
+  logged_out: "Wylogowano",
+  accounts_off: "Konta nie są jeszcze włączone.",
+  need_acct_save: "Załóż konto (lub zaloguj się), aby zapisać ten plan.",
+  a_share: "🔗 Udostępnij / Opublikuj",
+  a_regen: "🔄 Utwórz inny",
+  a_copy: "📋 Kopiuj",
+  a_save: "⭐ Zapisz w moich planach",
+  a_share2: "🔗 Udostępnij",
+  a_similar: "✏️ Utwórz podobny",
+  local_note: "💾 Ten plan jest zapisany tylko na tym urządzeniu.",
+  local_btn: "Załóż konto, aby go zapisać i udostępnić",
+  saved_ok: "Zapisano w twoich planach ✓",
+  deleted: "Plan usunięty",
+  copied: "Plan skopiowany ✓",
+  link_copied: "Link skopiowany ✓",
+  copy_fail: "Kopiowanie niedozwolone",
+  press_again: "Dotknij ponownie, aby usunąć",
+  pub_on: "Plan jest publiczny ✓",
+  pub_off: "Plan jest prywatny",
+  err: "Błąd: ",
+  not_found: "Nie znaleziono planu lub jest prywatny.",
+  migrated: n => `Zapisano na twoim koncie plany: ${n} ✓`,
+  edit_create: "Zmień, co chcesz, i utwórz własny",
+  not_saved: "Plan nie został zapisany na koncie: ",
+  day: "Dzień",
+  all: "🗺️ Wszystkie",
+  gmaps: "🧭 Trasa w Google Maps",
+  map: "📍 Mapa",
+  h: "godz.",
+  plan_by: a => `Plan od ${a}`,
+  saved_times: n => `⭐ zapisano ${n} ${PP(n, "raz", "razy", "razy")}`,
+  story_days: (n, c) => `${n} ${PP(n, "dzień", "dni", "dni")}${c ? " · " + c : ""}`,
+  story_more: n => `+ ${n} ${PP(n, "kolejny dzień", "kolejne dni", "kolejnych dni")}`,
+  story_free: "Utwórz własny plan za darmo:",
+  tips_label: "Wskazówki:",
+  ex_new: "🆕 Nowe",
+  ex_top: "🔥 Najczęściej lubiane",
+  ex_following: "👥 Obserwowani",
+  pf_name: "Imię",
+  pf_bio: "O mnie (opcjonalnie)",
+  pf_plans: "Plany",
+  my_profile: "👤 Mój profil",
+  follow_login: "Załóż konto, aby obserwować innych podróżników.",
+  follow_none: "Nikogo jeszcze nie obserwujesz. Otwórz czyjś profil w „Odkrywaj” i kliknij „Obserwuj”.",
+  pf_n_plans: "plany",
+  pf_followers: "obserwujący",
+  pf_following: "obserwowani",
+  pf_edit: "✏️ Edytuj profil",
+  follow: "➕ Obserwuj",
+  unfollow: "✓ Obserwujesz",
+  pf_empty: "Brak publicznych planów.",
+  saved_ok_short: "Zapisano ✓",
+  followed: "Obserwujesz ✓",
+  unfollowed: "Przestano obserwować",
+  like_login: "Załóż konto, aby polubić plany.",
+  locale: "pl-PL",
+  rep_btn: "⚑ Zgłoś",
+  rep_user_btn: "⚑ Zgłoś lub zablokuj",
+  rep_short: "Zgłoś",
+  rep_h_plan: "Zgłoś ten plan",
+  rep_h_comment: "Zgłoś komentarz",
+  rep_h_user: "Zgłoś użytkownika",
+  rep_why: "Co jest nie tak?",
+  rep_r_spam: "Spam lub reklama",
+  rep_r_abuse: "Obelgi, nienawiść lub nękanie",
+  rep_r_sexual: "Treści seksualne",
+  rep_r_violence: "Przemoc lub groźby",
+  rep_r_illegal: "Coś nielegalnego",
+  rep_r_other: "Coś innego",
+  rep_note: "Szczegóły (opcjonalnie)",
+  rep_send: "Wyślij zgłoszenie",
+  rep_pick: "Wybierz powód.",
+  rep_done: "Dziękujemy. Zgłoszenia sprawdzamy w ciągu 24 godzin. Nie zobaczysz już tej treści.",
+  rep_limit: "Wysłano dziś zbyt wiele zgłoszeń. Spróbuj jutro.",
+  rep_login: "Zaloguj się, aby zgłosić lub zablokować.",
+  blk_btn: n => `🚫 Zablokuj: ${n}`,
+  blk_sub: "Nie zobaczysz już ich planów ani komentarzy. Nie będą mogli komentować twoich planów ani cię obserwować.",
+  blk_done: "Zablokowano.",
+  unblk_btn: "Odblokuj",
+  unblk_done: "Odblokowano.",
+  blk_is: "Ten użytkownik jest zablokowany.",
+  blk_list: "🚫 Zablokowani użytkownicy",
+  blk_none: "Nikogo nie zablokowano.",
+  rules_ok: u => `Akceptuję <a href="${u}" target="_blank" rel="noopener">zasady społeczności</a>: bez obelg, nienawiści, treści seksualnych, przemocy i niczego nielegalnego.`,
+  rules_need: "Zaakceptuj zasady społeczności, aby publikować.",
+  cm_rules: u => `Komentarze łamiące <a href="${u}" target="_blank" rel="noopener">zasady</a> są usuwane.`,
+  wx_rain_at: h => `🌧 Deszcz spodziewany od ${h}.`,
+  wx_rain_day: "🌧 W ciągu dnia spodziewany deszcz.",
+  wx_hot: n => `🥵 Upalny dzień, do ${n}°.`,
+  wx_cold: n => `🥶 Zimny dzień, maksymalnie ${n}°.`,
+  wx_fix: "Dopasuj dzień",
+  wx_src: "Prognoza: Open-Meteo",
+  wx_rem: (e, a, b) => ` · ${e} ${a}–${b}°`,
+  ck_btn: "✓ Byłem tutaj",
+  ck_done: "✓ Odwiedzone",
+  ck_undo: "Cofnij",
+  ck_prog: (a, b) => `${a} z ${b} przystanków`,
+  ck_next: "Następny",
+  ck_dir: "Trasa",
+  ck_at: h => `start ${h}`,
+  ck_walk: m => `${m} min stąd`,
+  ck_last: "Ostatni przystanek dnia",
+  dd_h: d => `Dzień ${d} zaliczony! 🎉`,
+  dd_s: (n, km) => `${n} ${PP(n, "przystanek", "przystanki", "przystanków")}${km ? ` · ${km} km` : ""}. Brawo!`,
+  dd_trip: c => `Ukończono całą podróż: ${c}. Pieczątka jest już w twoim paszporcie.`,
+  dd_pp: "🛂 Zobacz paszport",
+  dd_close: "Idę dalej",
+  fk_btn: "💡 Czy wiesz, że…?",
+  fk_load: "Szukam…",
+  fk_none: "Nie udało się nic znaleźć o tym miejscu.",
+  fk_src: "Więcej w Wikipedii",
+  pp_h: "Mój paszport",
+  pp_btn: "🛂 Mój paszport",
+  pp_lead: "Pieczątki miast i odznaki zbierasz, oznaczając przystanki przyciskiem „Byłem tutaj” w czasie podróży.",
+  pp_empty: "Brak pieczątek. Otwórz plan podczas podróży i klikaj „✓ Byłem tutaj” na każdym przystanku.",
+  pp_cities: "miasta",
+  pp_countries: "kraje",
+  pp_stops: "przystanki",
+  pp_km: "km pieszo",
+  pp_stamps: "Pieczątki",
+  pp_badges: "Odznaki",
+  pp_share: "📤 Udostępnij paszport",
+  pp_loading: "Zbieram pieczątki…",
+  pp_mini: (c, b) => `${c} ${PP(c, "miasto", "miasta", "miast")} · ${b} ${PP(b, "odznaka", "odznaki", "odznak")}`,
+  pp_full: "Komplet",
+  pp_vis: n => `${n} ${PP(n, "przystanek", "przystanki", "przystanków")}`,
+  pp_toast: c => `🛂 Pieczątka ${c} dodana do paszportu!`,
+  pp_new: b => `🏅 Nowa odznaka: ${b}`,
+  pp_title: "Paszport podróżnika",
+  pp_dl: "Pobierz obraz",
+  bg_first: "Pierwszy krok",
+  bg_first_s: "Pierwszy odwiedzony przystanek",
+  bg_explorer: "Odkrywca",
+  bg_explorer_s: "25 przystanków",
+  bg_museum: "Kurator",
+  bg_museum_s: "10 muzeów lub galerii",
+  bg_walker: "Piechur",
+  bg_walker_s: "20 km pieszo",
+  bg_cities: "Obywatel świata",
+  bg_cities_s: "5 miast",
+  bg_countries: "Bez granic",
+  bg_countries_s: "3 kraje",
+  bg_fullday: "Pełny dzień",
+  bg_fullday_s: "Wszystkie przystanki jednego dnia",
+  bg_marathon: "Maraton",
+  bg_marathon_s: "8 przystanków w jeden dzień",
+  ck_ver: "📍 Zweryfikowane",
+  ck_nover: "✓ Oznaczone · niezweryfikowane",
+  ck_far: "Oznaczono, ale nie jesteś blisko tego miejsca, więc nie liczy się do paszportu.",
+  ck_auto_ok: n => `📍 Jesteś na miejscu: ${n}. Oznaczono automatycznie.`,
+  au_h: "📍 Oznaczaj miejsca, gdy dotrę",
+  au_s: "Gdy dzisiejszy plan jest otwarty, telefon zauważa, że dotarłeś na przystanek, i go oznacza. Twoja lokalizacja nigdy nie jest zapisywana.",
+  au_on: "Automatyczne meldowanie włączone.",
+  au_off: "Automatyczne meldowanie wyłączone.",
+  au_denied: "Lokalizacja jest zablokowana. Zezwól na nią w ustawieniach telefonu.",
+  pp_lead2: "Pieczątki liczą tylko miejsca, w których naprawdę byłeś, zweryfikowane lokalizacją.",
+  pp_planned: "Zaplanowane, jeszcze nieodwiedzone",
+  pp_tap: "Dotknij pieczątki, aby zobaczyć, gdzie byłeś, a gdzie nie.",
+  pp_been: "Gdzie byłem",
+  pp_notyet: "Jeszcze nie",
+  pp_unver: "niezweryfikowane",
+  pp_title2: "Mój paszport podróżnika",
+  pp_cta: "Zaplanuj podróż z AI",
+  pp_more: n => `+${n} więcej`,
+  pd_name: "Imię",
+  pd_since: "Podróżuje od",
+  pd_no: "Nr paszportu",
+  pd_guest: "Podróżnik",
+  pd_type: "Paszport podróżnika",
+  pp_get: "Zaplanuj podróż z AI. Pobierz Viaro:",
+  pp_gp: "POBIERZ Z",
+  pp_as: "Pobierz z",
+  eu_h: "Najlepsze miasta Europy",
+  eu_sub: "Dotknij miasta na mapie i otrzymaj plan w kilka sekund.",
+  eu_rand: "🎲 Zaskocz mnie",
+  eu_plan: c => `Zaplanuj: ${c}`,
+  eu_src: "Zdjęcia: Wikipedia",
+  hk_h: c => `Szlaki w okolicy: ${c}`,
+  hk_sub: "Prawdziwe, oznakowane szlaki z OpenStreetMap, do 30 km.",
+  hk_find: "Znajdź szlaki",
+  hk_any: "Wszystkie",
+  hk_easy: "Łatwy",
+  hk_mid: "Średni",
+  hk_hard: "Trudny",
+  hk_wait: "Szukam szlaków… (do 30 sekund)",
+  hk_none: "W pobliżu nie znaleziono oznakowanych szlaków.",
+  hk_loop: "Pętla",
+  hk_ab: "Z A do B",
+  hk_far: n => `${n} km od centrum`,
+  hk_up: "podejście",
+  hk_down: "zejście",
+  hk_len: "długość",
+  hk_time: "czas przejścia",
+  hk_gpx: "Pobierz GPX",
+  hk_nav: "Dojazd na start",
+  hk_det: "Szczegóły szlaku",
+  hk_add: "Dodaj do planu",
+  hk_rm: "Usuń z planu",
+  hk_added: "Dodano do twojego planu",
+  hk_mine: "Szlaki w twoim planie",
+  hk_safe: "Przed wyjściem sprawdź pogodę, długość dnia i stan szlaku. Czasy są szacunkowe.",
+  hk_src: "Szlaki © współtwórcy OpenStreetMap · Wysokość: Open-Meteo",
+  hk_prof: "Profil wysokości",
+  sw_cta: "👆 Wybierz miejsca, które lubisz",
+  sw_cta_s: "Opcjonalnie: przesuń w prawo na „tak”, w lewo na „nie”. Plan powstanie wokół nich.",
+  sw_h: "Co ci się podoba?",
+  sw_load: "Szukam najbardziej znanych miejsc…",
+  sw_err: "Nie udało się teraz wczytać miejsc. Spróbuj trochę później.",
+  sw_of: (a, b) => `${a} / ${b}`,
+  sw_like: "Tak",
+  sw_skip: "Nie",
+  sw_undo: "Wstecz",
+  sw_done: "Gotowe",
+  sw_sum: n => `♥ ${n} ${PP(n, "wybrane miejsce", "wybrane miejsca", "wybranych miejsc")}`,
+  sw_edit: "Zmień",
+  sw_clear: "Wyczyść",
+  sw_end: (n) => `Wybrano ${n} ${PP(n, "miejsce", "miejsca", "miejsc")}. Plan je uwzględni.`,
+  sw_end_btn: "Wróć do planu",
+  sw_nophoto: "Brak zdjęcia",
+  av_change: "📷 Zmień zdjęcie",
+  av_add: "📷 Dodaj zdjęcie",
+  av_remove: "Usuń zdjęcie",
+  av_hint: "Twoje zdjęcie profilowe widzą wszyscy.",
+  av_saving: "Zapisuję zdjęcie…",
+  av_saved: "Zdjęcie zapisane.",
+  av_removed: "Zdjęcie usunięte.",
+  wishes: [["🌅","Zachód słońca","Chcę zobaczyć zachód słońca z ładnego miejsca."],["🍝","Lokalne jedzenie","Tylko lokalne jedzenie, bez sieciówek."],["🚫","Bez muzeów","Bez muzeów."],["🛍️","Czas na zakupy","Zostaw czas na zakupy."],["💎","Ukryte perełki","Chcę też mniej turystyczne miejsca."],["☕","Spokojne poranki","Spokojne poranki, start po 10:00."],["📸","Miejsca na zdjęcia","Chcę piękne miejsca na zdjęcia."],["🌙","Życie nocne","Trochę życia nocnego wieczorem."]],
+  n_count: (a, b) => `${a}/${b}`
+};
+I18N.hr = {
+  privacy: "Privatnost",
+  del_acc: "Izbriši račun",
+  del_q: "Trajno izbrisati račun?",
+  del_txt: "Tvoj račun, planovi, fotografije, lajkovi, komentari i pratitelji bit će odmah izbrisani. Ovo se ne može poništiti.",
+  del_yes: "Da, trajno izbriši",
+  del_no: "Odustani",
+  del_done: "Tvoj račun je izbrisan.",
+  del_err: "Brisanje nije uspjelo. Pokušaj ponovno za trenutak.",
+  date_q: "Kada počinje putovanje?",
+  date_hint: "Neobavezno: s datumom se radno vrijeme provjerava za svaki dan.",
+  h_closed: "Taj dan zatvoreno",
+  h_closes: "Zatvara prije nego što završiš posjet",
+  h_unconf: "radno vrijeme nije potvrđeno",
+  h_unknown: "Radno vrijeme nepoznato — provjeri prije posjeta",
+  free: "Besplatan ulaz",
+  fee_yes: "Ulaz se plaća (cijena nepoznata)",
+  unverified: "Nije potvrđeno",
+  overtime: m => `Ovaj dan traje oko ${m} min dulje od vremena koje si odabrao/la.`,
+  est_note: "~ = procijenjeno vrijeme, nije izmjereno.",
+  gm_leg: "Ruta ↗",
+  bud_h: "Budžet",
+  bud_est: "Procjena za cijelu grupu — stvarne cijene mogu se razlikovati.",
+  bud_none: "Ovaj plan još nema procjenu budžeta.",
+  bud_calc: "Procijeni budžet s AI-jem",
+  bud_msg: "Procijeni budžet za ovaj plan",
+  bud_total: "Ukupno",
+  bud_pp: n => `Po osobi (${n})`,
+  bud_my: "Tvoj budžet",
+  bud_left: "Preostalo",
+  bud_over: "Preko budžeta",
+  bud_ver: "Cijene s OpenStreetMapa (provjerene)",
+  bud_free: "Besplatne alternative",
+  bk_tickets: "Ulaznice",
+  bk_food: "Hrana",
+  bk_transport: "Prijevoz",
+  bk_parking: "Parkiranje",
+  bk_activities: "Aktivnosti",
+  bk_other: "Ostalo",
+  off_save: "⬇ Spremi za offline",
+  off_remove: "✓ Spremljeno offline · Ukloni",
+  off_hint: "Plan, vremena, adrese i bilješke otvaraju se bez interneta. Offline karta prikazuje samo oznake.",
+  off_saved: "Plan je spremljen na ovom uređaju.",
+  off_removed: "Uklonjeno s ovog uređaja.",
+  off_full: "Na ovom uređaju nema dovoljno prostora.",
+  off_list: "Spremljeno za offline",
+  off_later: "Nema interneta: promjena će se spremiti kad se ponovno povežeš.",
+  off_synced: n => `Sinkronizirano planova: ${n}.`,
+  off_mode: "Offline si. Evo planova spremljenih na ovom uređaju.",
+  note_add: "＋ Bilješka",
+  note_edit: "Uredi bilješku",
+  loc: "Gdje sam",
+  you_here: "Ovdje si",
+  grp_h: "Grupno putovanje",
+  grp_intro: "Pozovi prijatelje poveznicom: svi mogu vidjeti i uređivati plan, predlagati mjesta i glasati. Promjene svi vide odmah.",
+  grp_need_acct: "Spremi plan na svoj račun da bi ga podijelio/la s grupom.",
+  grp_unavail: "Grupna putovanja još nisu uključena.",
+  grp_invite: "Pozovi prijatelje",
+  grp_invite_more: "Pozovi još",
+  grp_new_link: "Nova poveznica",
+  grp_renew_q: "Stara poveznica prestat će raditi. Oni koji su se već pridružili ostaju u grupi. Nastaviti?",
+  grp_invite_text: c => `Isplanirajmo zajedno naše putovanje u ${c} u Viaru!`,
+  grp_link_copied: "Poveznica za poziv kopirana",
+  grp_link: "Poveznica za poziv",
+  grp_owner: "organizator",
+  grp_remove: "Ukloni iz grupe",
+  grp_leave: "Napusti grupu",
+  grp_leave_q: "Napustiti ovo grupno putovanje?",
+  grp_left: "Napustio/la si grupu",
+  grp_removed: "Više nisi u ovoj grupi.",
+  grp_live: "Promjene se sinkroniziraju s grupom u stvarnom vremenu.",
+  grp_props: "Prijedlozi",
+  grp_no_props: "Još nema prijedloga. Dodirni „Predloži mjesto” da nešto predložiš.",
+  grp_propose: "Predloži mjesto",
+  grp_propose_btn: "Predloži",
+  grp_proposed: "Predloženo",
+  grp_note_q: "Bilješka za grupu (neobavezno):",
+  grp_by: n => `od ${n}`,
+  grp_st_added: "dodano",
+  grp_st_rejected: "odbijeno",
+  grp_up: "Za",
+  grp_down: "Protiv",
+  grp_updated: "Grupa je ažurirala plan",
+  grp_conflict: "Netko je drugi istodobno promijenio plan. Učitao sam najnoviju verziju, pokušaj ponovno.",
+  grp_join_login: "Prijavi se ili izradi račun da se pridružiš putovanju.",
+  grp_joined: "Pridružio/la si se putovanju!",
+  grp_invalid: "Ova poveznica za poziv više ne radi. Zatraži novu od organizatora.",
+  grp_full: "Grupa je puna (najviše 12 osoba).",
+  grp_mine: "Grupna putovanja",
+  h_ver: "provjereno radno vrijeme",
+  far_removed: n => `Uklonjeno iz ovog dana: ${n}, jer je bilo predaleko od ostalih stanica.`,
+  moved_in: n => `Premješteno u ovaj dan: ${n}, jer je bliže njegovim stanicama.`,
+  bk_stay: "Smještaj",
+  bud_spent: "Potrošeno",
+  bud_planned: "Planirano",
+  bud_pct: p => `Potrošeno ${p}% budžeta`,
+  bud_w_near: "⚠️ Približavaš se granici budžeta (više od 80%).",
+  bud_w_over: "⛔ Prešao/la si budžet.",
+  bud_cheaper_btn: "Pronađi jeftinije opcije",
+  bud_cheaper_msg: "Učini plan jeftinijim: zamijeni skupa mjesta besplatnima ili jeftinijima u blizini i smanji procjenu budžeta.",
+  bud_add_h: "Tvoji troškovi",
+  bud_amt: "Iznos €",
+  bud_note: "Bilješka (neobavezno), npr. večera",
+  bud_add: "Dodaj",
+  bud_added: "Trošak dodan",
+  bud_amt_bad: "Unesi iznos veći od 0.",
+  bud_del: "Izbriši",
+  vr_h: "Kamo sljedeće?",
+  vr_sub: "Dodirni grad i dobij plan za nekoliko sekundi.",
+  vr_cta: "Isplaniraj →",
+  vr_go: n => `Izradi plan za ${n}`,
+  vr_picked: n => `Odabrano: ${n}. Odaberi broj dana i nastavi.`,
+  vr_cred: "Videozapisi: Pexels",
+  nr_btn: "Blizu mene",
+  nr_h: "Što je u blizini?",
+  nr_sub: "Provjerena mjesta u tvojoj blizini, danas otvorena, s udaljenošću i vremenom puta.",
+  nr_see: "🏛 Znamenitosti",
+  nr_food: "🍽 Hrana",
+  nr_cafe: "☕ Kafići",
+  nr_time: "Koliko vremena imaš?",
+  nr_from_stop: "Traži blizu sljedeće stanice",
+  nr_wait: "Tražim mjesta u blizini…",
+  nr_nogeo: "Nisam uspio dobiti tvoju lokaciju. Dopusti je u postavkama telefona.",
+  nr_nogeo_plan: "Nisam uspio dobiti tvoju lokaciju. Pokušaj „Traži blizu sljedeće stanice”.",
+  nr_open: o => `Danas otvoreno ${o}`,
+  nr_opens: o => `Otvara u ${o}`,
+  nr_hunk: "Radno vrijeme nepoznato",
+  nr_found: (n, d) => `${n} ${P3(n, "mjesto", "mjesta", "mjesta")} unutar ${d}`,
+  nr_none: "U blizini nema otvorenih mjesta. Pokušaj drugu kategoriju ili više vremena.",
+  nr_src: "Podaci: OpenStreetMap i Wikipedia. Provjeri radno vrijeme prije posjeta.",
+  nr_add: "Dodaj u plan",
+  nr_added: "Dodao/la si ti",
+  nr_added_ok: n => `${n} je dodano u plan`,
+  nr_added_at: (n, s) => `${n} je dodano u plan${s ? " u " + s : ""}. Vremena su preračunata.`,
+  ch_fab: "Asistent",
+  ch_h: "Putni asistent",
+  ch_sub: "Zna tvoj plan, vrijeme i mjesta u blizini. Preporučuje samo provjerena mjesta.",
+  ch_hi: "Bok! Pitaj me što raditi sada, gdje jesti ili kako doći do sljedeće stanice.",
+  ch_ph: "Upiši pitanje…",
+  ch_q_now: "Što mogu raditi sada?",
+  ch_q_near: "Što je zanimljivo u mojoj blizini?",
+  ch_q_eat: "Gdje mogu jesti po povoljnoj cijeni?",
+  ch_q_go: "Kako doći do sljedeće stanice?",
+  ch_q_change: "Mogu li promijeniti današnji plan?",
+  ch_geo_on: "Tvoja lokacija koristi se za mjesta u blizini",
+  ch_geo_off: "Lokacija se ne koristi",
+  ch_login: "Prijavi se da razgovaraš s asistentom.",
+  ch_map: "Karta",
+  ch_route: "Ruta",
+  ch_dir: n => `Ruta do: ${n}`,
+  ch_do_late: (n, m) => `Da, pomakni plan za ${m} min`,
+  ch_do_closed: n => `Da, pronađi zamjenu za ${n}`,
+  ch_do_weather: () => "Da, prilagodi dan vremenu",
+  ch_do_remove: n => `Da, ukloni ${n}`,
+  ch_left: n => `Preostalo poruka za danas: ${n}.`,
+  rp_btn: "Nešto se promijenilo?",
+  rp_h: "Nešto se promijenilo?",
+  rp_sub: "Mijenja se samo ostatak dana. Ranije stanice i ostali dani ostaju kakvi jesu.",
+  rp_late: "Kasnim",
+  rp_late_s: "Pomakni raspored",
+  rp_closed: "Zatvoreno je",
+  rp_closed_s: "AI pronalazi zamjenu",
+  rp_weather: "Vrijeme se promijenilo",
+  rp_weather_s: "AI prilagođava dan",
+  rp_remove: "Ukloni",
+  rp_remove_s: "Preskoči ovu stanicu",
+  rp_howlate: "Koliko kasniš?",
+  rp_wx: "Kakvo je vrijeme?",
+  rp_wx_rain: "🌧 Kiša",
+  rp_wx_hot: "☀️ Vruće",
+  rp_wx_cold: "❄️ Hladno",
+  rp_which_late: "Od koje stanice nastavljaš?",
+  rp_which_closed: "Koje je mjesto zatvoreno?",
+  rp_which_weather: "Promijeniti od koje stanice?",
+  rp_which_remove: "Koju stanicu želiš ukloniti?",
+  rp_go: "Popravi plan",
+  rp_wait: "Popravljam ostatak dana…",
+  rp_login: "Prijavi se kako bi AI mogao pronaći zamjene.",
+  rp_new: "Nova alternativa",
+  rp_done_remove: n => `Uklonjeno: ${n}. Vremena za dan su preračunata.`,
+  rp_done_late: s => `Raspored je pomaknut. Nastavljaš u ${s}.`,
+  rp_dropped: n => `Danas više ne stane: ${n}.`,
+  ed_h: "Promijeni plan s AI-jem",
+  ed_sub: "Reci što promijeniti. Mijenja se samo taj dio, ostalo ostaje.",
+  ed_ph: "npr. Ukloni muzej 2. dana",
+  ed_send: "Pošalji",
+  ed_wait: "Mijenjam plan…",
+  ed_done: "Plan je promijenjen.",
+  ed_none: "Ništa nije promijenjeno.",
+  ed_undo: "Poništi",
+  ed_undone: "vraćeno",
+  ed_login: "Prijavi se da mijenjaš plan s AI-jem.",
+  ed_ex: ["Učini 1. dan opuštenijim","Dodaj restoran u blizini","Pronađi besplatne znamenitosti","Dodaj aktivnosti za djecu","Skrati hodanje"],
+  now_h: "Što posjetiti sada?",
+  now_sub: "Otvorena mjesta u tvojoj blizini, za vrijeme koje imaš.",
+  now_btn: "Isprobaj",
+  now_q: "Koliko vremena imaš?",
+  now_time: "Slobodno vrijeme",
+  now_geo: "📍 Koristi moju lokaciju",
+  now_or: "ili upiši gdje si",
+  now_ph: "npr. Piazza Navona, Rim",
+  now_find: "Pronađi",
+  now_wait: "Tražim otvorena mjesta u blizini… (oko 30 sekundi)",
+  now_nogeo: "Nisam uspio dobiti tvoju lokaciju. Upiši gdje si.",
+  wx: (c, r) => `Vrijeme sada: ${c}°C${r ? " · kiša" : ""}`,
+  who_q: "Tko putuje?",
+  adults: "Odrasli",
+  kids: "Djeca",
+  kid_ages: "Dob djece",
+  yrs: "god.",
+  grp: (a, k) => `👥 ${a} ${P3(a, "odrasla osoba", "odrasle osobe", "odraslih")}${k ? ` · ${k} ${P3(k, "dijete", "djece", "djece")}` : ""}`,
+  quick: "Ili odaberi:",
+  home_h: "Planovi putnika",
+  home_more: "Prikaži sve",
+  home_by: a => `od ${a}`,
+  take_h: "Ponesi plan sa sobom",
+  pdf: "📄 PDF / Ispis",
+  cal: "📅 Dodaj u kalendar",
+  cal_h: "Dodaj u kalendar",
+  cal_sub: "Kada počinje tvoje putovanje? Svaka stanica dodaje se kao događaj u svoje vrijeme.",
+  cal_date: "Datum 1. dana",
+  cal_shared: "Odaberi aplikaciju kalendara da dodaš plan.",
+  pdf_fail: "Na ovom telefonu nije uspjelo. Pokušaj umjesto toga „Podijeli”.",
+  cal_btn: "Preuzmi datoteku kalendara",
+  cal_done: "Preuzeto. Otvori datoteku da je dodaš u kalendar.",
+  made_with: "Izrađeno u Viaru",
+  notif_h: "Obavijesti",
+  notif_empty: "Još nema obavijesti. Kad netko lajka ili komentira tvoj plan ili te počne pratiti, vidjet ćeš to ovdje.",
+  n_grp_join: (a, c) => `${a} se pridružio/la putovanju${c ? " u " + c : ""}`,
+  n_grp_prop: (a, c) => `${a} je predložio/la mjesto${c ? " za " + c : ""}`,
+  n_grp_added: (a, c) => `${a} je dodao/la tvoj prijedlog u plan${c ? " za " + c : ""}`,
+  push_h: "Obavijesti na telefonu",
+  push_s: "Kad netko komentira, počne te pratiti ili predloži mjesto u tvojoj grupi.",
+  push_denied: "Obavijesti su blokirane u postavkama telefona.",
+  push_on: "Obavijesti uključene.",
+  push_off: "Obavijesti isključene.",
+  n_like: (a, c) => `${a} lajka tvoj plan${c ? " za " + c : ""}`,
+  n_comment: (a, c) => `${a} je komentirao/la tvoj plan${c ? " za " + c : ""}`,
+  n_follow: a => `${a} te počeo/la pratiti`,
+  nav_create: "✨ Izradi",
+  nav_mine: "📁 Moji planovi",
+  nav_explore: "🌍 Istraži",
+  login: "Prijava",
+  h_where: "Kamo putuješ?",
+  rem_h: "Podsjetnici za putovanje",
+  rem_s: "Večer prije polaska i svako jutro, sat vremena prije prve stanice.",
+  rem_denied: "Obavijesti su isključene. Dopusti ih u postavkama telefona.",
+  rem_off: "Podsjetnici isključeni.",
+  rem_none: "Nema nadolazećih dana za podsjetnike.",
+  rem_ok: n => `Postavljeno: ${n} ${P3(n, "podsjetnik", "podsjetnika", "podsjetnika")}`,
+  rem_eve_t: c => `Sutra počinje tvoje putovanje: ${c}`,
+  rem_eve_b: (n, f) => `Isplanirano ${n} ${P3(n, "dan", "dana", "dana")}.${f ? " Prva stanica: " + f : ""}`,
+  rem_day_t: (d, c) => `${d}. dan · ${c}`,
+  rem_day_b: (th, f) => `${th}${f ? (th ? " · " : "") + "Počinje s: " + f : ""}`,
+  wz1: "Kamo",
+  wz2: "Ugođaj",
+  wz3: "Tvoj dan",
+  wz4: "Izradi",
+  wz_next: "Nastavi →",
+  wz_back: "← Natrag",
+  wz_t: ["Odredište","Odaberi ugođaj","Tvoj dan","Završni detalji"],
+  wz_s: ["Grad, koliko dana i tko ide.","Što voliš i kojim tempom.","Vrijeme, kretanje i budžet.","Jezik plana i želje. Zatim ga izradi."],
+  wz_of: n => `Korak ${n} od 4`,
+  lead: "Reci mi grad i što voliš — isplanirat ću svaki dan.",
+  city: "Koji grad?",
+  city_ph: "npr. Rim, Pariz, Barcelona, Beč, Tirana…",
+  days_q: "Koliko dana?",
+  days_n: n => `${n} ${P3(n, "dan", "dana", "dana")}`,
+  start: "Početak dana",
+  end: "Kraj",
+  pace: "Tempo",
+  pace_qete: "🐢 Opušteno",
+  pace_normal: "🚶 Normalno",
+  pace_intensiv: "🏃 Intenzivno",
+  move: "Kretanje",
+  tr_kembe: "👟 Pješice",
+  tr_publik: "🚇 + Javni prijevoz",
+  tr_vetura: "🚗 Auto",
+  interests: "Što te zanima?",
+  i_histori: "🏛️ Povijest",
+  i_muze: "🖼️ Muzeji",
+  i_art: "🎨 Umjetnost",
+  i_arkitekture: "🏰 Arhitektura",
+  i_natyre: "🌳 Priroda i parkovi",
+  i_pamje: "🌅 Vidikovci",
+  i_ushqim: "🍝 Lokalna hrana",
+  i_blerje: "🛍️ Kupovina",
+  i_nate: "🌙 Noćni život",
+  i_femije: "👨‍👩‍👧 S djecom",
+  i_fe: "⛪ Vjerska mjesta",
+  i_fotografi: "📸 Fotografija",
+  budget: "Budžet",
+  b_ulet: "€ Nizak",
+  b_mesem: "€€ Srednji",
+  b_larte: "€€€ Visok",
+  plang: "Jezik plana",
+  notes: "Što želiš raditi na ovom putovanju? (neobavezno)",
+  notes_ph: "npr. Stižem prvi dan u 14 h. Volio/la bih vidjeti zalazak sunca.",
+  go: "✨ Izradi moj plan",
+  load_sub: "Obično traje 15–40 sekundi",
+  creating: "Izrađujem tvoj plan…",
+  retry: "Pokušaj ponovno",
+  err_h: "Plan nije bilo moguće izraditi",
+  ld_steps: ["Tražim znamenitosti grada","Provjeravam radno vrijeme i popularnost","Slažem ih po četvrtima i ruti","Pišem plan dan po dan"],
+  ph_credit: "Fotografije: Wikipedia",
+  theme_d: "Tamni način",
+  theme_l: "Svijetli način",
+  d_stops: n => `${n} ${P3(n, "stanica", "stanice", "stanica")}`,
+  loads: ["Tražim znamenitosti…","Provjeravam koje su najpoznatije…","Grupiram ih po četvrtima…","Pišem tvoj plan dan po dan…","Skoro gotovo…"],
+  q_left: (l, n) => `Ovaj mjesec preostalo ti je ${l} od ${n} planova.`,
+  q_none: d => `Iskoristio/la si planove za ovaj mjesec. Novi stižu ${d}.`,
+  q_guest: "Bez računa: 1 probni plan dnevno.",
+  q_guest_link: "Prijavi se besplatno za 5 planova mjesečno",
+  need_city: "Upiši grad.",
+  no_conn: "Nije moguće doći do poslužitelja. Provjeri vezu.",
+  bad_resp: "Neispravan odgovor poslužitelja.",
+  tips: "💡 Savjeti",
+  foot: "Provjeri radno vrijeme i cijene prije posjeta. Podaci: © OpenStreetMap, Wikidata · Plan: Claude",
+  mine_h: "Moji planovi",
+  mine_lead_in: "Svi planovi koje si izradio/la ili spremio/la.",
+  mine_lead_out: "Prijavi se ili izradi račun da zauvijek sačuvaš planove i dijeliš ih.",
+  mine_local: "Planovi su spremljeni na ovom uređaju.",
+  create_acct_btn: "Izradi račun",
+  empty_mine: "Još nema planova.",
+  create_first: "✨ Izradi prvi",
+  ex_h: "Istraži putovanja",
+  ex_lead: "Planovi koje su podijelili drugi putnici. Filtriraj ih, spremi ili kopiraj i prilagodi s AI-jem.",
+  exf_btn: "⚙️ Filtri",
+  exf_country: "Država",
+  exf_country_ph: "npr. Italija",
+  exf_days: "Dani",
+  exf_type: "Vrsta",
+  exf_pop: "Popularnost",
+  exf_any: "Sve",
+  exf_likes: "Najviše lajkova",
+  exf_saves: "Najčešće spremano",
+  exf_cmts: "Najviše komentara",
+  exf_clear: "Očisti filtre",
+  a_copyai: "✨ Kopiraj i prilagodi s AI-jem",
+  need_acct_copyai: "Izradi besplatan račun da kopiraš ovaj plan i prilagodiš ga s AI-jem.",
+  copyai_ph: "npr. Dodaj muzej 2. dana ili ga učini jeftinijim…",
+  copyai_ok: "Plan je kopiran. Ovdje upiši što želiš promijeniti.",
+  exf_found: n => `${n} ${P3(n, "plan", "plana", "planova")}`,
+  ex_ph: "Traži grad ili osobu…",
+  a_post: "📸 Objavi",
+  a_edit_post: "📸 Uredi objavu",
+  post_h: "Objavi svoj plan",
+  post_edit_h: "Uredi objavu",
+  post_sub: "Tvoja objava pojavit će se u „Istraži”, gdje je drugi mogu lajkati i komentirati.",
+  post_photo: "Dodaj fotografiju s putovanja (neobavezno)",
+  post_photo_change: "Promijeni fotografiju",
+  post_cap_lbl: "Opis",
+  post_cap_ph: "Kako je bilo? Imaš li savjete za druge?",
+  post_btn: "Objavi",
+  post_update: "Spremi promjene",
+  post_unpost: "Ukloni objavu",
+  posting: "Objavljujem…",
+  posted: "Objavljeno!",
+  unposted: "Objava uklonjena.",
+  post_login: "Izradi besplatan račun da objavljuješ svoje planove.",
+  ex_open: "Pogledaj plan",
+  cm_h: "Komentari",
+  cm_ph: "Napiši komentar…",
+  cm_send: "Pošalji",
+  cm_login: "Prijavi se da komentiraš.",
+  cm_empty: "Još nema komentara. Budi prvi!",
+  cm_del: "Izbriši",
+  users_h: "Ljudi",
+  photo_big: "Fotografija je prevelika ili se ne može pročitati.",
+  ex_empty: "Još nema javnih planova. Podijeli prvi!",
+  ex_empty_q: "Za ovaj grad još nema planova.",
+  ex_off: "Ovaj dio radit će kad se poveže baza podataka.",
+  loading: "Učitavanje…",
+  b_public: "javno",
+  b_private: "privatno",
+  b_local: "samo ovaj uređaj",
+  by: a => `od ${a}`,
+  days_badge: n => `${n}<br>${P3(n, "dan", "dana", "dana")}`,
+  share_h: "Podijeli svoj plan",
+  public_t: "Javni plan",
+  public_s: "Svatko s poveznicom može ga vidjeti, a pojavljuje se i u „Istraži”",
+  copy: "Kopiraj",
+  share_more: "📤 Podijeli u drugim aplikacijama…",
+  story_btn: "🖼️ Slika za Instagram / TikTok Story",
+  story_help: "Pritisni i drži sliku → <b>Spremi u Fotografije</b>, zatim je objavi na Instagramu/TikToku.",
+  download: "⬇️ Preuzmi",
+  share_need: "Za dijeljenje poveznicom potreban je račun.",
+  share_story_only: "Sliku za Story možeš izraditi i bez računa:",
+  share_story_noacct: "Izradi sliku svog plana za društvene mreže:",
+  share_own: "Učini plan javnim da ga prijatelji mogu otvoriti poveznicom.",
+  share_other: "Pošalji ovaj plan nekome.",
+  share_text: (n, c) => `${n} ${P3(n, "dan", "dana", "dana")} u ${c} 🧭 Pogledaj moj plan:`,
+  welcome: "Dobro došao/la natrag 👋",
+  tab_login: "Prijava",
+  tab_signup: "Registracija",
+  email: "E-pošta",
+  password: "Lozinka",
+  forgot: "Zaboravljena lozinka",
+  signup_h: "Izradi račun",
+  signup_sub: "Spremaj planove, dijeli ih s prijateljima i objavljuj na društvenim mrežama.",
+  name_lbl: "Ime (vidljivo na javnim planovima)",
+  pass8: "Lozinka (najmanje 8 znakova)",
+  create_acct: "Izradi račun",
+  reset_h: "Ponovno postavi lozinku",
+  reset_sub: "Poslat ćemo ti poveznicu e-poštom.",
+  send_link: "Pošalji poveznicu",
+  back: "← Natrag",
+  newpass_h: "Nova lozinka",
+  newpass_lbl: "Nova lozinka",
+  save: "Spremi",
+  my_plans_btn: "📁 Moji planovi",
+  logout: "Odjava",
+  e_invalid: "Pogrešna e-pošta ili lozinka.",
+  e_exists: "Ova e-pošta već ima račun. Pokušaj se prijaviti.",
+  e_unconfirmed: "Najprije potvrdi e-poštu (provjeri pristiglu poštu).",
+  e_rate: "Previše pokušaja. Pokušaj ponovno za nekoliko minuta.",
+  e_pass: "Lozinka mora imati najmanje 8 znakova.",
+  need_name: "Upiši svoje ime.",
+  check_email: "📧 Poslali smo ti e-poruku. Klikni poveznicu da potvrdiš račun, a zatim se prijavi ovdje.",
+  reset_sent: "📧 Ako ova e-pošta ima račun, poslali smo poveznicu za novu lozinku.",
+  logged_in: "Prijavljen/a ✓",
+  acct_created: "Račun izrađen ✓",
+  pass_changed: "Lozinka promijenjena ✓",
+  logged_out: "Odjavljen/a",
+  accounts_off: "Računi još nisu uključeni.",
+  need_acct_save: "Izradi račun (ili se prijavi) da spremiš ovaj plan.",
+  a_share: "🔗 Podijeli / Objavi",
+  a_regen: "🔄 Izradi drugi",
+  a_copy: "📋 Kopiraj",
+  a_save: "⭐ Spremi u moje planove",
+  a_share2: "🔗 Podijeli",
+  a_similar: "✏️ Izradi sličan",
+  local_note: "💾 Ovaj plan spremljen je samo na ovom uređaju.",
+  local_btn: "Izradi račun da ga spremiš i podijeliš",
+  saved_ok: "Spremljeno u tvoje planove ✓",
+  deleted: "Plan izbrisan",
+  copied: "Plan kopiran ✓",
+  link_copied: "Poveznica kopirana ✓",
+  copy_fail: "Kopiranje nije dopušteno",
+  press_again: "Dodirni ponovno za brisanje",
+  pub_on: "Plan je javan ✓",
+  pub_off: "Plan je privatan",
+  err: "Pogreška: ",
+  not_found: "Plan nije pronađen ili je privatan.",
+  migrated: n => `Spremljeno na tvoj račun planova: ${n} ✓`,
+  edit_create: "Promijeni što želiš i izradi svoj",
+  not_saved: "Plan nije spremljen na račun: ",
+  day: "Dan",
+  all: "🗺️ Sve",
+  gmaps: "🧭 Ruta u Google Kartama",
+  map: "📍 Karta",
+  h: "h",
+  plan_by: a => `Plan od ${a}`,
+  saved_times: n => `⭐ spremljeno ${n} ${P3(n, "put", "puta", "puta")}`,
+  story_days: (n, c) => `${n} ${P3(n, "dan", "dana", "dana")}${c ? " · " + c : ""}`,
+  story_more: n => `+ još ${n} ${P3(n, "dan", "dana", "dana")}`,
+  story_free: "Izradi svoj plan besplatno:",
+  tips_label: "Savjeti:",
+  ex_new: "🆕 Novo",
+  ex_top: "🔥 Najviše lajkova",
+  ex_following: "👥 Praćeni",
+  pf_name: "Ime",
+  pf_bio: "O meni (neobavezno)",
+  pf_plans: "Planovi",
+  my_profile: "👤 Moj profil",
+  follow_login: "Izradi račun da pratiš druge putnike.",
+  follow_none: "Još nikoga ne pratiš. Otvori nečiji profil u „Istraži” i dodirni „Prati”.",
+  pf_n_plans: "planovi",
+  pf_followers: "pratitelji",
+  pf_following: "praćeni",
+  pf_edit: "✏️ Uredi profil",
+  follow: "➕ Prati",
+  unfollow: "✓ Pratiš",
+  pf_empty: "Još nema javnih planova.",
+  saved_ok_short: "Spremljeno ✓",
+  followed: "Sada pratiš ✓",
+  unfollowed: "Više ne pratiš",
+  like_login: "Izradi račun da lajkaš planove.",
+  locale: "hr-HR",
+  rep_btn: "⚑ Prijavi",
+  rep_user_btn: "⚑ Prijavi ili blokiraj",
+  rep_short: "Prijavi",
+  rep_h_plan: "Prijavi ovaj plan",
+  rep_h_comment: "Prijavi komentar",
+  rep_h_user: "Prijavi korisnika",
+  rep_why: "Što nije u redu?",
+  rep_r_spam: "Neželjeni sadržaj ili oglašavanje",
+  rep_r_abuse: "Uvrede, mržnja ili uznemiravanje",
+  rep_r_sexual: "Seksualni sadržaj",
+  rep_r_violence: "Nasilje ili prijetnje",
+  rep_r_illegal: "Nešto nezakonito",
+  rep_r_other: "Nešto drugo",
+  rep_note: "Pojedinosti (neobavezno)",
+  rep_send: "Pošalji prijavu",
+  rep_pick: "Odaberi razlog.",
+  rep_done: "Hvala. Prijave pregledavamo u roku od 24 sata. Ovo više nećeš vidjeti.",
+  rep_limit: "Danas si poslao/la previše prijava. Pokušaj sutra.",
+  rep_login: "Prijavi se da prijaviš ili blokiraš.",
+  blk_btn: n => `🚫 Blokiraj: ${n}`,
+  blk_sub: "Više nećeš vidjeti njihove planove ni komentare. Neće moći komentirati tvoje planove ni pratiti te.",
+  blk_done: "Blokirano.",
+  unblk_btn: "Deblokiraj",
+  unblk_done: "Deblokirano.",
+  blk_is: "Blokirao/la si ovog korisnika.",
+  blk_list: "🚫 Blokirani korisnici",
+  blk_none: "Nikoga nisi blokirao/la.",
+  rules_ok: u => `Prihvaćam <a href="${u}" target="_blank" rel="noopener">pravila zajednice</a>: bez uvreda, mržnje, seksualnog sadržaja, nasilja ili bilo čega nezakonitog.`,
+  rules_need: "Prihvati pravila zajednice da bi objavljivao/la.",
+  cm_rules: u => `Komentari koji krše <a href="${u}" target="_blank" rel="noopener">pravila</a> uklanjaju se.`,
+  wx_rain_at: h => `🌧 Kiša se očekuje od ${h}.`,
+  wx_rain_day: "🌧 Tijekom dana očekuje se kiša.",
+  wx_hot: n => `🥵 Vruć dan, do ${n}°.`,
+  wx_cold: n => `🥶 Hladan dan, najviše ${n}°.`,
+  wx_fix: "Prilagodi dan",
+  wx_src: "Prognoza: Open-Meteo",
+  wx_rem: (e, a, b) => ` · ${e} ${a}–${b}°`,
+  ck_btn: "✓ Bio/la sam ovdje",
+  ck_done: "✓ Posjećeno",
+  ck_undo: "Poništi",
+  ck_prog: (a, b) => `${a} od ${b} stanica`,
+  ck_next: "Sljedeće",
+  ck_dir: "Upute",
+  ck_at: h => `počinje u ${h}`,
+  ck_walk: m => `${m} min odavde`,
+  ck_last: "Posljednja stanica dana",
+  dd_h: d => `${d}. dan gotov! 🎉`,
+  dd_s: (n, km) => `${n} ${P3(n, "stanica", "stanice", "stanica")}${km ? ` · ${km} km` : ""}. Bravo!`,
+  dd_trip: c => `Završio/la si cijelo putovanje: ${c}. Pečat je u tvojoj putovnici.`,
+  dd_pp: "🛂 Pogledaj putovnicu",
+  dd_close: "Nastavi",
+  fk_btn: "💡 Jesi li znao/la?",
+  fk_load: "Tražim…",
+  fk_none: "Nisam pronašao ništa o ovom mjestu.",
+  fk_src: "Pročitaj više na Wikipediji",
+  pp_h: "Moja putovnica",
+  pp_btn: "🛂 Moja putovnica",
+  pp_lead: "Pečati gradova i bedževi skupljaju se kad tijekom putovanja označiš stanice s „Bio/la sam ovdje”.",
+  pp_empty: "Još nema pečata. Otvori plan tijekom putovanja i na svakoj stanici dodirni „✓ Bio/la sam ovdje”.",
+  pp_cities: "gradovi",
+  pp_countries: "države",
+  pp_stops: "stanice",
+  pp_km: "km pješice",
+  pp_stamps: "Pečati",
+  pp_badges: "Bedževi",
+  pp_share: "📤 Podijeli putovnicu",
+  pp_loading: "Skupljam pečate…",
+  pp_mini: (c, b) => `${c} ${P3(c, "grad", "grada", "gradova")} · ${b} ${P3(b, "bedž", "bedža", "bedževa")}`,
+  pp_full: "Potpuno",
+  pp_vis: n => `${n} ${P3(n, "stanica", "stanice", "stanica")}`,
+  pp_toast: c => `🛂 Pečat ${c} dodan u tvoju putovnicu!`,
+  pp_new: b => `🏅 Novi bedž: ${b}`,
+  pp_title: "Putna putovnica",
+  pp_dl: "Preuzmi sliku",
+  bg_first: "Prvi korak",
+  bg_first_s: "Prva posjećena stanica",
+  bg_explorer: "Istraživač",
+  bg_explorer_s: "25 stanica",
+  bg_museum: "Kustos",
+  bg_museum_s: "10 muzeja ili galerija",
+  bg_walker: "Šetač",
+  bg_walker_s: "20 km pješice",
+  bg_cities: "Građanin svijeta",
+  bg_cities_s: "5 gradova",
+  bg_countries: "Bez granica",
+  bg_countries_s: "3 države",
+  bg_fullday: "Puni dan",
+  bg_fullday_s: "Sve stanice jednog dana",
+  bg_marathon: "Maraton",
+  bg_marathon_s: "8 stanica u jednom danu",
+  ck_ver: "📍 Provjereno",
+  ck_nover: "✓ Označeno · nije provjereno",
+  ck_far: "Označeno, ali nisi blizu ovog mjesta, pa se neće računati u putovnicu.",
+  ck_auto_ok: n => `📍 Stigao/la si: ${n}. Automatski označeno.`,
+  au_h: "📍 Označi mjesta kad stignem",
+  au_s: "Dok je današnji plan otvoren, telefon prepoznaje kad stigneš na stanicu i označi je. Tvoja lokacija nikad se ne sprema.",
+  au_on: "Automatska prijava je uključena.",
+  au_off: "Automatska prijava je isključena.",
+  au_denied: "Lokacija je blokirana. Dopusti je u postavkama telefona.",
+  pp_lead2: "Pečati broje samo mjesta na kojima si stvarno bio/la, provjerena lokacijom.",
+  pp_planned: "Planirano, još nije posjećeno",
+  pp_tap: "Dodirni pečat da vidiš gdje si bio/la, a gdje nisi.",
+  pp_been: "Gdje sam bio/la",
+  pp_notyet: "Još ne",
+  pp_unver: "nije provjereno",
+  pp_title2: "Moja putna putovnica",
+  pp_cta: "Isplaniraj putovanje s AI-jem",
+  pp_more: n => `+ još ${n}`,
+  pd_name: "Ime",
+  pd_since: "Putuje od",
+  pd_no: "Br. putovnice",
+  pd_guest: "Putnik",
+  pd_type: "Putna putovnica",
+  pp_get: "Isplaniraj putovanje s AI-jem. Preuzmi Viaro:",
+  pp_gp: "NABAVI NA",
+  pp_as: "Preuzmi na",
+  eu_h: "Najbolji gradovi Europe",
+  eu_sub: "Dodirni grad na karti i dobij plan za nekoliko sekundi.",
+  eu_rand: "🎲 Iznenadi me",
+  eu_plan: c => `Isplaniraj: ${c}`,
+  eu_src: "Fotografije: Wikipedia",
+  hk_h: c => `Planinarenje u blizini: ${c}`,
+  hk_sub: "Prave, markirane staze s OpenStreetMapa, do 30 km.",
+  hk_find: "Pronađi staze",
+  hk_any: "Sve",
+  hk_easy: "Lagana",
+  hk_mid: "Srednja",
+  hk_hard: "Zahtjevna",
+  hk_wait: "Tražim staze… (do 30 sekundi)",
+  hk_none: "U blizini nisu pronađene markirane staze.",
+  hk_loop: "Kružna",
+  hk_ab: "Od A do B",
+  hk_far: n => `${n} km od centra`,
+  hk_up: "uspon",
+  hk_down: "spust",
+  hk_len: "duljina",
+  hk_time: "vrijeme hoda",
+  hk_gpx: "Preuzmi GPX",
+  hk_nav: "Kako do početka",
+  hk_det: "Detalji staze",
+  hk_add: "Dodaj u plan",
+  hk_rm: "Ukloni iz plana",
+  hk_added: "Dodano u tvoj plan",
+  hk_mine: "Staze u tvom planu",
+  hk_safe: "Prije polaska provjeri vrijeme, trajanje dnevnog svjetla i stanje staze. Vremena su procjena.",
+  hk_src: "Staze © suradnici OpenStreetMapa · Visina: Open-Meteo",
+  hk_prof: "Visinski profil",
+  sw_cta: "👆 Odaberi mjesta koja ti se sviđaju",
+  sw_cta_s: "Neobavezno: povuci desno za „da”, lijevo za „ne”. Plan se gradi oko njih.",
+  sw_h: "Što ti se sviđa?",
+  sw_load: "Tražim najpoznatija mjesta…",
+  sw_err: "Trenutačno ne mogu učitati mjesta. Pokušaj malo kasnije.",
+  sw_of: (a, b) => `${a} / ${b}`,
+  sw_like: "Da",
+  sw_skip: "Ne",
+  sw_undo: "Natrag",
+  sw_done: "Gotovo",
+  sw_sum: n => `♥ ${n} ${P3(n, "odabrano mjesto", "odabrana mjesta", "odabranih mjesta")}`,
+  sw_edit: "Promijeni",
+  sw_clear: "Očisti",
+  sw_end: (n) => `Odabrao/la si ${n} ${P3(n, "mjesto", "mjesta", "mjesta")}. Plan će ih uključiti.`,
+  sw_end_btn: "Natrag na plan",
+  sw_nophoto: "Nema fotografije",
+  av_change: "📷 Promijeni fotografiju",
+  av_add: "📷 Dodaj fotografiju",
+  av_remove: "Ukloni fotografiju",
+  av_hint: "Tvoja profilna fotografija vidljiva je svima.",
+  av_saving: "Spremam fotografiju…",
+  av_saved: "Fotografija spremljena.",
+  av_removed: "Fotografija uklonjena.",
+  wishes: [["🌅","Zalazak sunca","Želim gledati zalazak sunca s lijepog mjesta."],["🍝","Lokalna hrana","Samo lokalna hrana, bez lanaca restorana."],["🚫","Bez muzeja","Bez muzeja."],["🛍️","Vrijeme za kupovinu","Ostavi vremena za kupovinu."],["💎","Skriveni dragulji","Želim i manje turistička mjesta."],["☕","Polagana jutra","Polagana jutra, početak nakon 10 h."],["📸","Mjesta za fotografije","Želim lijepa mjesta za fotografije."],["🌙","Noćni život","Malo noćnog života navečer."]],
+  n_count: (a, b) => `${a}/${b}`
+};
+
 let LANG = (() => { try { const l = localStorage.getItem("udhetimi_lang"); if (I18N[l]) return l; } catch {} const n = (navigator.language || "").slice(0, 2); return I18N[n] ? n : "sq"; })();
 // ---- Faza 13: raportimi, bllokimi, rregullat ----
 Object.assign(I18N.sq, {
@@ -2177,7 +4218,7 @@ function applyLang() {
   document.querySelectorAll("#langSw [data-l]").forEach(b => { b.classList.toggle("on", b.dataset.l === LANG); b.setAttribute("aria-checked", b.dataset.l === LANG); });
   document.getElementById("langCurT").textContent = LANG.toUpperCase();
   document.querySelectorAll('.seg[data-name="lang"] button').forEach(b => b.classList.toggle("on", b.dataset.v === LANG));
-  chDays(0); renderKidAges(); refreshAcct(); renderQuick(); renderHome(); renderVRail(); fillExTypes(); applyThemeMeta(); wzRender();
+  chDays(0); renderKidAges(); refreshAcct(); renderQuick(); renderHome(); renderVRail(); euInit(); fillExTypes(); applyThemeMeta(); wzRender();
 }
 function setLang(l) {
   LANG = l; try { localStorage.setItem("udhetimi_lang", l); } catch {}
@@ -2268,6 +4309,48 @@ async function refreshQuota(q) {
 }
 function acctClick() { user ? showAccount() : showAuth("login"); }
 
+Object.assign(I18N.sq, { oa_google: "Vazhdo me Google", oa_apple: "Vazhdo me Apple", oa_or: "ose me email", oa_err: "Hyrja nuk funksionoi. Provo prapë." });
+Object.assign(I18N.en, { oa_google: "Continue with Google", oa_apple: "Continue with Apple", oa_or: "or with email", oa_err: "Sign-in didn’t work. Please try again." });
+Object.assign(I18N.de, { oa_google: "Weiter mit Google", oa_apple: "Weiter mit Apple", oa_or: "oder mit E-Mail", oa_err: "Die Anmeldung hat nicht geklappt. Bitte versuch es erneut." });
+Object.assign(I18N.it, { oa_google: "Continua con Google", oa_apple: "Continua con Apple", oa_or: "oppure con email", oa_err: "Accesso non riuscito. Riprova." });
+Object.assign(I18N.es, { oa_google: "Continuar con Google", oa_apple: "Continuar con Apple", oa_or: "o con correo", oa_err: "No se pudo iniciar sesión. Inténtalo de nuevo." });
+Object.assign(I18N.fr, { oa_google: "Continuer avec Google", oa_apple: "Continuer avec Apple", oa_or: "ou par e-mail", oa_err: "La connexion n’a pas fonctionné. Réessaie." });
+Object.assign(I18N.uk, { oa_google: "Продовжити з Google", oa_apple: "Продовжити з Apple", oa_or: "або через ел. пошту", oa_err: "Не вдалося увійти. Спробуй ще раз." });
+Object.assign(I18N.pl, { oa_google: "Kontynuuj z Google", oa_apple: "Kontynuuj z Apple", oa_or: "lub przez e-mail", oa_err: "Logowanie nie powiodło się. Spróbuj ponownie." });
+Object.assign(I18N.hr, { oa_google: "Nastavi s Googleom", oa_apple: "Nastavi s Appleom", oa_or: "ili e-poštom", oa_err: "Prijava nije uspjela. Pokušaj ponovno." });
+// ---- Hyrja me Google dhe Apple (Supabase OAuth) ----
+const OAUTH_REDIRECT_APP = "viaro://auth";
+const G_SVG = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>`;
+const A_SVG = `<svg viewBox="0 0 17 20" width="17" height="20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2.1-.9-3.4-.9C3.5 4.8 1.9 5.8 1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.8-1.1-2.9-4.3zM11.5 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg>`;
+function oauthBtns() {
+  return `<div class="oauth"><button type="button" class="oa oa-g" onclick="doOAuth('google')">${G_SVG}<span>${esc(t("oa_google"))}</span></button><button type="button" class="oa oa-a" onclick="doOAuth('apple')">${A_SVG}<span>${esc(t("oa_apple"))}</span></button><div class="oa-or"><span>${esc(t("oa_or"))}</span></div></div>`;
+}
+async function doOAuth(provider) {
+  if (!sb) return toast(t("accounts_off"));
+  const native = isNative();
+  try { sessionStorage.setItem("viaro_oa", "1"); } catch {}
+  const redirectTo = native ? OAUTH_REDIRECT_APP : location.origin + location.pathname;
+  const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: native, queryParams: provider === "google" ? { prompt: "select_account" } : undefined } });
+  if (error) { const e = document.getElementById("aErr"); if (e) { e.textContent = t("oa_err"); e.style.display = "block"; } return; }
+  if (native && data?.url) {
+    const B = nPlug("Browser");
+    if (B) await B.open({ url: data.url, presentationStyle: "popover" }); else location.href = data.url;
+  }
+}
+// Kthimi në aplikacion: viaro://auth#access_token=…&refresh_token=… ose ?code=…
+async function oauthReturn(url) {
+  if (!sb || !url || !url.startsWith(OAUTH_REDIRECT_APP)) return;
+  try { await nPlug("Browser")?.close(); } catch {}
+  const u = new URL(url.replace(/^viaro:\/\//, "https://viaro.local/"));
+  const h = new URLSearchParams(u.hash.slice(1)), code = u.searchParams.get("code");
+  let error = null;
+  if (h.get("access_token") && h.get("refresh_token")) ({ error } = await sb.auth.setSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token") }));
+  else if (code) ({ error } = await sb.auth.exchangeCodeForSession(code));
+  else error = new Error(h.get("error_description") || u.searchParams.get("error_description") || "oauth");
+  if (error) return toast(t("oa_err"));
+  closeModal("authBg"); toast(t("logged_in"));
+}
+
 function showAuth(mode, msg) {
   if (!sb) return toast(t("accounts_off"));
   const B = document.getElementById("authBody");
@@ -2275,13 +4358,13 @@ function showAuth(mode, msg) {
       <button class="${mode === "login" ? "on" : ""}" onclick="showAuth('login')">${t("tab_login")}</button>
       <button class="${mode === "signup" ? "on" : ""}" onclick="showAuth('signup')">${t("tab_signup")}</button></div>` : "";
   const forms = {
-    login: `<h3>${t("welcome")}</h3>${tabs}
+    login: `<h3>${t("welcome")}</h3>${tabs}${oauthBtns()}
       <label>${t("email")}</label><input id="aEmail" type="email" autocomplete="email">
       <label>${t("password")}</label><input id="aPass" type="password" autocomplete="current-password">
       <button class="go" onclick="doLogin()">${t("tab_login")}</button>
       <button class="go sec" onclick="showAuth('reset')">${t("forgot")}</button>`,
     signup: `<h3>${t("signup_h")}</h3>${tabs}
-      <div style="color:var(--mut);font-size:14px">${t("signup_sub")}</div>
+      <div style="color:var(--mut);font-size:14px">${t("signup_sub")}</div>${oauthBtns()}
       <label>${t("name_lbl")}</label><input id="aName" autocomplete="name" maxlength="40">
       <label>${t("email")}</label><input id="aEmail" type="email" autocomplete="email">
       <label>${t("pass8")}</label><input id="aPass" type="password" autocomplete="new-password">
@@ -2482,14 +4565,14 @@ function showLmk() {
 }
 // emrat e qyteteve të ngarkimit sipas gjuhës (sq/en/de/it/es/fr)
 const LMK_N = {
-  Paris: { it: "Parigi", es: "París" },
-  Roma: { en: "Rome", de: "Rom", fr: "Rome" },
-  London: { sq: "Londër", it: "Londra", es: "Londres", fr: "Londres" },
-  Berlin: { it: "Berlino", es: "Berlín" },
-  "Athinë": { en: "Athens", de: "Athen", it: "Atene", es: "Atenas", fr: "Athènes" },
-  Amsterdam: { es: "Ámsterdam" },
-  Barcelona: { sq: "Barcelonë", it: "Barcellona", fr: "Barcelone" },
-  Istanbul: { sq: "Stamboll", es: "Estambul" },
+  Paris: { it: "Parigi", es: "París",uk: "Париж", pl: "Paryż", hr: "Pariz" },
+  Roma: { en: "Rome", de: "Rom", fr: "Rome",uk: "Рим", pl: "Rzym", hr: "Rim" },
+  London: { sq: "Londër", it: "Londra", es: "Londres", fr: "Londres",uk: "Лондон", pl: "Londyn" },
+  Berlin: { it: "Berlino", es: "Berlín",uk: "Берлін" },
+  "Athinë": { en: "Athens", de: "Athen", it: "Atene", es: "Atenas", fr: "Athènes",uk: "Афіни", pl: "Ateny", hr: "Atena" },
+  Amsterdam: { es: "Ámsterdam",uk: "Амстердам" },
+  Barcelona: { sq: "Barcelonë", it: "Barcellona", fr: "Barcelone",uk: "Барселона" },
+  Istanbul: { sq: "Stamboll", es: "Estambul",uk: "Стамбул", pl: "Stambuł" },
 };
 function startLmk() { stopLmk(); lmkI = Math.floor(Math.random() * LMK.length); showLmk(); lmkTimer = setInterval(showLmk, 1900); }
 function stopLmk() { clearInterval(lmkTimer); lmkTimer = null; }
@@ -2836,7 +4919,7 @@ function openPlanHeader() {
     : "";
   document.getElementById("rTips").innerHTML = (p.tips || []).map(x => `<li>${esc(x)}</li>`).join("");
   document.getElementById("rCost").textContent = p.cost_estimate ? "💶 " + p.cost_estimate : "";
-  renderBudget(); renderOffBtn(); renderRem(); wxRefresh();
+  renderBudget(); renderHikes(); renderOffBtn(); renderRem(); wxRefresh();
   if (p.kind === "now" && p.weather) document.getElementById("rGroup").textContent = t("wx", p.weather.temp, p.weather.rain || p.weather.snow);
 }
 function renderTabs() {
@@ -3673,6 +5756,221 @@ Object.assign(I18N.de, { pp_get: "Plane deine Reise mit KI. Hol dir Viaro:", pp_
 Object.assign(I18N.it, { pp_get: "Pianifica il viaggio con l’IA. Scarica Viaro:", pp_gp: "DISPONIBILE SU", pp_as: "Scarica su" });
 Object.assign(I18N.es, { pp_get: "Planifica tu viaje con IA. Descarga Viaro:", pp_gp: "DISPONIBLE EN", pp_as: "Descárgalo en" });
 Object.assign(I18N.fr, { pp_get: "Planifie ton voyage avec l’IA. Télécharge Viaro :", pp_gp: "DISPONIBLE SUR", pp_as: "Télécharger dans l’" });
+// ---- Harta e Evropës: qytetet më të mira, me foto ----
+Object.assign(I18N.sq, { eu_h: "Qytetet më të bukura të Evropës", eu_sub: "Prek një qytet në hartë dhe merr planin në pak sekonda.", eu_rand: "🎲 Më surprizo", eu_plan: c => `Planifiko ${c}`, eu_src: "Fotot: Wikipedia" });
+Object.assign(I18N.en, { eu_h: "Europe's best cities", eu_sub: "Tap a city on the map and get a plan in seconds.", eu_rand: "🎲 Surprise me", eu_plan: c => `Plan ${c}`, eu_src: "Photos: Wikipedia" });
+Object.assign(I18N.de, { eu_h: "Europas schönste Städte", eu_sub: "Tippe auf eine Stadt und erhalte in Sekunden einen Plan.", eu_rand: "🎲 Überrasch mich", eu_plan: c => `${c} planen`, eu_src: "Fotos: Wikipedia" });
+Object.assign(I18N.it, { eu_h: "Le città più belle d'Europa", eu_sub: "Tocca una città sulla mappa e ottieni un piano in pochi secondi.", eu_rand: "🎲 Sorprendimi", eu_plan: c => `Pianifica ${c}`, eu_src: "Foto: Wikipedia" });
+Object.assign(I18N.es, { eu_h: "Las mejores ciudades de Europa", eu_sub: "Toca una ciudad en el mapa y obtén un plan en segundos.", eu_rand: "🎲 Sorpréndeme", eu_plan: c => `Planificar ${c}`, eu_src: "Fotos: Wikipedia" });
+Object.assign(I18N.fr, { eu_h: "Les plus belles villes d'Europe", eu_sub: "Touche une ville sur la carte et reçois un plan en quelques secondes.", eu_rand: "🎲 Surprends-moi", eu_plan: c => `Planifier ${c}`, eu_src: "Photos : Wikipédia" });
+
+// [emri për planin (EN), lat, lon, titulli në Wikipedia (EN), emrat sipas gjuhës]
+const EU_CITIES = [
+  ["Rome", 41.893, 12.483, "Rome", { sq: "Romë", de: "Rom", it: "Roma", es: "Roma", uk: "Рим", pl: "Rzym", hr: "Rim" }],
+  ["Paris", 48.857, 2.352, "Paris", { it: "Parigi", es: "París", uk: "Париж", pl: "Paryż", hr: "Pariz" }],
+  ["Barcelona", 41.389, 2.159, "Barcelona", { sq: "Barcelonë", it: "Barcellona", fr: "Barcelone", uk: "Барселона" }],
+  ["London", 51.507, -0.128, "London", { sq: "Londër", it: "Londra", es: "Londres", fr: "Londres", uk: "Лондон", pl: "Londyn", hr: "London" }],
+  ["Amsterdam", 52.373, 4.893, "Amsterdam", { es: "Ámsterdam", uk: "Амстердам" }],
+  ["Prague", 50.088, 14.420, "Prague", { sq: "Pragë", de: "Prag", it: "Praga", es: "Praga", uk: "Прага", pl: "Praga", hr: "Prag" }],
+  ["Vienna", 48.208, 16.373, "Vienna", { sq: "Vjenë", de: "Wien", es: "Viena", fr: "Vienne", uk: "Відень", pl: "Wiedeń", hr: "Beč" }],
+  ["Budapest", 47.498, 19.040, "Budapest", { sq: "Budapest", uk: "Будапешт", pl: "Budapeszt", hr: "Budimpešta" }],
+  ["Lisbon", 38.722, -9.139, "Lisbon", { sq: "Lisbonë", de: "Lissabon", it: "Lisbona", es: "Lisboa", fr: "Lisbonne", uk: "Лісабон", pl: "Lizbona", hr: "Lisabon" }],
+  ["Istanbul", 41.008, 28.978, "Istanbul", { sq: "Stamboll", es: "Estambul", uk: "Стамбул", pl: "Stambuł" }],
+  ["Athens", 37.984, 23.728, "Athens", { sq: "Athinë", de: "Athen", it: "Atene", es: "Atenas", fr: "Athènes", uk: "Афіни", pl: "Ateny", hr: "Atena" }],
+  ["Florence", 43.770, 11.256, "Florence", { sq: "Firence", de: "Florenz", it: "Firenze", es: "Florencia", uk: "Флоренція", pl: "Florencja", hr: "Firenca" }],
+  ["Venice", 45.440, 12.316, "Venice", { sq: "Venecia", de: "Venedig", it: "Venezia", es: "Venecia", fr: "Venise", uk: "Венеція", pl: "Wenecja", hr: "Venecija" }],
+  ["Dubrovnik", 42.650, 18.094, "Dubrovnik", { uk: "Дубровник" }],
+  ["Copenhagen", 55.676, 12.568, "Copenhagen", { sq: "Kopenhagë", de: "Kopenhagen", it: "Copenaghen", es: "Copenhague", fr: "Copenhague", uk: "Копенгаген", pl: "Kopenhaga", hr: "Kopenhagen" }],
+  ["Edinburgh", 55.953, -3.188, "Edinburgh", { it: "Edimburgo", es: "Edimburgo", fr: "Édimbourg", uk: "Единбург", pl: "Edynburg", hr: "Edinburgh" }],
+  ["Munich", 48.137, 11.575, "Munich", { sq: "Mynih", de: "München", it: "Monaco di Baviera", es: "Múnich", uk: "Мюнхен", pl: "Monachium", hr: "München" }],
+  ["Madrid", 40.417, -3.704, "Madrid", { uk: "Мадрид" }],
+  ["Seville", 37.389, -5.984, "Seville", { de: "Sevilla", it: "Siviglia", es: "Sevilla", fr: "Séville", uk: "Севілья", pl: "Sewilla", hr: "Sevilla" }],
+  ["Porto", 41.158, -8.629, "Porto", { es: "Oporto", uk: "Порту" }],
+  ["Kraków", 50.062, 19.937, "Kraków", { sq: "Krakov", de: "Krakau", it: "Cracovia", es: "Cracovia", fr: "Cracovie", uk: "Краків", hr: "Krakov" }],
+  ["Berlin", 52.520, 13.405, "Berlin", { it: "Berlino", es: "Berlín", uk: "Берлін", pl: "Berlin" }],
+  ["Tirana", 41.328, 19.819, "Tirana", { sq: "Tiranë", uk: "Тирана" }],
+  ["Santorini", 36.416, 25.432, "Santorini", { uk: "Санторіні" }],
+];
+const euName = c => c[4][LANG] || c[0];
+let euMapO = null, euMk = [], euPh = {}, euStarted = false;
+function euPhotoLoad() {
+  try { euPh = JSON.parse(localStorage.getItem("viaro_euph1") || "{}"); } catch { euPh = {}; }
+  const miss = EU_CITIES.filter(c => !euPh[c[3]]);
+  return Promise.all(miss.map(async c => {
+    try {
+      const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(c[3]));
+      const d = await r.json(); const u = d?.thumbnail?.source || d?.originalimage?.source;
+      if (u) euPh[c[3]] = u.replace(/\/\d+px-/, "/320px-");
+    } catch {}
+  })).then(() => { try { localStorage.setItem("viaro_euph1", JSON.stringify(euPh)); } catch {} });
+}
+const euImg = (c, cls = "") => euPh[c[3]] ? `<img src="${esc(euPh[c[3]])}" alt="" loading="lazy" ${cls}>` : `<i></i>`;
+function euIcon(c, k) {
+  return L.divIcon({ className: "", iconSize: [52, 52], iconAnchor: [26, 26], popupAnchor: [0, -24],
+    html: `<div class="eum drop${k >= 12 ? " minor" : ""}" style="animation-delay:${(k * 55)}ms">${euImg(c)}<s>${k + 1}</s><b>${esc(euName(c))}</b></div>` });
+}
+function euPopup(c) {
+  const big = euPh[c[3]] ? euPh[c[3]].replace(/\/320px-/, "/640px-") : "";
+  return `<div class="eupc">${big ? `<img src="${esc(big)}" alt="${esc(euName(c))}">` : ""}<div><h3>${esc(euName(c))}</h3><button type="button" onclick="euPlan('${c[0].replace(/'/g, "")}')">${esc(t("eu_plan", euName(c)))}</button></div></div>`;
+}
+function euDraw() {
+  if (!euMapO) return;
+  euMk.forEach(m => m.remove()); euMk = [];
+  EU_CITIES.forEach((c, k) => {
+    const m = L.marker([c[1], c[2]], { icon: euIcon(c, k), riseOnHover: true, title: euName(c) }).addTo(euMapO);
+    m.bindPopup(() => euPopup(c), { className: "eupop", closeButton: true, autoPanPadding: [20, 60] });
+    euMk.push(m);
+  });
+  document.getElementById("euRow").innerHTML = EU_CITIES.map((c, k) => `<button type="button" onclick="euFocus(${k})">${euImg(c)}${esc(euName(c))}</button>`).join("");
+}
+function euTiles() {
+  if (!euMapO) return;
+  euMapO.eachLayer(l => { if (l instanceof L.TileLayer) l.remove(); });
+  const dark = document.documentElement.dataset.theme === "dark";
+  L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 12, attribution: "© Esri, HERE, Garmin, © OpenStreetMap" }).addTo(euMapO);
+}
+function euStart() {
+  if (euStarted || typeof L === "undefined" || !document.getElementById("euLeaf")) return;
+  euStarted = true;
+  euMapO = L.map("euLeaf", { zoomControl: false, scrollWheelZoom: false, worldCopyJump: false, minZoom: 3, maxZoom: 12, tap: true, zoomSnap: .25 }).setView([47, 11], 4);
+  L.control.zoom({ position: "topright" }).addTo(euMapO);
+  euMapO.fitBounds([[37.5, -9], [55.5, 27]], { padding: [4, 4] });
+  const zc = () => { const z = euMapO.getZoom(), el = document.getElementById("euLeaf"); el.classList.toggle("zlo", z < 4.75); el.classList.toggle("zmid", z >= 4.75 && z < 6); };
+  euMapO.on("zoomend", zc);
+  euTiles(); euDraw(); zc();
+  euPhotoLoad().then(euDraw);
+}
+function euInit() {
+  const el = document.getElementById("euMap"); if (!el) return;
+  if (euStarted) { euDraw(); euTiles(); return; }
+  if (!("IntersectionObserver" in window)) return euStart();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); euStart(); } }, { rootMargin: "200px" });
+  io.observe(el);
+}
+function euFocus(k) {
+  const c = EU_CITIES[k], m = euMk[k]; if (!c || !m || !euMapO) return;
+  euMapO.flyTo([c[1], c[2]], 6, { duration: .9 });
+  setTimeout(() => m.openPopup(), 950);
+}
+function euRandom() { let k; do k = Math.floor(Math.random() * EU_CITIES.length); while (EU_CITIES.length > 1 && k === euRandom.last); euRandom.last = k; euFocus(k); }
+function euPlan(name) {
+  const c = EU_CITIES.find(x => x[0].replace(/'/g, "") === name); if (!c) return;
+  if (euMapO) euMapO.closePopup();
+  const inp = document.getElementById("city"); inp.value = c[0];
+  document.getElementById("err").style.display = "none";
+  wzGo(1);
+  document.getElementById("wz").scrollIntoView({ behavior: "smooth", block: "start" });
+  inp.classList.remove("flash"); void inp.offsetWidth; inp.classList.add("flash");
+  toast(t("vr_picked", euName(c)));
+}
+
+// ---- Ecjet në natyrë afër qytetit (shtigje të vërteta nga OpenStreetMap) ----
+Object.assign(I18N.sq, { hk_h: c => `Ecje në natyrë afër ${c}`, hk_sub: "Shtigje të vërteta e të shënuara nga OpenStreetMap, deri në 30 km larg.", hk_find: "Gjej shtigje", hk_any: "Të gjitha", hk_easy: "E lehtë", hk_mid: "Mesatare", hk_hard: "E vështirë", hk_wait: "Po kërkoj shtigje… (deri në 30 sekonda)", hk_none: "Nuk u gjet asnjë shteg i shënuar afër.", hk_loop: "Rrethore", hk_ab: "Nga A në B", hk_far: n => `${n} km nga qendra`, hk_up: "ngjitje", hk_down: "zbritje", hk_len: "gjatësia", hk_time: "kohë ecjeje", hk_gpx: "Shkarko GPX", hk_nav: "Si shkoj në fillim", hk_det: "Detajet e shtegut", hk_add: "Shtoje në plan", hk_rm: "Hiqe nga plani", hk_added: "U shtua në plan", hk_mine: "Ecjet në planin tënd", hk_safe: "Para nisjes kontrollo motin, orët e dritës dhe gjendjen e shtegut. Kohët janë të përafërta.", hk_src: "Shtigjet © kontribuesit e OpenStreetMap · Lartësia: Open-Meteo", hk_prof: "Profili i lartësisë" });
+Object.assign(I18N.en, { hk_h: c => `Hikes near ${c}`, hk_sub: "Real, waymarked trails from OpenStreetMap, up to 30 km away.", hk_find: "Find trails", hk_any: "All", hk_easy: "Easy", hk_mid: "Moderate", hk_hard: "Hard", hk_wait: "Looking for trails… (up to 30 seconds)", hk_none: "No waymarked trails found nearby.", hk_loop: "Loop", hk_ab: "A to B", hk_far: n => `${n} km from the centre`, hk_up: "ascent", hk_down: "descent", hk_len: "length", hk_time: "walking time", hk_gpx: "Download GPX", hk_nav: "Get to the start", hk_det: "Trail details", hk_add: "Add to plan", hk_rm: "Remove from plan", hk_added: "Added to your plan", hk_mine: "Hikes in your plan", hk_safe: "Check the weather, daylight and trail conditions before you go. Times are estimates.", hk_src: "Trails © OpenStreetMap contributors · Elevation: Open-Meteo", hk_prof: "Elevation profile" });
+Object.assign(I18N.de, { hk_h: c => `Wandern rund um ${c}`, hk_sub: "Echte, markierte Wanderwege aus OpenStreetMap, bis 30 km entfernt.", hk_find: "Wege finden", hk_any: "Alle", hk_easy: "Leicht", hk_mid: "Mittel", hk_hard: "Schwer", hk_wait: "Suche Wanderwege… (bis zu 30 Sekunden)", hk_none: "In der Nähe wurden keine markierten Wege gefunden.", hk_loop: "Rundweg", hk_ab: "Streckenwanderung", hk_far: n => `${n} km vom Zentrum`, hk_up: "Aufstieg", hk_down: "Abstieg", hk_len: "Länge", hk_time: "Gehzeit", hk_gpx: "GPX herunterladen", hk_nav: "Anfahrt zum Start", hk_det: "Weg-Details", hk_add: "Zum Plan hinzufügen", hk_rm: "Aus dem Plan entfernen", hk_added: "Zum Plan hinzugefügt", hk_mine: "Wanderungen in deinem Plan", hk_safe: "Prüfe vor dem Start Wetter, Tageslicht und Wegzustand. Die Zeiten sind Schätzungen.", hk_src: "Wege © OpenStreetMap-Mitwirkende · Höhen: Open-Meteo", hk_prof: "Höhenprofil" });
+Object.assign(I18N.it, { hk_h: c => `Escursioni vicino a ${c}`, hk_sub: "Sentieri reali e segnalati da OpenStreetMap, fino a 30 km di distanza.", hk_find: "Trova sentieri", hk_any: "Tutti", hk_easy: "Facile", hk_mid: "Media", hk_hard: "Difficile", hk_wait: "Cerco sentieri… (fino a 30 secondi)", hk_none: "Nessun sentiero segnalato trovato nei dintorni.", hk_loop: "Ad anello", hk_ab: "Da A a B", hk_far: n => `${n} km dal centro`, hk_up: "salita", hk_down: "discesa", hk_len: "lunghezza", hk_time: "tempo di cammino", hk_gpx: "Scarica GPX", hk_nav: "Come arrivare all'inizio", hk_det: "Dettagli del sentiero", hk_add: "Aggiungi al piano", hk_rm: "Rimuovi dal piano", hk_added: "Aggiunto al piano", hk_mine: "Escursioni nel tuo piano", hk_safe: "Prima di partire controlla meteo, ore di luce e condizioni del sentiero. I tempi sono stime.", hk_src: "Sentieri © contributori OpenStreetMap · Altitudine: Open-Meteo", hk_prof: "Profilo altimetrico" });
+Object.assign(I18N.es, { hk_h: c => `Rutas de senderismo cerca de ${c}`, hk_sub: "Senderos reales y señalizados de OpenStreetMap, hasta 30 km.", hk_find: "Buscar rutas", hk_any: "Todas", hk_easy: "Fácil", hk_mid: "Moderada", hk_hard: "Difícil", hk_wait: "Buscando rutas… (hasta 30 segundos)", hk_none: "No se encontraron senderos señalizados cerca.", hk_loop: "Circular", hk_ab: "De A a B", hk_far: n => `A ${n} km del centro`, hk_up: "subida", hk_down: "bajada", hk_len: "distancia", hk_time: "tiempo a pie", hk_gpx: "Descargar GPX", hk_nav: "Cómo llegar al inicio", hk_det: "Detalles de la ruta", hk_add: "Añadir al plan", hk_rm: "Quitar del plan", hk_added: "Añadida a tu plan", hk_mine: "Rutas en tu plan", hk_safe: "Antes de salir, revisa el tiempo, las horas de luz y el estado del sendero. Los tiempos son aproximados.", hk_src: "Senderos © colaboradores de OpenStreetMap · Altitud: Open-Meteo", hk_prof: "Perfil de altitud" });
+Object.assign(I18N.fr, { hk_h: c => `Randonnées près de ${c}`, hk_sub: "De vrais sentiers balisés d’OpenStreetMap, jusqu’à 30 km.", hk_find: "Trouver des sentiers", hk_any: "Toutes", hk_easy: "Facile", hk_mid: "Moyenne", hk_hard: "Difficile", hk_wait: "Recherche de sentiers… (jusqu’à 30 secondes)", hk_none: "Aucun sentier balisé trouvé à proximité.", hk_loop: "Boucle", hk_ab: "De A à B", hk_far: n => `À ${n} km du centre`, hk_up: "montée", hk_down: "descente", hk_len: "longueur", hk_time: "temps de marche", hk_gpx: "Télécharger le GPX", hk_nav: "Aller au départ", hk_det: "Détails du sentier", hk_add: "Ajouter au plan", hk_rm: "Retirer du plan", hk_added: "Ajoutée à ton plan", hk_mine: "Randonnées dans ton plan", hk_safe: "Avant de partir, vérifie la météo, la durée du jour et l’état du sentier. Les temps sont estimés.", hk_src: "Sentiers © contributeurs OpenStreetMap · Altitude : Open-Meteo", hk_prof: "Profil altimétrique" });
+
+let hkRes = null, hkKey = "", hkLvl = "", hkMap = null, hkCur = null;
+const hkTime = h => { const m = Math.round(h * 60 / 5) * 5; return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}`; };
+function hkShape(line, sz = 56) {
+  // Silueta e vogël e shtegut (pa hartë), për listën
+  if (!line?.length) return "";
+  let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
+  const k = Math.cos((line[0][0] || 0) * Math.PI / 180);
+  line.forEach(([la, lo]) => { a = Math.min(a, la); b = Math.max(b, la); c = Math.min(c, lo * k); d = Math.max(d, lo * k); });
+  const s = (sz - 12) / Math.max(b - a, d - c, 1e-6), ox = (sz - (d - c) * s) / 2, oy = (sz - (b - a) * s) / 2;
+  const pts = line.map(([la, lo]) => `${(ox + (lo * k - c) * s).toFixed(1)},${(oy + (b - la) * s).toFixed(1)}`).join(" ");
+  const [x0, y0] = pts.split(" ")[0].split(",");
+  return `<svg class="shape" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#EF4D5C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x0}" cy="${y0}" r="3.2" fill="#2E7D32"/></svg>`;
+}
+function hkRowHtml(h, i, src) {
+  const meta = [`${h.km} km`, h.up != null ? `↑ ${h.up} m` : "", h.hours ? hkTime(h.hours) : "", h.loop ? t("hk_loop") : t("hk_ab"), h.dist != null ? t("hk_far", h.dist) : ""].filter(Boolean);
+  return `<button type="button" class="hkrow" onclick="openHike(${i},'${src}')">${hkShape(h.line)}<div><div class="nm">${esc(h.name)}</div><div class="mt"><span class="hkd ${h.diff}">${esc(t("hk_" + h.diff))}</span>${meta.map(m => `<span>${esc(m)}</span>`).join("")}</div></div></button>`;
+}
+function renderHikes() {
+  const el = document.getElementById("hkCard"); if (!el) return;
+  const c = plan?.city;
+  if (!c || c.lat == null || c.lon == null || plan.kind === "now") { el.style.display = "none"; return; }
+  el.style.display = "block";
+  const key = `${(+c.lat).toFixed(2)},${(+c.lon).toFixed(2)}`;
+  if (key !== hkKey) { hkRes = null; hkKey = key; }
+  const mine = Array.isArray(plan.hikes) ? plan.hikes : [];
+  let h = `<div class="hkh"><b>🥾 ${esc(t("hk_h", c.name || ""))}</b></div><small class="dhint">${esc(t("hk_sub"))}</small>`;
+  if (mine.length) h += `<div class="hksaved">${esc(t("hk_mine"))}</div><div class="hklist">${mine.map((x, i) => hkRowHtml(x, i, "mine")).join("")}</div>`;
+  h += `<div class="seg" id="hkSeg">${["", "easy", "mid", "hard"].map(v => `<button type="button" data-v="${v}" class="${v === hkLvl ? "on" : ""}" onclick="hkLvl='${v}';renderHikes()">${esc(t(v ? "hk_" + v : "hk_any"))}</button>`).join("")}</div>`;
+  h += `<button class="btn2 pri" id="hkGo" onclick="findHikes()">${esc(t("hk_find"))}</button><div class="dhint" id="hkWait" style="display:none">${esc(t("hk_wait"))}</div><div class="err" id="hkErr" style="display:none"></div>`;
+  if (hkRes) {
+    const list = hkLvl ? hkRes.filter(x => x.diff === hkLvl) : hkRes;
+    h += list.length ? `<div class="hklist">${list.map(x => hkRowHtml(x, hkRes.indexOf(x), "res")).join("")}</div>` : `<div class="dhint" style="margin-top:10px">${esc(t("hk_none"))}</div>`;
+    h += `<div class="hknote">${esc(t("hk_src"))}</div>`;
+  }
+  el.innerHTML = h;
+}
+async function findHikes() {
+  const c = plan?.city; if (!c) return;
+  const go = document.getElementById("hkGo"), wait = document.getElementById("hkWait"), err = document.getElementById("hkErr");
+  go.disabled = true; wait.style.display = "block"; err.style.display = "none";
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (sb && user) { const { data: ses } = await sb.auth.getSession(); if (ses?.session?.access_token) headers.Authorization = "Bearer " + ses.session.access_token; }
+    const r = await fetch(API + "/hikes", { method: "POST", headers, body: JSON.stringify({ lat: +c.lat, lon: +c.lon, km: 30, lang: LANG, ui: LANG }) });
+    const d = await r.json().catch(() => ({ error: t("bad_resp") }));
+    if (!r.ok || d.error) throw new Error(d.error || "Error " + r.status);
+    hkRes = d.hikes || []; renderHikes();
+  } catch (e) {
+    go.disabled = false; wait.style.display = "none";
+    err.textContent = "⚠️ " + (/fetch|Load failed|NetworkError/i.test(e.message) ? t("no_conn") : e.message); err.style.display = "block";
+  }
+}
+function hkProfile(h) {
+  const p = h.prof; if (!p || p.length < 2) return "";
+  const W = 520, Hh = 90, mn = Math.min(...p), mx = Math.max(...p), rg = Math.max(mx - mn, 30);
+  const xy = p.map((v, i) => [i / (p.length - 1) * W, 8 + (Hh - 22) * (1 - (v - mn) / rg)]);
+  const ln = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  return `<svg class="hkprof" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="${esc(t("hk_prof"))}"><polygon points="0,${Hh - 14} ${ln} ${W},${Hh - 14}" fill="rgba(239,77,92,.16)"/><polyline points="${ln}" fill="none" stroke="#EF4D5C" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="2" y="${Hh - 2}" font-size="11" fill="currentColor" opacity=".6">${mn} m</text><text x="${W - 2}" y="${Hh - 2}" font-size="11" fill="currentColor" opacity=".6" text-anchor="end">${mx} m · ${h.km} km</text></svg>`;
+}
+function openHike(i, src) {
+  const h = src === "mine" ? plan.hikes?.[i] : hkRes?.[i]; if (!h) return;
+  hkCur = { h, src, i };
+  const own = mode === "own" || mode === "new";
+  const inPlan = (plan.hikes || []).some(x => x.id === h.id);
+  document.getElementById("hkBody").innerHTML = `<h3 style="margin-right:30px">${esc(h.name)}</h3><div class="mt" style="font-size:13px;color:var(--mut)"><span class="hkd ${h.diff}">${esc(t("hk_" + h.diff))}</span> ${esc(h.loop ? t("hk_loop") : t("hk_ab"))}${h.from && h.to && !h.loop ? " · " + esc(h.from + " → " + h.to) : ""} · ${esc(t("hk_far", h.dist))}</div>`;
+  document.getElementById("hkMore").innerHTML =
+    `<div class="hkstats"><div><b>${h.km} km</b><small>${esc(t("hk_len"))}</small></div><div><b>${h.up != null ? "↑ " + h.up + " m" : "–"}</b><small>${esc(t("hk_up"))}</small></div><div><b>${h.down != null ? "↓ " + h.down + " m" : "–"}</b><small>${esc(t("hk_down"))}</small></div><div><b>${h.hours ? hkTime(h.hours) : "–"}</b><small>${esc(t("hk_time"))}</small></div></div>`
+    + hkProfile(h) + (h.desc ? `<p style="font-size:14px">${esc(h.desc)}</p>` : "")
+    + `<div class="hkbtns"><a class="btn2 pri" href="https://www.google.com/maps/dir/?api=1&destination=${h.start[0]},${h.start[1]}&travelmode=transit" target="_blank" rel="noopener">${IC("map")}${esc(t("hk_nav"))}</a><button class="btn2" onclick="hkGpx()">${esc(t("hk_gpx"))}</button><a class="btn2" href="https://hiking.waymarkedtrails.org/#route?id=${h.id}" target="_blank" rel="noopener">${esc(t("hk_det"))}</a>`
+    + (own ? `<button class="btn2" onclick="hkToggle()">${esc(t(inPlan ? "hk_rm" : "hk_add"))}</button>` : "") + `</div>`
+    + `<div class="hknote">${esc(t("hk_safe"))}</div><div class="hknote">${esc(t("hk_src"))}</div>`;
+  openModal("hkBg");
+  setTimeout(() => {
+    if (typeof L === "undefined") return;
+    if (hkMap) { hkMap.remove(); hkMap = null; }
+    hkMap = L.map("hkMap", { zoomControl: true, attributionControl: true });
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "© Esri, HERE, Garmin, © OpenStreetMap" }).addTo(hkMap);
+    const pl = L.polyline(h.line, { color: "#EF4D5C", weight: 5, opacity: .9 }).addTo(hkMap);
+    L.circleMarker(h.start, { radius: 8, color: "#fff", weight: 3, fillColor: "#2E7D32", fillOpacity: 1 }).addTo(hkMap);
+    if (!h.loop) { const e = h.line[h.line.length - 1]; L.circleMarker(e, { radius: 7, color: "#fff", weight: 3, fillColor: "#B4322E", fillOpacity: 1 }).addTo(hkMap); }
+    hkMap.fitBounds(pl.getBounds(), { padding: [18, 18] });
+  }, 60);
+}
+function closeHike() { closeModal("hkBg"); if (hkMap) { hkMap.remove(); hkMap = null; } }
+async function hkGpx() {
+  const h = hkCur?.h; if (!h) return;
+  const x = s => String(s).replace(/[<&>"]/g, c => ({ "<": "&lt;", "&": "&amp;", ">": "&gt;", '"': "&quot;" }[c]));
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Viaro" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x(h.name)}</name><copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright></metadata><trk><name>${x(h.name)}</name><trkseg>${h.line.map(([la, lo]) => `<trkpt lat="${la}" lon="${lo}"/>`).join("")}</trkseg></trk></gpx>`;
+  const blob = new Blob([gpx], { type: "application/gpx+xml" }), name = (h.name || "viaro").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 50) + ".gpx";
+  if (isNative()) { try { if (await shareFile(name, blob, h.name)) return; } catch {} }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function hkToggle() {
+  const h = hkCur?.h; if (!h) return;
+  plan.hikes = Array.isArray(plan.hikes) ? plan.hikes : [];
+  const k = plan.hikes.findIndex(x => x.id === h.id);
+  if (k >= 0) plan.hikes.splice(k, 1); else { plan.hikes.push(h); toast(t("hk_added")); }
+  closeHike(); renderHikes(); await persistPlan();
+}
 // Foto për Instagram Stories (1080×1920), me logon dhe adresën e Viaro-s
 async function sharePassport() {
   const r = ppLast; if (!r) return;
@@ -3966,7 +6264,7 @@ Object.assign(I18N.it, { wishes: [["🌅", "Tramonto", "Voglio vedere il tramont
 Object.assign(I18N.es, { wishes: [["🌅", "Puesta de sol", "Quiero ver la puesta de sol desde un lugar bonito."], ["🍝", "Comida local", "Solo comida local, nada de cadenas de restaurantes."], ["🚫", "Sin museos", "Sin museos."], ["🛍️", "Tiempo para compras", "Deja tiempo para ir de compras."], ["💎", "Joyas escondidas", "Me gustarían también lugares menos turísticos."], ["☕", "Mañanas tranquilas", "Mañanas tranquilas, empezar después de las 10."], ["📸", "Lugares para fotos", "Quiero lugares bonitos para hacer fotos."], ["🌙", "Vida nocturna", "Algo de vida nocturna por la noche."]], n_count: (a, b) => `${a}/${b}` });
 Object.assign(I18N.fr, { wishes: [["🌅", "Coucher de soleil", "Je veux voir le coucher de soleil depuis un bel endroit."], ["🍝", "Cuisine locale", "Uniquement de la cuisine locale, pas de chaînes de restaurants."], ["🚫", "Pas de musées", "Pas de musées."], ["🛍️", "Temps pour le shopping", "Laisse du temps pour le shopping."], ["💎", "Pépites cachées", "J’aimerais aussi des lieux moins touristiques."], ["☕", "Matinées tranquilles", "Matinées tranquilles, début après 10 h."], ["📸", "Spots photo", "Je veux de beaux endroits pour prendre des photos."], ["🌙", "Vie nocturne", "Un peu de vie nocturne le soir."]], n_count: (a, b) => `${a}/${b}` });
 Object.assign(I18N.de, { wishes: [["🌅", "Sonnenuntergang", "Ich möchte den Sonnenuntergang an einem schönen Ort sehen."], ["🍝", "Lokales Essen", "Nur lokales Essen, keine Restaurantketten."], ["🚫", "Keine Museen", "Keine Museen."], ["🛍️", "Zeit zum Shoppen", "Etwas Zeit zum Shoppen einplanen."], ["💎", "Geheimtipps", "Gern auch weniger touristische Orte."], ["☕", "Ruhige Morgen", "Ruhige Morgen, Start nach 10 Uhr."], ["📸", "Fotospots", "Ich möchte schöne Fotospots."], ["🌙", "Nachtleben", "Abends etwas Nachtleben."]], n_count: (a, b) => `${a}/${b}` });
-const WISH_ALL = () => ["sq", "en", "de", "it", "es", "fr"].flatMap(l => (I18N[l].wishes || []).map(w => w[2]));
+const WISH_ALL = () => ["sq", "en", "de", "it", "es", "fr", "uk", "pl", "hr"].flatMap(l => (I18N[l].wishes || []).map(w => w[2]));
 function renderWishes() {
   const box = document.getElementById("wishes"), ta = document.getElementById("notes"); if (!box || !ta) return;
   const v = ta.value;
@@ -3994,6 +6292,7 @@ function toggleTheme() {
   document.documentElement.dataset.theme = nx;
   try { localStorage.setItem("vianto_theme", nx); } catch {}
   applyThemeMeta();
+  if (typeof euTiles === "function") euTiles();
 }
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => { let sv = null; try { sv = localStorage.getItem("vianto_theme"); } catch {} void sv; }); } catch {}
 function gmapsLink(d) {
@@ -4670,14 +6969,14 @@ async function undoReplan() {
 
 // ---- Videot e qyteteve në faqen kryesore (Pexels, licencë falas) ----
 var VCITIES = [
-  { c: "Rome", n: ["Romë", "Rome", "Rom", "Roma", "Roma", "Rome"], id: "36635835", v: "36635835/15532622_640_360_60fps.mp4", p: "36635835/pexels-photo-36635835.jpeg" },
-  { c: "Paris", n: ["Paris", "Paris", "Paris", "Parigi", "París", "Paris"], id: "19197245", v: "19197245/19197245-sd_360_640_30fps.mp4", p: "19197245/beautiful-sky-eiffel-eiffel-tower-france-19197245.jpeg" },
-  { c: "Barcelona", n: ["Barcelonë", "Barcelona", "Barcelona", "Barcellona", "Barcelona", "Barcelone"], id: "35134148", v: "35134148/14883885_640_360_24fps.mp4", p: "35134148/pexels-photo-35134148.jpeg" },
-  { c: "Istanbul", n: ["Stamboll", "Istanbul", "Istanbul", "Istanbul", "Estambul", "Istanbul"], id: "34962045", v: "34962045/14810772_640_360_30fps.mp4", p: "34962045/2025-galata-bridge-istanbul-34962045.jpeg" },
-  { c: "Vienna", n: ["Vjenë", "Vienna", "Wien", "Vienna", "Viena", "Vienne"], id: "37677778", v: "37677778/15974170_640_360_25fps.mp4", p: "37677778/pexels-photo-37677778.jpeg" },
-  { c: "London", n: ["Londër", "London", "London", "Londra", "Londres", "Londres"], id: "29300154", v: "29300154/12635501_360_640_60fps.mp4", p: "29300154/pexels-photo-29300154.jpeg" },
-  { c: "Amsterdam", n: ["Amsterdam", "Amsterdam", "Amsterdam", "Amsterdam", "Ámsterdam", "Amsterdam"], id: "40319831", v: "40319831/17223593_640_360_60fps.mp4", p: "40319831/amsterdam-amsterdam-architecture-amsterdam-canal-40319831.jpeg" },
-  { c: "Tirana", n: ["Tiranë", "Tirana", "Tirana", "Tirana", "Tirana", "Tirana"], id: "28495518", v: "28495518/12399345_640_360_30fps.mp4", p: "28495518/albania-architecture-building-city-28495518.jpeg" },
+  { c: "Rome", n: ["Romë", "Rome", "Rom", "Roma", "Roma", "Rome", "Рим", "Rzym", "Rim"], id: "36635835", v: "36635835/15532622_640_360_60fps.mp4", p: "36635835/pexels-photo-36635835.jpeg" },
+  { c: "Paris", n: ["Paris", "Paris", "Paris", "Parigi", "París", "Paris", "Париж", "Paryż", "Pariz"], id: "19197245", v: "19197245/19197245-sd_360_640_30fps.mp4", p: "19197245/beautiful-sky-eiffel-eiffel-tower-france-19197245.jpeg" },
+  { c: "Barcelona", n: ["Barcelonë", "Barcelona", "Barcelona", "Barcellona", "Barcelona", "Barcelone", "Барселона", "Barcelona", "Barcelona"], id: "35134148", v: "35134148/14883885_640_360_24fps.mp4", p: "35134148/pexels-photo-35134148.jpeg" },
+  { c: "Istanbul", n: ["Stamboll", "Istanbul", "Istanbul", "Istanbul", "Estambul", "Istanbul", "Стамбул", "Stambuł", "Istanbul"], id: "34962045", v: "34962045/14810772_640_360_30fps.mp4", p: "34962045/2025-galata-bridge-istanbul-34962045.jpeg" },
+  { c: "Vienna", n: ["Vjenë", "Vienna", "Wien", "Vienna", "Viena", "Vienne", "Відень", "Wiedeń", "Beč"], id: "37677778", v: "37677778/15974170_640_360_25fps.mp4", p: "37677778/pexels-photo-37677778.jpeg" },
+  { c: "London", n: ["Londër", "London", "London", "Londra", "Londres", "Londres", "Лондон", "Londyn", "London"], id: "29300154", v: "29300154/12635501_360_640_60fps.mp4", p: "29300154/pexels-photo-29300154.jpeg" },
+  { c: "Amsterdam", n: ["Amsterdam", "Amsterdam", "Amsterdam", "Amsterdam", "Ámsterdam", "Amsterdam", "Амстердам", "Amsterdam", "Amsterdam"], id: "40319831", v: "40319831/17223593_640_360_60fps.mp4", p: "40319831/amsterdam-amsterdam-architecture-amsterdam-canal-40319831.jpeg" },
+  { c: "Tirana", n: ["Tiranë", "Tirana", "Tirana", "Tirana", "Tirana", "Tirana", "Тирана", "Tirana", "Tirana"], id: "28495518", v: "28495518/12399345_640_360_30fps.mp4", p: "28495518/albania-architecture-building-city-28495518.jpeg" },
 ];
 var vObs = null;
 function vAllowed() {
@@ -4686,7 +6985,7 @@ function vAllowed() {
 }
 function renderVRail() {
   const row = document.getElementById("vRow"); if (!row) return;
-  const li = { sq: 0, en: 1, de: 2, it: 3, es: 4, fr: 5 }[LANG] ?? 1;
+  const li = { sq: 0, en: 1, de: 2, it: 3, es: 4, fr: 5, uk: 6, pl: 7, hr: 8 }[LANG] ?? 1;
   row.innerHTML = VCITIES.map((x, k) => `<button type="button" class="vcard" onclick="pickVCity(${k})" aria-label="${esc(t("vr_go", x.n[li]))}">
     <video muted playsinline loop preload="none" disablepictureinpicture poster="https://images.pexels.com/videos/${x.p}?auto=compress&cs=tinysrgb&w=360" data-src="https://videos.pexels.com/video-files/${x.v}"></video>
     <span class="vshade"></span><span class="vn">${esc(x.n[li])}</span><span class="vgo">${esc(t("vr_cta"))}</span></button>`).join("");
@@ -4708,7 +7007,7 @@ function pickVCity(k) {
   wzGo(1);
   document.getElementById("wz").scrollIntoView({ behavior: "smooth", block: "start" });
   inp.classList.remove("flash"); void inp.offsetWidth; inp.classList.add("flash");
-  toast(t("vr_picked", x.n[{ sq: 0, en: 1, de: 2, it: 3, es: 4, fr: 5 }[LANG] ?? 1]));
+  toast(t("vr_picked", x.n[{ sq: 0, en: 1, de: 2, it: 3, es: 4, fr: 5, uk: 6, pl: 7, hr: 8 }[LANG] ?? 1]));
 }
 
 // ---- Faza 12: Travel Together (udhëtime në grup) ----
@@ -5198,12 +7497,15 @@ const DNAMES = {
   de: [["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"], ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]],
   it: [["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"], ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]],
   es: [["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]],
-  fr: [["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]] };
+  fr: [["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]],
+  uk: [["неділя", "понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота"], ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]],
+  pl: [["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"], ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"]],
+  hr: [["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"], ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"]] };
 function fmtDayDate(iso) {
   const [y, m, d] = iso.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d)), [W, M] = DNAMES[LANG] || DNAMES.en;
   const w = W[dt.getUTCDay()];
   const W2 = w[0].toUpperCase() + w.slice(1);
-  return LANG === "en" ? `${w}, ${d} ${M[m - 1]}` : LANG === "de" ? `${w}, ${d}. ${M[m - 1]}` : LANG === "es" ? `${W2}, ${d} de ${M[m - 1]}` : LANG === "sq" ? `${W2}, ${d} ${M[m - 1]}` : `${W2} ${d} ${M[m - 1]}`;
+  return LANG === "en" ? `${w}, ${d} ${M[m - 1]}` : LANG === "de" ? `${w}, ${d}. ${M[m - 1]}` : LANG === "es" ? `${W2}, ${d} de ${M[m - 1]}` : LANG === "sq" ? `${W2}, ${d} ${M[m - 1]}` : LANG === "uk" || LANG === "pl" ? `${W2}, ${d} ${M[m - 1]}` : LANG === "hr" ? `${W2}, ${d}. ${M[m - 1]}` : `${W2} ${d} ${M[m - 1]}`;
 }
 function tIcon() { return { kembe: "🚶", publik: "🚶/🚇", vetura: "🚗" }[plan.request?.transport] || "🚶"; }
 function openModal(id) { document.getElementById(id).classList.add("on"); }
@@ -5213,12 +7515,12 @@ let pend = null; function confirmTap(k) { if (pend === k) { pend = null; return 
 document.getElementById("city").addEventListener("keydown", e => { if (e.key === "Enter") makePlan(); });
 
 // ================== FAQJA E PARË: QYTETE + PLANE ==================
-const CITIES = [["Rome", "Roma", "Rome", "Rom", "Roma", "Roma", "Rome"], ["Paris", "Paris", "Paris", "Paris", "Parigi", "París", "Paris"], ["Barcelona", "Barcelona", "Barcelona", "Barcelona", "Barcellona", "Barcelona", "Barcelone"],
-  ["London", "Londra", "London", "London", "Londra", "Londres", "Londres"], ["Istanbul", "Stambolli", "Istanbul", "Istanbul", "Istanbul", "Estambul", "Istanbul"], ["Vienna", "Vjena", "Vienna", "Wien", "Vienna", "Viena", "Vienne"],
-  ["Amsterdam", "Amsterdami", "Amsterdam", "Amsterdam", "Amsterdam", "Ámsterdam", "Amsterdam"], ["Prague", "Praga", "Prague", "Prag", "Praga", "Praga", "Prague"], ["Tirana", "Tirana", "Tirana", "Tirana", "Tirana", "Tirana", "Tirana"],
-  ["Pristina", "Prishtina", "Pristina", "Pristina", "Pristina", "Pristina", "Pristina"], ["Athens", "Athina", "Athens", "Athen", "Atene", "Atenas", "Athènes"], ["Berlin", "Berlini", "Berlin", "Berlin", "Berlino", "Berlín", "Berlin"]];
+const CITIES = [["Rome", "Roma", "Rome", "Rom", "Roma", "Roma", "Rome", "Рим", "Rzym", "Rim"], ["Paris", "Paris", "Paris", "Paris", "Parigi", "París", "Paris", "Париж", "Paryż", "Pariz"], ["Barcelona", "Barcelona", "Barcelona", "Barcelona", "Barcellona", "Barcelona", "Barcelone", "Барселона", "Barcelona", "Barcelona"],
+  ["London", "Londra", "London", "London", "Londra", "Londres", "Londres", "Лондон", "Londyn", "London"], ["Istanbul", "Stambolli", "Istanbul", "Istanbul", "Istanbul", "Estambul", "Istanbul", "Стамбул", "Stambuł", "Istanbul"], ["Vienna", "Vjena", "Vienna", "Wien", "Vienna", "Viena", "Vienne", "Відень", "Wiedeń", "Beč"],
+  ["Amsterdam", "Amsterdami", "Amsterdam", "Amsterdam", "Amsterdam", "Ámsterdam", "Amsterdam", "Амстердам", "Amsterdam", "Amsterdam"], ["Prague", "Praga", "Prague", "Prag", "Praga", "Praga", "Prague", "Прага", "Praga", "Prag"], ["Tirana", "Tirana", "Tirana", "Tirana", "Tirana", "Tirana", "Tirana", "Тирана", "Tirana", "Tirana"],
+  ["Pristina", "Prishtina", "Pristina", "Pristina", "Pristina", "Pristina", "Pristina", "Приштина", "Prisztina", "Priština"], ["Athens", "Athina", "Athens", "Athen", "Atene", "Atenas", "Athènes", "Афіни", "Ateny", "Atena"], ["Berlin", "Berlini", "Berlin", "Berlin", "Berlino", "Berlín", "Berlin", "Берлін", "Berlin", "Berlin"]];
 function renderQuick() {
-  const i = { sq: 1, en: 2, de: 3, it: 4, es: 5, fr: 6 }[LANG] || 2;
+  const i = { sq: 1, en: 2, de: 3, it: 4, es: 5, fr: 6, uk: 7, pl: 8, hr: 9 }[LANG] || 2;
   document.getElementById("quickCities").innerHTML = `<span class="ql">${esc(t("quick"))}</span>` +
     CITIES.map(c => `<button type="button" data-v="${c[0]}">${esc(c[i])}</button>`).join("");
 }
@@ -5456,6 +7758,8 @@ function downloadIcs() {
       if (!was && user && ev === "SIGNED_IN") { let pj = null; try { pj = sessionStorage.getItem("viaro_join"); } catch {} if (pj) setTimeout(() => handleJoin(pj), 300); migrateLocal(); if (view === "mine") loadMine(); if (view === "plan" && mode === "own" && row.localId) renderActions(); }
     });
   }
+  if (isNative() && nPlug("App")) { nPlug("App").addListener("appUrlOpen", e => oauthReturn(e?.url)); }
+  if (user) { let oa = null; try { oa = sessionStorage.getItem("viaro_oa"); sessionStorage.removeItem("viaro_oa"); } catch {} if (oa) { closeModal("authBg"); setTimeout(() => toast(t("logged_in")), 400); } }
   applyLang();
   const params = new URL(location.href).searchParams;
   const pid = params.get("p"), uid = params.get("u"), jtok = params.get("join");
