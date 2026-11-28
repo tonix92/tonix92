@@ -4326,7 +4326,10 @@ const A_SVG = `<svg viewBox="0 0 17 20" width="17" height="20" aria-hidden="true
 let OA_ON = { google: false, apple: false };
 (async () => { try { const r = await fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_KEY } }); const d = await r.json(); OA_ON = { google: !!d?.external?.google, apple: !!d?.external?.apple }; } catch {} })();
 function oauthBtns() {
+  // Në iPhone, Apple kërkon "Sign in with Apple" kur ofrohet Google: pa Apple, s'shfaqim asnjë
+  const ios = isNative() && window.Capacitor?.getPlatform?.() === "ios";
   if (!OA_ON.google && !OA_ON.apple) return "";
+  if (ios && !OA_ON.apple) return "";
   return `<div class="oauth">${OA_ON.google ? `<button type="button" class="oa oa-g" onclick="doOAuth('google')">${G_SVG}<span>${esc(t("oa_google"))}</span></button>` : ""}${OA_ON.apple ? `<button type="button" class="oa oa-a" onclick="doOAuth('apple')">${A_SVG}<span>${esc(t("oa_apple"))}</span></button>` : ""}<div class="oa-or"><span>${esc(t("oa_or"))}</span></div></div>`;
 }
 async function doOAuth(provider) {
