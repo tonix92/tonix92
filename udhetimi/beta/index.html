@@ -4907,7 +4907,8 @@ function openPlan(p, r, m) { rpNote = null; chatLog = []; chatActs = {};
   renderTabs();
   if (!map) {
     map = L.map("map", { scrollWheelZoom: false });
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "© Esri, HERE, Garmin, © OpenStreetMap" }).addTo(map);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "© Esri, HERE, Garmin, © OpenStreetMap" }).addTo(map)
+      .on("tileerror", e => { const tl = e.tile; if ((tl._r = (tl._r || 0) + 1) <= 2) setTimeout(() => { tl.src = tl.src.split("?")[0] + "?r=" + Date.now(); }, 600 * tl._r); });
     map.on("zoomend", () => map.getContainer().classList.toggle("zl", map.getZoom() >= 14));
     layer = L.layerGroup().addTo(map);
     const Loc = L.Control.extend({ onAdd() { const b = L.DomUtil.create("button", "locbtn"); b.type = "button"; b.title = t("loc"); b.textContent = "◎"; L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); locateMe(); }); return b; } });
