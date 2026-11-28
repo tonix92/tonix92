@@ -8241,7 +8241,7 @@ function drawGameMap(x, W, H, o) {
     for (let k = 0; k < 7; k++) { const X = rnd() * W, Y = y0 + Math.sin(X / W * 6 + o.seed) * amp + (rnd() - .5) * 90 * u, ph = (o.t || 0) * 1.5 + k; x.beginPath(); x.arc(X + Math.sin(ph) * 8 * u, Y, 22 * u, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); }
   }
   // Pozicionet e niveleve: shteg gjarpëror nga poshtë lart
-  const top = H * .25, bot = H * .82, P = [];
+  const top = H * .26, bot = H * .78, P = [];
   for (let i = 0; i < n; i++) { const f = n > 1 ? i / (n - 1) : .5; P.push([W / 2 + W * .27 * Math.sin(i * 2.1 + (o.seed % 5)), bot - f * (bot - top)]); }
   // Kampionimi i rrugës (Catmull-Rom)
   const S = [], idx = [];
@@ -8278,7 +8278,7 @@ function drawGameMap(x, W, H, o) {
     if (end > 0) { x.beginPath(); for (let i = 0; i <= end; i++) i ? x.lineTo(S[i][0], S[i][1]) : x.moveTo(S[i][0], S[i][1]); x.lineWidth = 14 * u; x.strokeStyle = "#FF6B6B"; x.lineCap = "round"; x.stroke(); }
   }
   // Retë
-  for (let k = 0; k < 4; k++) { const X = ((rnd() * W + (o.t || 0) * (12 + k * 6) * u) % (W + 300 * u)) - 150 * u, Y = H * (.12 + k * .2) + rnd() * 40 * u; x.fillStyle = "rgba(255,255,255,.75)"; [[0, 0, 46], [40, -14, 38], [78, 0, 40], [38, 10, 40]].forEach(([dx, dy, r]) => { x.beginPath(); x.arc(X + dx * u, Y + dy * u, r * u, 0, 7); x.fill(); }); }
+  for (let k = 0; k < 4; k++) { const X = ((rnd() * W + (o.t || 0) * (12 + k * 6) * u) % (W + 300 * u)) - 150 * u, Y = H * (.05 + k * .045) + rnd() * 30 * u; x.fillStyle = "rgba(255,255,255,.6)"; [[0, 0, 46], [40, -14, 38], [78, 0, 40], [38, 10, 40]].forEach(([dx, dy, r]) => { x.beginPath(); x.arc(X + dx * u, Y + dy * u, r * u, 0, 7); x.fill(); }); }
   // Nivelet
   const gap = n > 1 ? (bot - top) / (n - 1) : 400 * u, R = Math.min(105 * u, gap * .42), hits = [];
   P.forEach((p, i) => {
@@ -8389,7 +8389,11 @@ function gameLoop() {
   const x = c.getContext("2d"), now = performance.now(), el = (now - GM.t0) / 1000, dur = Math.max(.6, Math.abs(GM.to - GM.from) * 1.1);
   const f = Math.min(1, el / dur), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
   GM.prog = GM.from + (GM.to - GM.from) * e;
-  GM.hits = drawGameMap(x, c.width, c.height, { ...GM.data, prog: GM.prog, t: now / 1000 });
+  const pw = Math.min(c.width, Math.round(c.height * .6)), ox = Math.round((c.width - pw) / 2);
+  if (ox) { x.fillStyle = "#4E9E3D"; x.fillRect(0, 0, c.width, c.height); }
+  x.save(); x.translate(ox, 0); x.beginPath(); x.rect(0, 0, pw, c.height); x.clip();
+  GM.hits = drawGameMap(x, pw, c.height, { ...GM.data, prog: GM.prog, t: now / 1000 }).map(h => ({ ...h, x: h.x + ox }));
+  x.restore();
   GM.raf = requestAnimationFrame(gameLoop);
 }
 function closeGame() { cancelAnimationFrame(GM.raf); document.getElementById("gmO")?.classList.remove("on"); document.documentElement.classList.remove("gmopen"); }
