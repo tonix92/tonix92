@@ -1320,7 +1320,7 @@
     <div class="vcred" data-i18n="eu_src"></div>
   </section>
   <div class="hfeed" id="homeFeed" style="display:none">
-    <div class="hfh"><h2 data-i18n="home_h"></h2><button class="link" onclick="go('explore')" data-i18n="home_more"></button></div>
+    <div class="hfh"><h2 data-i18n="home_h"></h2><button class="rlmini" onclick="openReels()">▶ <span data-i18n="rl_btn"></span></button><button class="link" onclick="go('explore')" data-i18n="home_more"></button></div>
     <div class="hrow" id="homeRow"></div>
   </div>
 </section>
@@ -1364,6 +1364,7 @@
 <section class="view" id="v-explore">
   <h1 data-i18n="ex_h"></h1>
   <p class="lead" data-i18n="ex_lead"></p>
+  <button class="rlopenbtn" onclick="openReels()"><span class="pl"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></span><span><b data-i18n="rl_btn"></b><small data-i18n="rl_sub"></small></span></button>
   <div class="tabsm" id="exTabs">
     <button data-s="new" class="on" data-i18n="ex_new"></button>
     <button data-s="top" data-i18n="ex_top"></button>
@@ -7554,6 +7555,253 @@ function renderHome() {
   box.style.display = "block";
 }
 
+// ================== REELS: udhëtimet publike si video të shkurtra (rrëshqit lart/poshtë) ==================
+Object.assign(I18N.sq, { rl_btn: "Reels", rl_sub: "Shfleto udhëtime të vërteta, ditë pas dite", rl_day: d => `Dita ${d}`, rl_use: "Përdor planin", rl_open: "Hap planin", rl_share: "Ndaj", rl_more: n => `+${n} të tjera`, rl_end: "Ke parë të gjitha. Krijo planin tënd dhe ndaje!", rl_hint: "Rrëshqit lart për udhëtimin tjetër" });
+Object.assign(I18N.en, { rl_btn: "Reels", rl_sub: "Swipe through real trips, day by day", rl_day: d => `Day ${d}`, rl_use: "Use plan", rl_open: "Open plan", rl_share: "Share", rl_more: n => `+${n} more`, rl_end: "You've seen them all. Create your own plan and share it!", rl_hint: "Swipe up for the next trip" });
+Object.assign(I18N.de, { rl_btn: "Reels", rl_sub: "Wische durch echte Reisen, Tag für Tag", rl_day: d => `Tag ${d}`, rl_use: "Plan übernehmen", rl_open: "Plan öffnen", rl_share: "Teilen", rl_more: n => `+${n} weitere`, rl_end: "Du hast alles gesehen. Erstelle deinen eigenen Plan und teile ihn!", rl_hint: "Nach oben wischen für die nächste Reise" });
+Object.assign(I18N.it, { rl_btn: "Reels", rl_sub: "Scorri tra viaggi reali, giorno per giorno", rl_day: d => `Giorno ${d}`, rl_use: "Usa il piano", rl_open: "Apri il piano", rl_share: "Condividi", rl_more: n => `+${n} altre`, rl_end: "Li hai visti tutti. Crea il tuo piano e condividilo!", rl_hint: "Scorri in su per il prossimo viaggio" });
+Object.assign(I18N.es, { rl_btn: "Reels", rl_sub: "Desliza entre viajes reales, día a día", rl_day: d => `Día ${d}`, rl_use: "Usar plan", rl_open: "Abrir plan", rl_share: "Compartir", rl_more: n => `+${n} más`, rl_end: "Ya los has visto todos. ¡Crea tu propio plan y compártelo!", rl_hint: "Desliza hacia arriba para el siguiente viaje" });
+Object.assign(I18N.fr, { rl_btn: "Reels", rl_sub: "Fais défiler de vrais voyages, jour après jour", rl_day: d => `Jour ${d}`, rl_use: "Utiliser le plan", rl_open: "Ouvrir le plan", rl_share: "Partager", rl_more: n => `+${n} de plus`, rl_end: "Tu as tout vu. Crée ton propre plan et partage-le !", rl_hint: "Glisse vers le haut pour le voyage suivant" });
+Object.assign(I18N.uk, { rl_btn: "Reels", rl_sub: "Гортай справжні подорожі, день за днем", rl_day: d => `День ${d}`, rl_use: "Взяти план", rl_open: "Відкрити план", rl_share: "Поділитися", rl_more: n => `ще ${n}`, rl_end: "Ти все переглянув. Створи свій план і поділися ним!", rl_hint: "Гортай угору до наступної подорожі" });
+Object.assign(I18N.pl, { rl_btn: "Reels", rl_sub: "Przewijaj prawdziwe podróże, dzień po dniu", rl_day: d => `Dzień ${d}`, rl_use: "Użyj planu", rl_open: "Otwórz plan", rl_share: "Udostępnij", rl_more: n => `+${n} więcej`, rl_end: "To już wszystko. Stwórz własny plan i udostępnij go!", rl_hint: "Przesuń w górę, by zobaczyć kolejną podróż" });
+Object.assign(I18N.hr, { rl_btn: "Reels", rl_sub: "Listaj prava putovanja, dan po dan", rl_day: d => `Dan ${d}`, rl_use: "Koristi plan", rl_open: "Otvori plan", rl_share: "Podijeli", rl_more: n => `+${n} više`, rl_end: "Vidio si sve. Napravi svoj plan i podijeli ga!", rl_hint: "Povuci prema gore za sljedeće putovanje" });
+
+(function () {
+  const s = document.createElement("style");
+  s.textContent = `
+  .reels{position:fixed;inset:0;z-index:99;background:#0b0b0b;display:none;color:#fff}
+  .reels.on{display:block}
+  html.rlopen,html.rlopen body{overflow:hidden}
+  html.rlopen .view,html.rlopen .nav,html.rlopen #chatFab{visibility:hidden}
+  .rlwrap{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+  .rlwrap::-webkit-scrollbar{display:none}
+  .rl{position:relative;height:100vh;height:100dvh;max-width:520px;margin:0 auto;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#1a1a1a}
+  .rlbg{position:absolute;inset:-3%;background:#26313d center/cover no-repeat;transform:scale(1.02)}
+  .rl.on .rlbg{animation:rlkb 16s ease-out forwards}
+  @keyframes rlkb{to{transform:scale(1.16) translate(-2%,-2.5%)}}
+  .rlsh{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 40%,rgba(0,0,0,.82) 100%)}
+  .rltop{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 12px)}
+  .rlbars{display:flex;gap:4px;margin-right:44px}
+  .rlbars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+  .rlbars i b{display:block;height:100%;width:0;background:#fff}
+  .rlday{margin-top:12px;font:700 15px/1.3 inherit;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .rlday small{display:block;font-weight:500;opacity:.85;margin-top:2px}
+  .rlmap{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 60px);width:96px;height:96px;border-radius:16px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .rlmap polyline{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:400;stroke-dashoffset:400;animation:rlline 2.6s ease-out forwards}
+  .rlmap circle{fill:#EF4D5C;stroke:#fff;stroke-width:1.5}
+  @keyframes rlline{to{stroke-dashoffset:0}}
+  .rlstops{position:absolute;left:14px;right:84px;bottom:calc(env(safe-area-inset-bottom) + 150px);list-style:none;margin:0;padding:0}
+  .rlstops li{display:flex;gap:10px;align-items:baseline;margin:7px 0;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s;text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:15px}
+  .rlstops li.in{opacity:1;transform:none}
+  .rlstops li em{font-style:normal;font-size:12px;min-width:38px;opacity:.8;font-variant-numeric:tabular-nums}
+  .rlstops li span{font-weight:600}
+  .rlstops li.more span{font-weight:500;opacity:.8}
+  .rlfoot{position:absolute;left:14px;right:84px;bottom:calc(env(safe-area-inset-bottom) + 18px)}
+  .rlwho{display:flex;align-items:center;gap:8px;font-weight:700}
+  .rlwho .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;border:2px solid #fff;cursor:pointer}
+  .rlcity{margin:6px 0 2px;font:700 22px/1.15 Georgia,serif}
+  .rlcap{font-size:14px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rlgo{margin-top:10px;border:1.5px solid #fff;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer}
+  .rlside{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:16px;align-items:center}
+  .rlside button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;cursor:pointer;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6));max-width:64px;text-align:center}
+  .rlside button svg{width:30px;height:30px}
+  .rlside .rluse span{line-height:1.15}
+  .rltap{position:absolute;top:120px;bottom:240px;width:38%}
+  .rltap.l{left:0}.rltap.r{right:72px}
+  .rlx{position:fixed;top:calc(env(safe-area-inset-top) + 22px);right:max(10px,calc(50% - 250px));z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.4);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+  .rlhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 112px);text-align:center;font-size:13px;opacity:0;animation:rlhint 4s 1.5s ease-in-out 1}
+  @keyframes rlhint{20%,70%{opacity:.9}100%{opacity:0}}
+  .rlend{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;font-size:17px;background:linear-gradient(160deg,#214F78,#C8202F)}
+  .rlend button{border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-size:15px;background:#fff;color:#C8202F;cursor:pointer}
+  .rlopenbtn{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 16px;padding:12px 14px;border:0;border-radius:16px;cursor:pointer;text-align:left;color:#fff;background:linear-gradient(120deg,#C8202F,#214F78)}
+  .rlopenbtn .pl{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+  .rlopenbtn b{display:block;font-size:16px}.rlopenbtn small{opacity:.9;font-size:13px}
+  .hfh .rlmini{border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;color:#fff;background:#C8202F;cursor:pointer;margin-left:auto;margin-right:10px}
+  @media (prefers-reduced-motion:reduce){.rl.on .rlbg,.rlmap polyline{animation:none;stroke-dashoffset:0}.rlstops li{transition:none}}
+  `;
+  document.head.appendChild(s);
+})();
+
+const RL_PLAY = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg>`;
+const RL_ICO = {
+  cmt: `<svg viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9l-5 4z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  use: `<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8M14 11v6M11 14h6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  share: `<svg viewBox="0 0 24 24"><path d="M20 4 9.5 14.5M20 4l-6.5 16-3-6.5L4 10.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  dots: `<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="#fff"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><circle cx="19" cy="12" r="1.8" fill="#fff"/></svg>`,
+};
+const RL_DAY_MS = 5200, RL_PAGE = 8;
+let RL = { rows: [], liked: new Set(), off: 0, busy: false, end: false, cur: -1, day: 0, timer: null, io: null };
+let rlPh = {}; try { rlPh = JSON.parse(localStorage.getItem("viaro_rlph1") || "{}"); } catch {}
+
+async function openReels() {
+  if (!sb) return toast(t("ex_off"));
+  let el = document.getElementById("reels");
+  if (!el) {
+    el = document.createElement("div"); el.id = "reels"; el.className = "reels";
+    el.innerHTML = `<button class="rlx" onclick="closeReels()" aria-label="×">×</button><div class="rlwrap" id="rlWrap"></div>`;
+    document.body.appendChild(el);
+    document.addEventListener("keydown", e => {
+      if (!el.classList.contains("on") || document.querySelector(".modal-bg.on")) return;
+      if (e.key === "Escape") closeReels();
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); rlScrollTo(RL.cur + (e.key === "ArrowDown" ? 1 : -1)); }
+      else if (e.key === "ArrowRight") rlStep(1); else if (e.key === "ArrowLeft") rlStep(-1);
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(RL.timer); else if (el.classList.contains("on") && RL.cur >= 0) rlDay(RL.day); });
+  }
+  clearTimeout(RL.timer); if (RL.io) RL.io.disconnect();
+  RL = { rows: [], liked: new Set(), off: 0, busy: false, end: false, cur: -1, day: 0, timer: null, io: null };
+  const wrap = document.getElementById("rlWrap");
+  wrap.innerHTML = `<section class="rl"><div class="rlday" style="position:absolute;top:45%;width:100%;text-align:center">${esc(t("loading"))}</div></section>`;
+  wrap.scrollTop = 0;
+  el.classList.add("on"); document.documentElement.classList.add("rlopen");
+  RL.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .6) rlActivate(+e.target.dataset.i); }), { root: wrap, threshold: [.6] });
+  await rlMore(true);
+}
+function closeReels() {
+  clearTimeout(RL.timer); if (RL.io) RL.io.disconnect();
+  const el = document.getElementById("reels"); if (el) el.classList.remove("on");
+  document.documentElement.classList.remove("rlopen"); RL.cur = -1;
+}
+async function rlMore(first) {
+  if (RL.busy || RL.end) return; RL.busy = true;
+  const { data, error } = await sb.from("plans").select("id,user_id,city,country,days,title,author_name,likes,comments,photo_url,caption,data")
+    .eq("is_public", true).order("likes", { ascending: false }).order("created_at", { ascending: false }).range(RL.off, RL.off + RL_PAGE - 1);
+  const wrap = document.getElementById("rlWrap");
+  if (error) { RL.busy = false; if (first) wrap.innerHTML = `<section class="rl rlend">${esc(t("err") + error.message)}</section>`; return; }
+  RL.off += RL_PAGE; if ((data || []).length < RL_PAGE) RL.end = true;
+  const rows = (data || []).filter(r => !isBlocked(r.user_id) && !wasReported("plan", r.id)).map(r => {
+    let p; try { p = sanePlan(JSON.parse(JSON.stringify(r.data || {}))); } catch { p = { days: [] }; }
+    r._days = (p.days || []).map(d => ({ theme: d.theme || d.area || "", stops: (d.stops || []).filter(s => s.name) })).filter(d => d.stops.length).slice(0, 7);
+    r._c = p.city || {}; delete r.data; return r;
+  }).filter(r => r._days.length);
+  if (user && rows.length) {
+    const { data: lk } = await sb.from("likes").select("plan_id").eq("user_id", user.id).in("plan_id", rows.map(r => r.id));
+    (lk || []).forEach(x => RL.liked.add(x.plan_id));
+  }
+  if (first) wrap.innerHTML = "";
+  const base = RL.rows.length; RL.rows.push(...rows);
+  wrap.insertAdjacentHTML("beforeend", rows.map((r, k) => rlHtml(r, base + k)).join(""));
+  wrap.querySelectorAll(".rl[data-i]").forEach(n => { if (+n.dataset.i >= base) RL.io.observe(n); });
+  if (RL.end) wrap.insertAdjacentHTML("beforeend", `<section class="rl rlend"><div>${esc(t("rl_end"))}</div><button onclick="closeReels();go('create')">${esc(t("create_first"))}</button></section>`);
+  RL.busy = false;
+  if (first && !RL.rows.length && !RL.end) return rlMore(true);
+  if (first && RL.rows.length) rlActivate(0);
+}
+function rlHtml(r, i) {
+  const name = r.author_name || "—", liked = RL.liked.has(r.id);
+  return `<section class="rl" data-i="${i}">
+    <div class="rlbg"></div><div class="rlsh"></div>
+    <div class="rltop"><div class="rlbars">${r._days.map(() => "<i><b></b></i>").join("")}</div><div class="rlday"></div></div>
+    <svg class="rlmap" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <ol class="rlstops"></ol>
+    <div class="rltap l" onclick="rlStep(-1)"></div><div class="rltap r" onclick="rlStep(1)"></div>
+    <div class="rlfoot">
+      <div class="rlwho"><span class="av" data-uid="${esc(r.user_id)}" style="background:${avColor(r.user_id)}" onclick="closeReels();openProfile('${r.user_id}')">${esc(initials(name))}</span>${esc(name)}</div>
+      <div class="rlcity">${esc(r.city)} · ${esc(t("days_n", r.days))}</div>
+      <div class="rlcap">${esc(r.caption || r.title || r.country || "")}</div>
+      <button class="rlgo" onclick="closeReels();openById('${r.id}')">${esc(t("rl_open"))}</button>
+    </div>
+    <div class="rlside">
+      <button class="lk" onclick="rlLike('${r.id}',this)">${HEART(liked).replace('width="22" height="22"', "")}<span>${r.likes || 0}</span></button>
+      <button onclick="closeReels();openById('${r.id}',true)">${RL_ICO.cmt}<span>${r.comments || 0}</span></button>
+      <button class="rluse" onclick="rlUse('${r.id}')">${RL_ICO.use}<span>${esc(t("rl_use"))}</span></button>
+      <button onclick="rlShare(${i})">${RL_ICO.share}<span>${esc(t("rl_share"))}</span></button>
+      ${user && r.user_id === user.id ? "" : `<button onclick="openReport('plan','${r.id}','${r.user_id}',RL.rows[${i}].author_name)" aria-label="${esc(t("rep_btn"))}">${RL_ICO.dots}</button>`}
+    </div>
+    ${i === 0 ? `<div class="rlhint">↑ ${esc(t("rl_hint"))}</div>` : ""}
+  </section>`;
+}
+function rlScrollTo(i) {
+  const n = document.querySelector(`#rlWrap .rl[data-i="${i}"]`) || (i > RL.cur ? document.querySelector("#rlWrap .rlend") : null);
+  if (n) n.scrollIntoView({ behavior: "smooth" });
+}
+async function rlPhoto(r) {
+  if (r.photo_url) return r.photo_url;
+  const k = (r._c.name || r.city || "").trim(); if (!k) return "";
+  if (rlPh[k] !== undefined) return rlPh[k];
+  let u = "";
+  try {
+    const j = await (await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(k.replace(/ /g, "_"))}`)).json();
+    u = j.thumbnail?.source ? j.thumbnail.source.replace(/\/\d+px-/, "/960px-") : (j.originalimage?.source || "");
+  } catch {}
+  rlPh[k] = u; try { localStorage.setItem("viaro_rlph1", JSON.stringify(rlPh)); } catch {}
+  return u;
+}
+async function rlSetBg(i) {
+  const r = RL.rows[i], n = document.querySelector(`#rlWrap .rl[data-i="${i}"] .rlbg`);
+  if (!r || !n || n.dataset.ok) return; n.dataset.ok = 1;
+  const u = await rlPhoto(r);
+  if (u) { const img = new Image(); img.onload = () => { n.style.backgroundImage = `url("${u.replace(/"/g, "%22")}")`; }; img.src = u; }
+}
+function rlActivate(i) {
+  if (i === RL.cur || !RL.rows[i]) return;
+  clearTimeout(RL.timer);
+  document.querySelectorAll("#rlWrap .rl.on").forEach(n => n.classList.remove("on"));
+  RL.cur = i;
+  const n = document.querySelector(`#rlWrap .rl[data-i="${i}"]`); if (!n) return;
+  void n.offsetWidth; n.classList.add("on");
+  rlSetBg(i); rlSetBg(i + 1);
+  rlDay(0);
+  if (i >= RL.rows.length - 3) rlMore();
+}
+function rlStep(d) {
+  const r = RL.rows[RL.cur]; if (!r) return;
+  const nd = RL.day + d;
+  if (nd < 0) return rlDay(0);
+  if (nd >= r._days.length) return rlScrollTo(RL.cur + 1);
+  rlDay(nd);
+}
+function rlDay(d) {
+  clearTimeout(RL.timer);
+  const r = RL.rows[RL.cur], n = document.querySelector(`#rlWrap .rl[data-i="${RL.cur}"]`); if (!r || !n) return;
+  RL.day = d; const D = r._days[d];
+  n.querySelectorAll(".rlbars b").forEach((b, k) => {
+    b.style.transition = "none"; b.style.width = k < d ? "100%" : "0";
+    if (k === d) { void b.offsetWidth; b.style.transition = `width ${RL_DAY_MS}ms linear`; b.style.width = "100%"; }
+  });
+  n.querySelector(".rlday").innerHTML = `${esc(t("rl_day", d + 1))}${D.theme ? `<small>${esc(D.theme)}</small>` : ""}`;
+  const MAX = 6, list = D.stops.slice(0, MAX);
+  const ol = n.querySelector(".rlstops");
+  ol.innerHTML = list.map(s => `<li><em>${esc(s.start || "")}</em><span>${esc(s.name)}</span></li>`).join("")
+    + (D.stops.length > MAX ? `<li class="more"><em></em><span>${esc(t("rl_more", D.stops.length - MAX))}</span></li>` : "");
+  ol.querySelectorAll("li").forEach((li, k) => setTimeout(() => li.classList.add("in"), 250 + k * 420));
+  const pts = D.stops.filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
+  const svg = n.querySelector(".rlmap");
+  if (pts.length >= 2) {
+    const la = pts.map(p => p.lat), lo = pts.map(p => p.lon), k = Math.cos((Math.min(...la) + Math.max(...la)) / 2 * Math.PI / 180);
+    const x0 = Math.min(...lo) * k, x1 = Math.max(...lo) * k, y0 = Math.min(...la), y1 = Math.max(...la);
+    const sc = 76 / Math.max(x1 - x0, y1 - y0, 1e-4), ox = (100 - (x1 - x0) * sc) / 2, oy = (100 - (y1 - y0) * sc) / 2;
+    const P = pts.map(p => [(p.lon * k - x0) * sc + ox, (y1 - p.lat) * sc + oy].map(v => v.toFixed(1)));
+    svg.innerHTML = `<polyline points="${P.map(p => p.join(",")).join(" ")}"/>` + P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.2"/>`).join("");
+    svg.style.display = "";
+  } else svg.style.display = "none";
+  RL.timer = setTimeout(() => rlDay((d + 1) % r._days.length), RL_DAY_MS);
+}
+async function rlLike(id, btn) {
+  if (!user) return showAuth("signup", t("like_login"));
+  const r = RL.rows.find(x => x.id === id); if (!r) return;
+  const on = RL.liked.has(id);
+  const res = on ? await sb.from("likes").delete().eq("user_id", user.id).eq("plan_id", id) : await sb.from("likes").insert({ user_id: user.id, plan_id: id });
+  if (res.error) return toast(t("err") + res.error.message);
+  on ? RL.liked.delete(id) : RL.liked.add(id);
+  r.likes = Math.max(0, (r.likes || 0) + (on ? -1 : 1));
+  btn.innerHTML = `${HEART(!on).replace('width="22" height="22"', "")}<span>${r.likes}</span>`;
+}
+async function rlUse(id) {
+  if (!user) return showAuth("signup", t("need_acct_save"));
+  closeReels(); await openById(id);
+  if (row && row.id === id) saveCopy();
+}
+async function rlShare(i) {
+  const r = RL.rows[i]; if (!r) return;
+  const d = { title: r.title || r.city, text: t("share_text", r.days, r.city), url: `${API}/p/${r.id}` };
+  try {
+    if (IS_APP && NP().Share) return await NP().Share.share({ ...d, dialogTitle: d.title });
+    if (navigator.share) return await navigator.share(d);
+  } catch (e) { return; }
+  try { await navigator.clipboard.writeText(d.url); toast(t("link_copied")); } catch {}
+}
+
 // ================== NJOFTIMET ==================
 async function refreshBell() {
   const b = document.getElementById("bellBtn"); if (!b) return;
@@ -7773,6 +8021,7 @@ function downloadIcs() {
   if (jtok && sb && /^[a-f0-9]{32,80}$/.test(jtok)) handleJoin(jtok);
   else if (pid && sb) openById(pid);
   else if (uid && sb) openProfile(uid);
+  else if (params.get("reels") && sb) openReels();
   loadHome();
   setInterval(() => { if (user && document.visibilityState === "visible") refreshBell(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (user && document.visibilityState === "visible") refreshBell(); });
