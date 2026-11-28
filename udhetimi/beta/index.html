@@ -8223,7 +8223,7 @@ function gmRound(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(
 // ---- Harta reale (pllaka Esri) në stilin e niveleve ----
 const GM_TILE = (z, x, y, sat) => `https://server.arcgisonline.com/ArcGIS/rest/services/${sat ? "World_Imagery" : "World_Street_Map"}/MapServer/tile/${z}/${y}/${x}`;
 const GM_TC = new Map();
-function gmTile(url) { if (!GM_TC.has(url)) GM_TC.set(url, fetch(url).then(r => r.ok ? r.blob() : null).then(b => b ? createImageBitmap(b) : null).catch(() => null)); return GM_TC.get(url); }
+function gmTile(url) { if (!GM_TC.has(url)) { const get = u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => b ? createImageBitmap(b) : null).catch(() => null); GM_TC.set(url, get(url).then(b => b || new Promise(r => setTimeout(r, 400)).then(() => get(url + "?r=1"))).then(b => { if (!b) GM_TC.delete(url); return b; })); } return GM_TC.get(url); }
 const gmMx = lon => (lon + 180) / 360, gmMy = lat => { const s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
 async function gmView(d, W, H, sat) {
   const pts = [];
