@@ -8054,7 +8054,7 @@ async function albVideo() {
   const mime = albMime(); if (!mime) return toast(t("al_novid"));
   const sorted = alb.rows.slice().sort((a, b) => (a.day || 99) - (b.day || 99) || String(a.taken_at || a.created_at).localeCompare(String(b.taken_at || b.created_at)));
   const MAX = 15, pick = sorted.length <= MAX ? sorted : Array.from({ length: MAX }, (_, k) => sorted[Math.round(k * (sorted.length - 1) / (MAX - 1))]);
-  albModal(`<h3>🎬 ${esc(t("al_video"))}</h3><div class="albar"><b id="albBar"></b></div><div class="dhint" id="albMsg">${esc(t("al_load"))}</div><div class="dhint">${esc(t("al_keep"))}</div>`);
+  albModal(`<h3>${esc(t("al_video"))}</h3><div class="albar"><b id="albBar"></b></div><div class="dhint" id="albMsg">${esc(t("al_load"))}</div><div class="dhint">${esc(t("al_keep"))}</div>`);
   const bar = p => { const b = document.getElementById("albBar"); if (b) b.style.width = Math.round(p * 100) + "%"; };
   const msg = s => { const m = document.getElementById("albMsg"); if (m) m.textContent = s; };
   // Ngarko fotot
