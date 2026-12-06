@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Viaro">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"%3E%3Crect width="160" height="160" rx="36" fill="#C8202F"/%3E%3Cpath d="M46 52 L80 110 L114 52" fill="none" stroke="#FAF4EC" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/%3E%3Ccircle cx="46" cy="52" r="14" fill="#F6C945"/%3E%3Ccircle cx="114" cy="52" r="14" fill="#EBB2B0"/%3E%3Ccircle cx="80" cy="110" r="15" fill="#FAF4EC"/%3E%3Ccircle cx="80" cy="110" r="6" fill="#C8202F"/%3E%3C/svg%3E">
 <meta name="theme-color" content="#F7F2EA">
+<style>#appSplash{display:none}html.app #appSplash{display:flex;position:fixed;inset:0;z-index:100000;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F7F2EA;transition:opacity .35s ease}html.app[data-theme=dark] #appSplash{background:#161616}#appSplash img{width:104px;height:104px}#appSplash b{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:48px;line-height:1;color:#2A2420;letter-spacing:.5px}html[data-theme=dark] #appSplash b{color:#F2EEE8}#appSplash.out{opacity:0;pointer-events:none}</style>
 <script>try{var th=localStorage.getItem("vianto_theme");if(th!=="dark")th="light";document.documentElement.dataset.theme=th}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1226,6 +1227,8 @@
 </style>
 </head>
 <body>
+<script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())document.documentElement.classList.add("app")}catch(e){}</script>
+<div id="appSplash" aria-hidden="true"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt=""><b>viaro</b></div>
 
 <div class="top">
   <div class="topin">
@@ -1563,6 +1566,7 @@
 // ================== KONFIGURIMI ==================
 const APP_NAME = "Viaro";                         // emri i app-it: ndryshoje vetëm këtu
 const API = "https://udhetimi.fatonhashani.workers.dev";
+const SHARE = "https://viaroapp.com";                   // domaini për linket e ndarjes
 const SUPABASE_URL = "https://omobkhqirxnyxhmihvzz.supabase.co";      // p.sh. https://abcdxyz.supabase.co
 const SUPABASE_KEY = "sb_publishable_AywIFi9zrPhLthM2hooPog_jwg31RIv";      // "anon public" ose "publishable" key
 const APP_URL = "https://tonix92.github.io/tonix92/udhetimi/";
@@ -6608,7 +6612,7 @@ async function showBlocked() {
 }
 
 // ================== NDARJA ==================
-const shareUrl = () => row.id ? `${API}/p/${row.id}` : APP_URL;
+const shareUrl = () => row.id ? `${SHARE}/p/${row.id}` : APP_URL;
 function openShare() {
   const canLink = !!row.id;
   const isOwn = mode === "own";
@@ -7859,7 +7863,7 @@ async function rlUse(id) {
 }
 async function rlShare(i) {
   const r = RL.rows[i]; if (!r) return;
-  const d = { title: r.title || r.city, text: t("share_text", r.days, r.city), url: `${API}/p/${r.id}` };
+  const d = { title: r.title || r.city, text: t("share_text", r.days, r.city), url: `${SHARE}/p/${r.id}` };
   try {
     if (IS_APP && NP().Share) return await NP().Share.share({ ...d, dialogTitle: d.title });
     if (navigator.share) return await navigator.share(d);
@@ -8651,7 +8655,7 @@ function printPlan() {
   const wm = document.createElement("div"); wm.className = "pr-wm";
   wm.innerHTML = document.querySelector(".brand .lg").outerHTML + '<span>viaro</span>';
   const range = s => s.start ? esc(s.start) + (s.duration_min ? "–" + addMin(s.start, s.duration_min) : "") : "";
-  const link = row.id && row.is_public ? ` · ${API}/p/${row.id}` : "";
+  const link = row.id && row.is_public ? ` · ${SHARE}/p/${row.id}` : "";
   document.getElementById("printArea").innerHTML = wm.outerHTML +
     `<h1>${esc(p.title || p.city?.name || "")}</h1>${p.summary ? `<p class="pr-sum">${esc(p.summary)}</p>` : ""}` +
     p.days.map((d, k) => `<section class="pr-day"><h2 style="color:${COLORS[k % COLORS.length]}">${esc(t("day"))} ${d.day || k + 1}: ${esc(d.theme || "")}</h2>
@@ -8756,6 +8760,7 @@ if (IS_APP) {
   }, true);
   applyThemeMeta();
   NP().SplashScreen?.hide?.().catch?.(() => {});
+  setTimeout(() => { const sp = document.getElementById("appSplash"); if (sp) { sp.classList.add("out"); setTimeout(() => sp.remove(), 450); } }, 700);
   // Kur kthehesh në aplikacion: rifresko njoftimet dhe planin e grupit
   NP().App?.addListener?.("resume", () => {
     if (user) refreshBell();
