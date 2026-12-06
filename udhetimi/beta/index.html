@@ -1566,6 +1566,7 @@
 // ================== KONFIGURIMI ==================
 const APP_NAME = "Viaro";                         // emri i app-it: ndryshoje vetëm këtu
 const API = "https://udhetimi.fatonhashani.workers.dev";
+const SHARE = "https://viaroapp.com";                   // domaini për linket e ndarjes
 const SUPABASE_URL = "https://omobkhqirxnyxhmihvzz.supabase.co";      // p.sh. https://abcdxyz.supabase.co
 const SUPABASE_KEY = "sb_publishable_AywIFi9zrPhLthM2hooPog_jwg31RIv";      // "anon public" ose "publishable" key
 const APP_URL = "https://tonix92.github.io/tonix92/udhetimi/";
@@ -6611,7 +6612,7 @@ async function showBlocked() {
 }
 
 // ================== NDARJA ==================
-const shareUrl = () => row.id ? `${API}/p/${row.id}` : APP_URL;
+const shareUrl = () => row.id ? `${SHARE}/p/${row.id}` : APP_URL;
 function openShare() {
   const canLink = !!row.id;
   const isOwn = mode === "own";
@@ -7862,7 +7863,7 @@ async function rlUse(id) {
 }
 async function rlShare(i) {
   const r = RL.rows[i]; if (!r) return;
-  const d = { title: r.title || r.city, text: t("share_text", r.days, r.city), url: `${API}/p/${r.id}` };
+  const d = { title: r.title || r.city, text: t("share_text", r.days, r.city), url: `${SHARE}/p/${r.id}` };
   try {
     if (IS_APP && NP().Share) return await NP().Share.share({ ...d, dialogTitle: d.title });
     if (navigator.share) return await navigator.share(d);
@@ -8654,7 +8655,7 @@ function printPlan() {
   const wm = document.createElement("div"); wm.className = "pr-wm";
   wm.innerHTML = document.querySelector(".brand .lg").outerHTML + '<span>viaro</span>';
   const range = s => s.start ? esc(s.start) + (s.duration_min ? "–" + addMin(s.start, s.duration_min) : "") : "";
-  const link = row.id && row.is_public ? ` · ${API}/p/${row.id}` : "";
+  const link = row.id && row.is_public ? ` · ${SHARE}/p/${row.id}` : "";
   document.getElementById("printArea").innerHTML = wm.outerHTML +
     `<h1>${esc(p.title || p.city?.name || "")}</h1>${p.summary ? `<p class="pr-sum">${esc(p.summary)}</p>` : ""}` +
     p.days.map((d, k) => `<section class="pr-day"><h2 style="color:${COLORS[k % COLORS.length]}">${esc(t("day"))} ${d.day || k + 1}: ${esc(d.theme || "")}</h2>
