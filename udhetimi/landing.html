@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viaro · AI city trip planner</title>
+<meta name="description" content="Tell Viaro the city, how long you have and what you love. Get a day-by-day plan with times, a map and the walk between every stop.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Viaro">
+<meta property="og:title" content="Viaro · AI city trip planner">
+<meta property="og:description" content="A day-by-day plan for any city, with times, a map and the walk between every stop.">
+<meta property="og:image" content="https://viaroapp.com/og.png">
+<meta property="og:url" content="https://viaroapp.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-itunes-app" content="app-id=6838491483">
+<script>
+// Linket e vjetra (?p=…, ?u=…, login) shkojnë te app-i
+if (location.search.length > 1 || location.hash.length > 1) location.replace("/app/" + location.search + location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F2EA; --paper2:#EFE6D8; --ink:#2A2420; --mut:#6E6359;
+  --red:#C8202F; --red2:#A8141F; --sun:#F6C945; --rose:#EBB2B0; --cream:#FAF4EC;
+  --serif:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(247,242,234,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(42,36,32,.08)}
+.bar{display:flex;align-items:center;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:36px;height:36px}
+.brand b{font:400 28px/1 var(--serif);letter-spacing:.3px}
+nav{display:flex;gap:22px;margin-left:auto;font-weight:500;font-size:15px}
+nav a{text-decoration:none;color:var(--mut)}
+nav a:hover{color:var(--ink)}
+.lang{font:500 14px var(--sans);color:var(--ink);background:transparent;border:1px solid rgba(42,36,32,.18);border-radius:999px;padding:7px 12px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background .15s}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:var(--red2)}
+.btn.line{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
+.btn.line:hover{background:rgba(42,36,32,.06)}
+.btn.sm{min-height:40px;padding:0 18px;font-size:15px}
+.btn svg{width:20px;height:20px;flex:none}
+.store{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;background:var(--ink);color:var(--cream);border-radius:14px;padding:9px 18px 9px 16px;min-height:56px;text-decoration:none;border:0}
+.store small{font:500 12px var(--sans);opacity:.8}
+.store span{font:600 18px var(--sans)}
+.store.soon{background:transparent;color:var(--mut);border:1.5px dashed rgba(42,36,32,.3)}
+.stores{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* hero */
+.hero{padding:72px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+h1{font:400 clamp(44px,6.4vw,76px)/1.02 var(--serif);margin:0 0 22px;letter-spacing:-.5px}
+.lead{font-size:20px;line-height:1.55;color:var(--mut);max-width:31em;margin:0 0 32px}
+.web{margin-top:18px;font-size:15px;color:var(--mut)}
+.web a{color:var(--red);font-weight:600}
+.pair{position:relative;height:620px}
+.phone{position:absolute;width:280px;border-radius:40px;padding:9px;background:#151311;box-shadow:0 30px 60px -24px rgba(42,36,32,.45)}
+.phone img{border-radius:32px;width:100%;aspect-ratio:369/757;object-fit:cover}
+.pair .p1{left:4%;top:40px;transform:rotate(-4deg)}
+.pair .p2{right:2%;top:0;transform:rotate(3deg)}
+
+/* route timeline: the one bold idea */
+.day{padding:72px 0 40px}
+.day-head{max-width:640px;margin-bottom:56px}
+h2{font:400 clamp(34px,4.4vw,52px)/1.08 var(--serif);margin:0 0 14px}
+.day-head p{color:var(--mut);font-size:19px;margin:0}
+.route{position:relative;list-style:none;margin:0;padding:0}
+.route:before{content:"";position:absolute;left:84px;top:12px;bottom:12px;border-left:4px dashed var(--red);opacity:.85}
+.stop{position:relative;display:grid;grid-template-columns:70px 1fr;column-gap:56px;padding-bottom:88px}
+.stop:last-child{padding-bottom:0}
+.time{font:400 22px/1 var(--serif);color:var(--red);text-align:right;padding-top:6px}
+.stop:after{content:"";position:absolute;left:76px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 5px var(--paper)}
+.stop:nth-child(3n+2):after{background:var(--rose)}
+.stop:nth-child(3n):after{background:var(--cream);border:6px solid var(--red);width:22px;height:22px;left:75px}
+.stop-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:start}
+.stop h3{font:400 30px/1.15 var(--serif);margin:0 0 12px}
+.stop p{margin:0;color:var(--mut);max-width:30em}
+.shots{display:flex;gap:18px}
+.shot{width:240px;border-radius:34px;padding:8px;background:#151311;box-shadow:0 24px 48px -24px rgba(42,36,32,.4)}
+.shot img{border-radius:27px;aspect-ratio:369/757;object-fit:cover;width:100%}
+.memo{width:240px;aspect-ratio:369/757;border-radius:34px;background:var(--ink);color:var(--cream);padding:28px 22px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.memo .grid{position:absolute;inset:18px 18px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.memo .grid i{aspect-ratio:1;border-radius:10px;background:#3A332D}
+.memo .grid i:nth-child(2){background:var(--red)}.memo .grid i:nth-child(4){background:var(--sun)}.memo .grid i:nth-child(9){background:var(--rose)}
+.memo b{font:400 24px/1.15 var(--serif)}
+.memo small{opacity:.7;margin-top:6px}
+
+/* extras */
+.extras{padding:88px 0 24px}
+.extras ul{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink)}
+.extras li{padding:22px 22px 8px 0}
+.extras li+li{padding-left:22px;border-left:1px solid rgba(42,36,32,.14)}
+.extras h3{font:600 17px var(--sans);margin:0 0 6px}
+.extras p{margin:0;color:var(--mut);font-size:15px}
+
+/* closing */
+.go{margin:96px 0 0;background:var(--red);color:#fff}
+.go .wrap{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:72px;padding-bottom:72px;flex-wrap:wrap}
+.go h2{margin:0;max-width:12em}
+.go .store{background:#fff;color:var(--ink)}
+.go .store.soon{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.go .btn.line{border-color:#fff;color:#fff}
+.go .btn.line:hover{background:rgba(255,255,255,.12)}
+footer{padding:36px 0 48px;font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;font-size:14px}
+
+@media (max-width:900px){
+  nav a{display:none}
+  .hero{padding-top:40px}
+  .hero .wrap{grid-template-columns:1fr}
+  .pair{height:470px;max-width:440px;width:100%;margin:0 auto}
+  .phone{width:210px}
+  .route:before{left:12px}
+  .stop{grid-template-columns:1fr;padding-left:44px;padding-bottom:64px}
+  .stop:after{left:4px}
+  .stop:nth-child(3n):after{left:3px}
+  .time{text-align:left;margin-bottom:10px}
+  .stop-body{grid-template-columns:1fr;gap:28px}
+  .shot,.memo{width:200px}
+  .shots{gap:12px}
+  .extras ul{grid-template-columns:1fr 1fr;row-gap:8px}
+  .extras li:nth-child(3){padding-left:0;border-left:0}
+}
+@media (max-width:520px){
+  .shot,.memo{width:168px}
+  .extras ul{grid-template-columns:1fr}
+  .extras li,.extras li+li{padding-left:0;border-left:0;border-bottom:1px solid rgba(42,36,32,.12);padding-bottom:18px}
+  .bar .btn{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Viaro">
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt="">
+      <b>viaro</b>
+    </a>
+    <nav>
+      <a href="#day" data-t="nav_how">How it works</a>
+      <a href="#extras" data-t="nav_more">Features</a>
+    </nav>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="en">EN</option><option value="de">DE</option><option value="sq">SQ</option>
+    </select>
+    <a class="btn red sm" href="/app/" data-t="open">Open Viaro</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1 data-t="h1">Any city, planned day by day.</h1>
+      <p class="lead" data-t="lead">Tell Viaro the city, how many days you have and what you love. You get a plan with times for every stop, a map and the walk in between.</p>
+      <div class="stores">
+        <a class="store" href="https://apps.apple.com/app/id6838491483">
+          <small data-t="as_small">Download on the</small><span>App Store</span>
+        </a>
+        <span class="store soon" aria-disabled="true">
+          <small data-t="gp_small">Coming soon to</small><span>Google Play</span>
+        </span>
+      </div>
+      <p class="web"><span data-t="web">No download needed:</span> <a href="/app/" data-t="web_a">plan a trip in your browser</a></p>
+    </div>
+    <div class="pair" aria-hidden="true">
+      <div class="phone p1"><img src="site/s_plan.webp" alt="" width="369" height="757"></div>
+      <div class="phone p2"><img src="site/s_game.webp" alt="" width="369" height="757"></div>
+    </div>
+  </div>
+</section>
+
+<section class="day" id="day">
+  <div class="wrap">
+    <div class="day-head">
+      <h2 data-t="day_h">A day with Viaro</h2>
+      <p data-t="day_p">From the first idea to the last photo, this is how a trip comes together.</p>
+    </div>
+    <ol class="route">
+      <li class="stop">
+        <div class="time">09:00</div>
+        <div class="stop-body">
+          <div><h3 data-t="s1_h">Say where you're going</h3><p data-t="s1_p">Pick a city, how long you'll stay and what you enjoy: museums, food, viewpoints, a slow pace or a packed day.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_home.webp" alt="Viaro start screen asking where you are going" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">09:01</div>
+        <div class="stop-body">
+          <div><h3 data-t="s2_h">Get your plan in seconds</h3><p data-t="s2_p">Each day stays in one part of the city, with a time for every stop and realistic walks between them.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_plan.webp" alt="A three-day Berlin plan in Viaro" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">10:00</div>
+        <div class="stop-body">
+          <div><h3 data-t="s3_h">Follow the route</h3><p data-t="s3_p">Every stop sits on a real map with its photo. Switch to the level view and collect stars as you tick stops off.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_map.webp" alt="Day map with photo stops" loading="lazy" width="369" height="757"></div><div class="shot"><img src="site/s_game.webp" alt="Level view of the day's route" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">12:30</div>
+        <div class="stop-body">
+          <div><h3 data-t="s4_h">Know before you arrive</h3><p data-t="s4_p">Opening hours are checked against OpenStreetMap, with entry prices and booking tips, so you don't walk up to a closed door.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_day.webp" alt="Stop details with opening hours and entry price" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">18:00</div>
+        <div class="stop-body">
+          <div><h3 data-t="s5_h">Find the next trip in Reels</h3><p data-t="s5_p">Swipe through plans other travellers made and use any of them as your starting point.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_reels.webp" alt="Reels with travel plans from other users" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">22:00</div>
+        <div class="stop-body">
+          <div><h3 data-t="s6_h">Keep the day</h3><p data-t="s6_p">Share a private album with the friends on your trip, then turn it into a 9:16 video for Instagram or TikTok.</p></div>
+          <div class="shots"><div class="memo" aria-hidden="true"><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b data-t="memo_b">Berlin, 3 days</b><small data-t="memo_s">42 photos · 4 friends</small></div></div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="extras" id="extras">
+  <div class="wrap">
+    <h2 data-t="ex_h">Also in Viaro</h2>
+    <ul>
+      <li><h3 data-t="e1_h">Plan together</h3><p data-t="e1_p">Invite friends to a trip and plan it in one place.</p></li>
+      <li><h3 data-t="e2_h">Reminders</h3><p data-t="e2_p">A nudge 7 and 3 days before you leave, and each morning of the trip.</p></li>
+      <li><h3 data-t="e3_h">Hikes nearby</h3><p data-t="e3_p">Walking trails close to the city when you want a day outside.</p></li>
+      <li><h3 data-t="e4_h">9 languages</h3><p data-t="e4_p">Including English, German and Albanian.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="go">
+  <div class="wrap">
+    <h2 data-t="go_h">Where are you going next?</h2>
+    <div class="stores">
+      <a class="store" href="https://apps.apple.com/app/id6838491483"><small data-t="as_small">Download on the</small><span>App Store</span></a>
+      <span class="store soon" aria-disabled="true"><small data-t="gp_small">Coming soon to</small><span>Google Play</span></span>
+      <a class="btn line" href="/app/" data-t="open_web">Open in browser</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Viaro</span>
+    <nav>
+      <a href="privacy.html" id="privacy" data-t="privacy">Privacy</a>
+      <a href="mailto:infoviaro1@gmail.com" data-t="contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const T = {
+  de: {
+    nav_how:"So funktioniert's", nav_more:"Funktionen", open:"Viaro öffnen",
+    h1:"Jede Stadt, Tag für Tag geplant.",
+    lead:"Sag Viaro die Stadt, wie viele Tage du hast und was du magst. Du bekommst einen Plan mit Uhrzeiten für jeden Stopp, einer Karte und dem Fußweg dazwischen.",
+    as_small:"Laden im", gp_small:"Bald bei", web:"Ohne Download:", web_a:"Reise im Browser planen",
+    day_h:"Ein Tag mit Viaro", day_p:"Von der ersten Idee bis zum letzten Foto: So entsteht eine Reise.",
+    s1_h:"Sag, wohin es geht", s1_p:"Wähle eine Stadt, wie lange du bleibst und was dir gefällt: Museen, Essen, Aussichtspunkte, gemütlich oder voll gepackt.",
+    s2_h:"Dein Plan in Sekunden", s2_p:"Jeder Tag bleibt in einem Stadtteil, mit einer Uhrzeit für jeden Stopp und realistischen Fußwegen dazwischen.",
+    s3_h:"Folge der Route", s3_p:"Jeder Stopp liegt mit Foto auf einer echten Karte. In der Level-Ansicht sammelst du Sterne, während du Stopps abhakst.",
+    s4_h:"Wissen, bevor du ankommst", s4_p:"Öffnungszeiten werden mit OpenStreetMap abgeglichen, dazu Eintrittspreise und Buchungstipps, damit du nicht vor verschlossener Tür stehst.",
+    s5_h:"Die nächste Reise in Reels finden", s5_p:"Wische durch Pläne anderer Reisender und nimm jeden davon als Ausgangspunkt.",
+    s6_h:"Den Tag festhalten", s6_p:"Teile ein privates Album mit deinen Mitreisenden und mach daraus ein 9:16-Video für Instagram oder TikTok.",
+    memo_b:"Berlin, 3 Tage", memo_s:"42 Fotos · 4 Freunde",
+    ex_h:"Außerdem in Viaro",
+    e1_h:"Gemeinsam planen", e1_p:"Lade Freunde zu einer Reise ein und plant alles an einem Ort.",
+    e2_h:"Erinnerungen", e2_p:"Ein Hinweis 7 und 3 Tage vor der Abreise und an jedem Morgen der Reise.",
+    e3_h:"Wanderungen in der Nähe", e3_p:"Wanderwege nahe der Stadt, wenn du einen Tag draußen verbringen willst.",
+    e4_h:"9 Sprachen", e4_p:"Darunter Deutsch, Englisch und Albanisch.",
+    go_h:"Wohin geht's als Nächstes?", open_web:"Im Browser öffnen", privacy:"Datenschutz", contact:"Kontakt"
+  },
+  sq: {
+    nav_how:"Si funksionon", nav_more:"Mundësitë", open:"Hap Viaro",
+    h1:"Çdo qytet, i planifikuar ditë për ditë.",
+    lead:"Thuaji Viaro-s qytetin, sa ditë ke dhe çfarë të pëlqen. Merr një plan me orar për çdo ndalesë, hartë dhe rrugën në këmbë mes tyre.",
+    as_small:"Shkarko nga", gp_small:"Së shpejti në", web:"Pa shkarkim:", web_a:"planifiko udhëtimin në shfletues",
+    day_h:"Një ditë me Viaro", day_p:"Nga ideja e parë deri te fotoja e fundit: kështu merr formë një udhëtim.",
+    s1_h:"Thuaj ku po shkon", s1_p:"Zgjidh qytetin, sa do të qëndrosh dhe çfarë të pëlqen: muze, ushqim, pamje nga lart, ritëm i qetë ose ditë e mbushur.",
+    s2_h:"Plani gati për pak sekonda", s2_p:"Çdo ditë mbetet në një pjesë të qytetit, me orar për çdo ndalesë dhe ecje realiste mes tyre.",
+    s3_h:"Ndiq rrugën", s3_p:"Çdo ndalesë del në hartë të vërtetë me foton e saj. Kalo te pamja me nivele dhe mblidh yje ndërsa i shënon ndalesat.",
+    s4_h:"Dije para se të arrish", s4_p:"Oraret kontrollohen me OpenStreetMap, me çmime hyrjeje dhe këshilla për rezervim, që të mos gjesh derën të mbyllur.",
+    s5_h:"Gjej udhëtimin tjetër te Reels", s5_p:"Shfleto planet që kanë bërë udhëtarë të tjerë dhe nis nga cilido prej tyre.",
+    s6_h:"Ruaje ditën", s6_p:"Ndaj një album privat me shokët e udhëtimit dhe ktheje në video 9:16 për Instagram ose TikTok.",
+    memo_b:"Berlin, 3 ditë", memo_s:"42 foto · 4 shokë",
+    ex_h:"Edhe në Viaro",
+    e1_h:"Planifiko me shokët", e1_p:"Fto shokët në udhëtim dhe planifikoni bashkë në një vend.",
+    e2_h:"Kujtesa", e2_p:"Një njoftim 7 dhe 3 ditë para nisjes, dhe çdo mëngjes gjatë udhëtimit.",
+    e3_h:"Shtigje afër", e3_p:"Shtigje ecjeje pranë qytetit kur do një ditë në natyrë.",
+    e4_h:"9 gjuhë", e4_p:"Përfshirë shqipen, anglishten dhe gjermanishten.",
+    go_h:"Ku po shkon herën tjetër?", open_web:"Hape në shfletues", privacy:"Privatësia", contact:"Kontakt"
+  }
+};
+const EN = {};
+document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.textContent);
+function setLang(l) {
+  const d = T[l] || EN;
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = d[el.dataset.t] || EN[el.dataset.t]; });
+  document.getElementById("privacy").href = "privacy.html?lang=" + l;
+  document.querySelectorAll('a[href^="/app/"]').forEach(a => a.href = "/app/?lang=" + l);
+  try { localStorage.setItem("viaro_site_lang", l); } catch {}
+}
+const sel = document.getElementById("lang");
+let L = "en";
+try { L = localStorage.getItem("viaro_site_lang") || ""; } catch {}
+if (!L) { const n = (navigator.language || "en").slice(0, 2); L = T[n] ? n : "en"; }
+sel.value = L; setLang(L);
+sel.addEventListener("change", () => setLang(sel.value));
+</script>
+</body>
+</html>
