@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F2EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161412" media="(prefers-color-scheme: dark)">
 <title>Viaro · AI city trip planner</title>
 <meta name="description" content="Tell Viaro the city, how long you have and what you love. Get a day-by-day plan with times, a map and the walk between every stop.">
 <meta property="og:type" content="website">
@@ -142,6 +145,22 @@ footer nav{margin-left:auto;font-size:14px}
   .extras ul{grid-template-columns:1fr}
   .extras li,.extras li+li{padding-left:0;border-left:0;border-bottom:1px solid rgba(42,36,32,.12);padding-bottom:18px}
   .bar .btn{display:none}
+}
+
+/* temë e errët e vetë faqes, që shfletuesi të mos i ndryshojë ngjyrat */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#161412;--paper2:#201D1A;--ink:#F2EEE8;--mut:#B3A99E}
+  header{background:rgba(22,20,18,.9);border-bottom-color:rgba(242,238,232,.1)}
+  .lang{border-color:rgba(242,238,232,.25)}
+  .store{background:var(--ink);color:#161412}
+  .store.soon{background:transparent;color:var(--mut);border-color:rgba(242,238,232,.3)}
+  .phone,.shot{background:#000;box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
+  .memo{background:#26221F}
+  .memo .grid i{background:#3A332D}
+  .extras ul{border-top-color:var(--ink)}
+  .extras li+li{border-left-color:rgba(242,238,232,.14)}
+  .stop:after{box-shadow:0 0 0 5px var(--paper)}
 }
 </style>
 </head>
