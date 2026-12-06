@@ -159,7 +159,7 @@ footer nav{margin-left:auto;font-size:14px}
     <select class="lang" id="lang" aria-label="Language">
       <option value="en">EN</option><option value="de">DE</option><option value="sq">SQ</option>
     </select>
-    <a class="btn red sm" href="/app/" data-t="open">Open Viaro</a>
+    <a class="btn red sm" href="https://apps.apple.com/app/id6838491483" data-t="open">Get the app</a>
   </div>
 </header>
 
@@ -177,7 +177,6 @@ footer nav{margin-left:auto;font-size:14px}
           <small data-t="gp_small">Coming soon to</small><span>Google Play</span>
         </span>
       </div>
-      <p class="web"><span data-t="web">No download needed:</span> <a href="/app/" data-t="web_a">plan a trip in your browser</a></p>
     </div>
     <div class="pair" aria-hidden="true">
       <div class="phone p1"><img src="site/s_plan.webp" alt="" width="369" height="757"></div>
@@ -257,7 +256,6 @@ footer nav{margin-left:auto;font-size:14px}
     <div class="stores">
       <a class="store" href="https://apps.apple.com/app/id6838491483"><small data-t="as_small">Download on the</small><span>App Store</span></a>
       <span class="store soon" aria-disabled="true"><small data-t="gp_small">Coming soon to</small><span>Google Play</span></span>
-      <a class="btn line" href="/app/" data-t="open_web">Open in browser</a>
     </div>
   </div>
 </section>
@@ -276,7 +274,7 @@ footer nav{margin-left:auto;font-size:14px}
 <script>
 const T = {
   de: {
-    nav_how:"So funktioniert's", nav_more:"Funktionen", open:"Viaro öffnen",
+    nav_how:"So funktioniert's", nav_more:"Funktionen", open:"App holen",
     h1:"Jede Stadt, Tag für Tag geplant.",
     lead:"Sag Viaro die Stadt, wie viele Tage du hast und was du magst. Du bekommst einen Plan mit Uhrzeiten für jeden Stopp, einer Karte und dem Fußweg dazwischen.",
     as_small:"Laden im", gp_small:"Bald bei", web:"Ohne Download:", web_a:"Reise im Browser planen",
@@ -296,7 +294,7 @@ const T = {
     go_h:"Wohin geht's als Nächstes?", open_web:"Im Browser öffnen", privacy:"Datenschutz", contact:"Kontakt"
   },
   sq: {
-    nav_how:"Si funksionon", nav_more:"Mundësitë", open:"Hap Viaro",
+    nav_how:"Si funksionon", nav_more:"Mundësitë", open:"Shkarko app-in",
     h1:"Çdo qytet, i planifikuar ditë për ditë.",
     lead:"Thuaji Viaro-s qytetin, sa ditë ke dhe çfarë të pëlqen. Merr një plan me orar për çdo ndalesë, hartë dhe rrugën në këmbë mes tyre.",
     as_small:"Shkarko nga", gp_small:"Së shpejti në", web:"Pa shkarkim:", web_a:"planifiko udhëtimin në shfletues",
@@ -323,7 +321,6 @@ function setLang(l) {
   document.documentElement.lang = l;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = d[el.dataset.t] || EN[el.dataset.t]; });
   document.getElementById("privacy").href = "privacy.html?lang=" + l;
-  document.querySelectorAll('a[href^="/app/"]').forEach(a => a.href = "/app/?lang=" + l);
   try { localStorage.setItem("viaro_site_lang", l); } catch {}
 }
 const sel = document.getElementById("lang");
