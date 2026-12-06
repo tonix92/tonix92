@@ -33,7 +33,7 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;height:auto}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
 
@@ -67,11 +67,11 @@ h1{font:400 clamp(44px,6.4vw,76px)/1.02 var(--serif);margin:0 0 22px;letter-spac
 .lead{font-size:20px;line-height:1.55;color:var(--mut);max-width:31em;margin:0 0 32px}
 .web{margin-top:18px;font-size:15px;color:var(--mut)}
 .web a{color:var(--red);font-weight:600}
-.pair{position:relative;height:620px}
-.phone{position:absolute;width:280px;border-radius:40px;padding:9px;background:#151311;box-shadow:0 30px 60px -24px rgba(42,36,32,.45)}
+.pair{position:relative;height:600px;max-width:540px;width:100%;margin-left:auto}
+.phone{position:absolute;width:258px;border-radius:40px;padding:9px;background:#151311;box-shadow:0 30px 60px -24px rgba(42,36,32,.45)}
 .phone img{border-radius:32px;width:100%;aspect-ratio:369/757;object-fit:cover}
-.pair .p1{left:4%;top:40px;transform:rotate(-4deg)}
-.pair .p2{right:2%;top:0;transform:rotate(3deg)}
+.pair .p1{left:0;top:56px;transform:rotate(-4deg)}
+.pair .p2{right:0;top:0;transform:rotate(3deg)}
 
 /* route timeline: the one bold idea */
 .day{padding:72px 0 40px}
