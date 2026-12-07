@@ -117,13 +117,31 @@ h2{font:400 clamp(34px,4.4vw,52px)/1.08 var(--serif);margin:0 0 14px}
 .extras p{margin:0;color:var(--mut);font-size:15px}
 
 /* closing */
-.go{margin:96px 0 0;background:var(--red);color:#fff}
-.go .wrap{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:72px;padding-bottom:72px;flex-wrap:wrap}
-.go h2{margin:0;max-width:12em}
-.go .store{background:#fff;color:#2A2420}
-.go .store.soon{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
-.go .btn.line{border-color:#fff;color:#fff}
-.go .btn.line:hover{background:rgba(255,255,255,.12)}
+.go{margin:96px 0 0;padding:0 0 72px}
+.go-card{position:relative;overflow:hidden;border-radius:36px;color:#FAF4EC;padding:64px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;min-height:440px;
+  background:radial-gradient(520px 380px at 88% 10%,rgba(232,74,88,.55),transparent 70%),radial-gradient(460px 320px at 0% 100%,rgba(246,201,69,.18),transparent 70%),linear-gradient(135deg,#C8202F 0%,#8E1422 55%,#3A0E14 100%);
+  box-shadow:0 40px 80px -40px rgba(120,16,28,.7)}
+.go-card:before{content:"";position:absolute;inset:0;background:inherit;opacity:0}
+.go-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.go-route path{fill:none;stroke:rgba(250,244,236,.3);stroke-width:3;stroke-dasharray:2 12;stroke-linecap:round}
+.go-copy{position:relative;z-index:1;align-self:center}
+.go-icon{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45),0 0 0 3px rgba(250,244,236,.25);margin-bottom:22px}
+.go h2{margin:0 0 12px;max-width:11em;color:#FAF4EC}
+.go-copy>p{margin:0 0 28px;font-size:18px;color:rgba(250,244,236,.82)}
+.store-lg{flex-direction:row;align-items:center;gap:12px;padding:10px 20px 10px 16px;min-height:60px}
+.store-lg svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-t{display:flex;flex-direction:column;line-height:1.1}
+.go .store{background:#FAF4EC;color:#2A2420}
+.go .store.soon{background:rgba(250,244,236,.08);color:#FAF4EC;border:1.5px dashed rgba(250,244,236,.5)}
+.go-facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:28px 0 0;padding:0;font-size:14px;font-weight:600;color:rgba(250,244,236,.85)}
+.go-facts li{display:flex;align-items:center;gap:8px}
+.go-facts li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.go-facts li:nth-child(2):before{background:var(--rose)}
+.go-facts li:nth-child(3):before{background:#FAF4EC}
+.go-phone{position:relative;z-index:1}
+.go-phone .phone{position:absolute;width:250px;right:30px;top:6px;transform:rotate(6deg);box-shadow:0 40px 70px -20px rgba(0,0,0,.6)}
+@media (max-width:900px){.go-route{display:none}.go-card{grid-template-columns:1fr;padding:44px 28px 0;border-radius:28px;min-height:0}.go-phone{height:300px}.go-phone .phone{width:210px;left:50%;right:auto;top:0;transform:translateX(-50%) rotate(4deg)}}
+@media (max-width:520px){.go-card{padding:36px 22px 0}.go-copy>p{font-size:16px}.store-lg{min-height:56px}}
 footer{font-size:14px;color:var(--mut)}
 .foot .brand b{font-size:24px}
 .foot .brand img{width:32px;height:32px}
@@ -354,12 +372,31 @@ a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(42,36
   </div>
 </section>
 
-<section class="go">
+<section class="go" aria-labelledby="go_h">
   <div class="wrap">
-    <h2 data-t="go_h">Where are you going next?</h2>
-    <div class="stores">
-      <a class="store" href="https://apps.apple.com/app/id6838491483"><small data-t="as_small">Download on the</small><span>App Store</span></a>
-      <span class="store soon" aria-disabled="true"><small data-t="gp_small">Coming soon to</small><span>Google Play</span></span>
+    <div class="go-card">
+      <svg class="go-route" viewBox="0 0 1000 460" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><path d="M-20 440 C 220 455, 500 430, 640 330 S 780 110, 1030 40"/><circle cx="300" cy="446" r="8" fill="#F6C945"/><circle cx="640" cy="330" r="8" fill="#EBB2B0"/><circle cx="905" cy="68" r="9" fill="#FAF4EC"/><circle cx="905" cy="68" r="3.5" fill="#C8202F"/></svg>
+      <div class="go-copy">
+        <img class="go-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt="" width="64" height="64">
+        <h2 id="go_h" data-t="go_h">Where are you going next?</h2>
+        <p data-t="go_p">Plan your next city in a minute. Free to download.</p>
+        <div class="stores">
+          <a class="store store-lg" href="https://apps.apple.com/app/id6838491483">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+            <span class="st-t"><small data-t="as_small">Download on the</small><span>App Store</span></span>
+          </a>
+          <span class="store store-lg soon" aria-disabled="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            <span class="st-t"><small data-t="gp_small">Coming soon to</small><span>Google Play</span></span>
+          </span>
+        </div>
+        <ul class="go-facts">
+          <li data-t="gf1">Any city in the world</li>
+          <li data-t="gf2">9 languages</li>
+          <li data-t="gf3">Plan with friends</li>
+        </ul>
+      </div>
+      <div class="go-phone" aria-hidden="true"><div class="phone"><img src="site/s_map.webp" alt="" loading="lazy" width="369" height="757"></div></div>
     </div>
   </div>
 </section>
@@ -409,6 +446,7 @@ const T = {
     e4_h:"9 Sprachen", e4_p:"Darunter Deutsch, Englisch und Albanisch.",
     badge:"KI-Reiseplaner · jetzt im App Store", foot_p:"Ein KI-Reiseplaner, der jede Stadt in einen Tag-für-Tag-Plan verwandelt, dem du wirklich folgen kannst.", f_app:"App", f_co:"Viaro",
     skip:"Zum Inhalt springen", g_h:"Ein Blick in die App", g_prev:"Vorherige Bilder", g_next:"Nächste Bilder", g_region:"App-Screenshots", c1:"Reise starten", c2:"Dein Plan", c3:"Karte mit Fotos", c4:"Level-Ansicht", c5:"Details zum Stopp", c6:"Reels", dock:"Viaro im App Store holen",
+    go_p:"Plane deine nächste Stadt in einer Minute. Kostenlos.", gf1:"Jede Stadt der Welt", gf2:"9 Sprachen", gf3:"Mit Freunden planen",
     go_h:"Wohin geht's als Nächstes?", open_web:"Im Browser öffnen", privacy:"Datenschutz", contact:"Kontakt"
   },
   sq: {
@@ -431,6 +469,7 @@ const T = {
     e4_h:"9 gjuhë", e4_p:"Përfshirë shqipen, anglishten dhe gjermanishten.",
     badge:"Planifikues udhëtimesh me AI · tani në App Store", foot_p:"Planifikues udhëtimesh me AI që e kthen çdo qytet në plan ditë për ditë që mund ta ndjekësh vërtet.", f_app:"App-i", f_co:"Viaro",
     skip:"Kalo te përmbajtja", g_h:"Shiko brenda app-it", g_prev:"Pamjet e mëparshme", g_next:"Pamjet e ardhshme", g_region:"Pamje nga app-i", c1:"Nis udhëtimin", c2:"Plani yt", c3:"Hartë me foto", c4:"Pamja me nivele", c5:"Detajet e ndalesës", c6:"Reels", dock:"Merr Viaro në App Store",
+    go_p:"Planifiko qytetin tjetër për një minutë. Falas.", gf1:"Çdo qytet në botë", gf2:"9 gjuhë", gf3:"Planifiko me shokët",
     go_h:"Ku po shkon herën tjetër?", open_web:"Hape në shfletues", privacy:"Privatësia", contact:"Kontakt"
   }
 };
