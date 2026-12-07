@@ -1224,6 +1224,19 @@
   html[data-theme=dark] .oa-a{background:#fff;color:#000;border-color:#fff}
   .oa-or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin-top:4px}
   .oa-or::before,.oa-or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* Gold accent — veprimet "Create" (blu + ar) */
+  :root{--gold:#F5B301;--gold-hi:#FFD966;--gold-d:#D99A00;--gold-ink:#13213F}
+  html[data-theme=dark]{--gold:#FFC21A;--gold-hi:#FFE08A;--gold-d:#F0AC00;--gold-ink:#13213F}
+  #goBtn,.go.gold{background:linear-gradient(180deg,var(--gold-hi),var(--gold))!important;color:var(--gold-ink)!important;box-shadow:0 12px 24px -12px rgba(217,154,0,.95),inset 0 -2px 0 rgba(160,105,0,.25)!important}
+  #goBtn:hover,.go.gold:hover{background:linear-gradient(180deg,var(--gold),var(--gold-d))!important}
+  html[data-theme=dark] #goBtn,html[data-theme=dark] .go.gold{color:var(--gold-ink)!important}
+  #goBtn.busy::before{border-color:rgba(19,33,63,.3);border-top-color:#13213F}
+  @media(max-width:759px){
+    .nav button[data-v=create]::before{background:#13213F!important}
+    .nav button[data-v=create]::after{background:linear-gradient(160deg,var(--gold-hi),var(--gold) 55%,var(--gold-d))!important;box-shadow:0 10px 22px -8px rgba(217,154,0,.8),0 0 0 5px var(--surface)!important}
+    .nav button[data-v=create].on{color:var(--text)!important}
+  }
 </style>
 </head>
 <body>
