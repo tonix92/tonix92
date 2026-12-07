@@ -1,5 +1,5 @@
 // Viaro service worker: e bën aplikacionin të instalueshëm dhe të hapet edhe me internet të dobët.
-const CACHE = "viaro-v2";
+const CACHE = "viaro-v3";
 const CORE = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CDN = ["fonts.googleapis.com", "fonts.gstatic.com", "unpkg.com", "cdn.jsdelivr.net"];
 

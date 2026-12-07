@@ -74,7 +74,7 @@ jobs:
           if [ -n "$PLIST" ]; then echo '{"push":true}' > www/push-cfg.json; else echo '{"push":false}' > www/push-cfg.json; fi
           cat www/push-cfg.json
           npx cap add ios
-          npx capacitor-assets generate --ios --iconBackgroundColor '#C8202F' --splashBackgroundColor '#F7F2EA' --splashBackgroundColorDark '#161616'
+          npx capacitor-assets generate --ios --iconBackgroundColor '#2563EB' --splashBackgroundColor '#F3F6FC' --splashBackgroundColorDark '#0B1220'
 
       - name: Plugin-i i printimit (Ruaj si PDF) dhe tekstet e lejeve
         run: |

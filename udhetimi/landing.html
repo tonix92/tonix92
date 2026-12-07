@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F7F2EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F6FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
 <title>Viaro · AI city trip planner</title>
 <meta name="description" content="Tell Viaro the city, how long you have and what you love. Get a day-by-day plan with times, a map and the walk between every stop.">
 <meta property="og:type" content="website">
@@ -27,9 +27,9 @@ if (location.search.length > 1 || location.hash.length > 1) location.replace("/a
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --card:rgba(255,253,249,.82); --cardline:rgba(42,36,32,.10);
-  --paper:#F7F2EA; --paper2:#EFE6D8; --ink:#2A2420; --mut:#6E6359;
-  --red:#C8202F; --red2:#A8141F; --sun:#F6C945; --rose:#EBB2B0; --cream:#FAF4EC;
+  --card:rgba(255,255,255,.82); --cardline:rgba(19,33,63,.10);
+  --paper:#F3F6FC; --paper2:#E6EDF9; --ink:#13213F; --mut:#5B6782;
+  --red:#2563EB; --red2:#1E40AF; --sun:#FF7A61; --rose:#9CC2FF; --cream:#F7FAFF;
   --serif:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --wrap:1120px;
 }
@@ -43,11 +43,11 @@ img{display:block;max-width:100%;height:auto}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
 
 /* sfondi si në app: monumente me vijë të hollë */
-body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%239A7340' stroke-width='1.6' opacity='.15' stroke-linecap='round' stroke-linejoin='round'%3E %3Cg transform='translate%2820 10%29'%3E%3Cpath d='M40 0v8M37 8h6l2 30h-10zM35 38h10l6 34H29zM27 72h26M29 72q-8 30-20 48M51 72q8 30 20 48M9 120h12q19-30 38 0h12M33 50h14M24 98h32'/%3E%3C/g%3E %3Cg transform='translate%28130 50%29'%3E%3Cpath d='M0 70V30q0-14 60-14t60 14v40zM0 30q60 10 120 0M0 50q60 10 120 0'/%3E%3Cpath d='M12 70V58q4-6 8 0v12M32 70V60q4-6 8 0v10M52 70V61q4-6 8 0v9M72 70V61q4-6 8 0v9M92 70V60q4-6 8 0v10M12 42v-6q4-5 8 0v6M32 44v-6q4-5 8 0v6M52 45v-6q4-5 8 0v6M72 45v-6q4-5 8 0v6M92 44v-6q4-5 8 0v6'/%3E%3C/g%3E %3Cg transform='translate%28300 10%29'%3E%3Cpath d='M30 0l-8 22h16zM22 22h16v10H22zM18 32h24v18H18zM20 50h20v70H20zM14 120h32'/%3E%3Ccircle cx='30' cy='41' r='6'/%3E%3Cpath d='M30 41v-4M30 41l3 2M25 62h10M25 80h10M25 98h10'/%3E%3C/g%3E %3Cg transform='translate%2840 180%29'%3E%3Cg transform='rotate%285 30 120%29'%3E%3Cpath d='M14 20h32v100H14zM16 10h28v10H16zM20 4h20v6H20zM14 40h32M14 60h32M14 80h32M14 100h32'/%3E%3Cpath d='M20 26v10M30 26v10M40 26v10M20 66v10M30 66v10M40 66v10'/%3E%3C/g%3E%3Cpath d='M0 124h70'/%3E%3C/g%3E %3Cg transform='translate%28150 200%29'%3E%3Cpath d='M0 100h130M4 100V40h122v60M0 40h130M0 30h130v10H0zM40 30V18h50v12M56 18v-8h18v8M60 10q5-8 10 0'/%3E%3Cpath d='M16 40v60M30 40v60M48 40v60M62 40v60M68 40v60M82 40v60M100 40v60M114 40v60'/%3E%3C/g%3E %3Cg transform='translate%28305 180%29'%3E%3Cpath d='M0 90h100M6 90V44h88v46M0 44l50-26 50 26zM20 44l30-16 30 16'/%3E%3Cpath d='M14 44v46M28 44v46M42 44v46M58 44v46M72 44v46M86 44v46'/%3E%3C/g%3E %3Cg transform='translate%2825 330%29'%3E%3Cpath d='M30 80V30h20v50M26 80h28M30 30l10-12 10 12M36 80V64h8v16'/%3E%3Cpath d='M40 22L12 -4M40 22l28-26M40 22l-26 26M40 22l26 26'/%3E%3Cpath d='M12 -4l-4 8 26 22M68 -4l4 8-26 22M14 48l-6-6 24-22M66 48l6-6-24-22'/%3E%3C/g%3E %3Cg transform='translate%28150 320%29'%3E%3Cpath d='M0 92h120M10 92V40l6-34 6 34v52M30 92V30l7-30 7 30v62M52 92V20l8-24 8 24v72M76 92V30l7-30 7 30v62M98 92V40l6-34 6 34v52'/%3E%3Cpath d='M60 50v42M56 70h8M60 92V82q-6 0-6 10M60 82q6 0 6 10'/%3E%3C/g%3E %3Cg transform='translate%28300 320%29'%3E%3Cpath d='M10 92h100M20 92V56h80v36M30 56q30-50 60 0M44 34q16-14 32 0M60 22v-8M4 92V20M116 92V20M4 20l0-10 0 0M116 20v-10M2 30h4M114 30h4'/%3E%3Cpath d='M4 10l-2 8h4zM116 10l-2 8h4zM36 92V74q4-6 8 0v18M56 92V72q4-6 8 0v20M76 92V74q4-6 8 0v18'/%3E%3C/g%3E %3C/g%3E%3C/svg%3E ") 0 0/420px 420px,var(--paper);background-attachment:fixed}
-@media (prefers-color-scheme:dark){body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%23EDE4D3' stroke-width='1.6' opacity='.06' stroke-linecap='round' stroke-linejoin='round'%3E %3Cg transform='translate%2820 10%29'%3E%3Cpath d='M40 0v8M37 8h6l2 30h-10zM35 38h10l6 34H29zM27 72h26M29 72q-8 30-20 48M51 72q8 30 20 48M9 120h12q19-30 38 0h12M33 50h14M24 98h32'/%3E%3C/g%3E %3Cg transform='translate%28130 50%29'%3E%3Cpath d='M0 70V30q0-14 60-14t60 14v40zM0 30q60 10 120 0M0 50q60 10 120 0'/%3E%3Cpath d='M12 70V58q4-6 8 0v12M32 70V60q4-6 8 0v10M52 70V61q4-6 8 0v9M72 70V61q4-6 8 0v9M92 70V60q4-6 8 0v10M12 42v-6q4-5 8 0v6M32 44v-6q4-5 8 0v6M52 45v-6q4-5 8 0v6M72 45v-6q4-5 8 0v6M92 44v-6q4-5 8 0v6'/%3E%3C/g%3E %3Cg transform='translate%28300 10%29'%3E%3Cpath d='M30 0l-8 22h16zM22 22h16v10H22zM18 32h24v18H18zM20 50h20v70H20zM14 120h32'/%3E%3Ccircle cx='30' cy='41' r='6'/%3E%3Cpath d='M30 41v-4M30 41l3 2M25 62h10M25 80h10M25 98h10'/%3E%3C/g%3E %3Cg transform='translate%2840 180%29'%3E%3Cg transform='rotate%285 30 120%29'%3E%3Cpath d='M14 20h32v100H14zM16 10h28v10H16zM20 4h20v6H20zM14 40h32M14 60h32M14 80h32M14 100h32'/%3E%3Cpath d='M20 26v10M30 26v10M40 26v10M20 66v10M30 66v10M40 66v10'/%3E%3C/g%3E%3Cpath d='M0 124h70'/%3E%3C/g%3E %3Cg transform='translate%28150 200%29'%3E%3Cpath d='M0 100h130M4 100V40h122v60M0 40h130M0 30h130v10H0zM40 30V18h50v12M56 18v-8h18v8M60 10q5-8 10 0'/%3E%3Cpath d='M16 40v60M30 40v60M48 40v60M62 40v60M68 40v60M82 40v60M100 40v60M114 40v60'/%3E%3C/g%3E %3Cg transform='translate%28305 180%29'%3E%3Cpath d='M0 90h100M6 90V44h88v46M0 44l50-26 50 26zM20 44l30-16 30 16'/%3E%3Cpath d='M14 44v46M28 44v46M42 44v46M58 44v46M72 44v46M86 44v46'/%3E%3C/g%3E %3Cg transform='translate%2825 330%29'%3E%3Cpath d='M30 80V30h20v50M26 80h28M30 30l10-12 10 12M36 80V64h8v16'/%3E%3Cpath d='M40 22L12 -4M40 22l28-26M40 22l-26 26M40 22l26 26'/%3E%3Cpath d='M12 -4l-4 8 26 22M68 -4l4 8-26 22M14 48l-6-6 24-22M66 48l6-6-24-22'/%3E%3C/g%3E %3Cg transform='translate%28150 320%29'%3E%3Cpath d='M0 92h120M10 92V40l6-34 6 34v52M30 92V30l7-30 7 30v62M52 92V20l8-24 8 24v72M76 92V30l7-30 7 30v62M98 92V40l6-34 6 34v52'/%3E%3Cpath d='M60 50v42M56 70h8M60 92V82q-6 0-6 10M60 82q6 0 6 10'/%3E%3C/g%3E %3Cg transform='translate%28300 320%29'%3E%3Cpath d='M10 92h100M20 92V56h80v36M30 56q30-50 60 0M44 34q16-14 32 0M60 22v-8M4 92V20M116 92V20M4 20l0-10 0 0M116 20v-10M2 30h4M114 30h4'/%3E%3Cpath d='M4 10l-2 8h4zM116 10l-2 8h4zM36 92V74q4-6 8 0v18M56 92V72q4-6 8 0v20M76 92V74q4-6 8 0v18'/%3E%3C/g%3E %3C/g%3E%3C/svg%3E ") 0 0/420px 420px,radial-gradient(1200px 600px at 80% -10%,#262626 0%,transparent 60%),var(--paper);background-attachment:fixed}}
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%237E93B8' stroke-width='1.6' opacity='.15' stroke-linecap='round' stroke-linejoin='round'%3E %3Cg transform='translate%2820 10%29'%3E%3Cpath d='M40 0v8M37 8h6l2 30h-10zM35 38h10l6 34H29zM27 72h26M29 72q-8 30-20 48M51 72q8 30 20 48M9 120h12q19-30 38 0h12M33 50h14M24 98h32'/%3E%3C/g%3E %3Cg transform='translate%28130 50%29'%3E%3Cpath d='M0 70V30q0-14 60-14t60 14v40zM0 30q60 10 120 0M0 50q60 10 120 0'/%3E%3Cpath d='M12 70V58q4-6 8 0v12M32 70V60q4-6 8 0v10M52 70V61q4-6 8 0v9M72 70V61q4-6 8 0v9M92 70V60q4-6 8 0v10M12 42v-6q4-5 8 0v6M32 44v-6q4-5 8 0v6M52 45v-6q4-5 8 0v6M72 45v-6q4-5 8 0v6M92 44v-6q4-5 8 0v6'/%3E%3C/g%3E %3Cg transform='translate%28300 10%29'%3E%3Cpath d='M30 0l-8 22h16zM22 22h16v10H22zM18 32h24v18H18zM20 50h20v70H20zM14 120h32'/%3E%3Ccircle cx='30' cy='41' r='6'/%3E%3Cpath d='M30 41v-4M30 41l3 2M25 62h10M25 80h10M25 98h10'/%3E%3C/g%3E %3Cg transform='translate%2840 180%29'%3E%3Cg transform='rotate%285 30 120%29'%3E%3Cpath d='M14 20h32v100H14zM16 10h28v10H16zM20 4h20v6H20zM14 40h32M14 60h32M14 80h32M14 100h32'/%3E%3Cpath d='M20 26v10M30 26v10M40 26v10M20 66v10M30 66v10M40 66v10'/%3E%3C/g%3E%3Cpath d='M0 124h70'/%3E%3C/g%3E %3Cg transform='translate%28150 200%29'%3E%3Cpath d='M0 100h130M4 100V40h122v60M0 40h130M0 30h130v10H0zM40 30V18h50v12M56 18v-8h18v8M60 10q5-8 10 0'/%3E%3Cpath d='M16 40v60M30 40v60M48 40v60M62 40v60M68 40v60M82 40v60M100 40v60M114 40v60'/%3E%3C/g%3E %3Cg transform='translate%28305 180%29'%3E%3Cpath d='M0 90h100M6 90V44h88v46M0 44l50-26 50 26zM20 44l30-16 30 16'/%3E%3Cpath d='M14 44v46M28 44v46M42 44v46M58 44v46M72 44v46M86 44v46'/%3E%3C/g%3E %3Cg transform='translate%2825 330%29'%3E%3Cpath d='M30 80V30h20v50M26 80h28M30 30l10-12 10 12M36 80V64h8v16'/%3E%3Cpath d='M40 22L12 -4M40 22l28-26M40 22l-26 26M40 22l26 26'/%3E%3Cpath d='M12 -4l-4 8 26 22M68 -4l4 8-26 22M14 48l-6-6 24-22M66 48l6-6-24-22'/%3E%3C/g%3E %3Cg transform='translate%28150 320%29'%3E%3Cpath d='M0 92h120M10 92V40l6-34 6 34v52M30 92V30l7-30 7 30v62M52 92V20l8-24 8 24v72M76 92V30l7-30 7 30v62M98 92V40l6-34 6 34v52'/%3E%3Cpath d='M60 50v42M56 70h8M60 92V82q-6 0-6 10M60 82q6 0 6 10'/%3E%3C/g%3E %3Cg transform='translate%28300 320%29'%3E%3Cpath d='M10 92h100M20 92V56h80v36M30 56q30-50 60 0M44 34q16-14 32 0M60 22v-8M4 92V20M116 92V20M4 20l0-10 0 0M116 20v-10M2 30h4M114 30h4'/%3E%3Cpath d='M4 10l-2 8h4zM116 10l-2 8h4zM36 92V74q4-6 8 0v18M56 92V72q4-6 8 0v20M76 92V74q4-6 8 0v18'/%3E%3C/g%3E %3C/g%3E%3C/svg%3E ") 0 0/420px 420px,var(--paper);background-attachment:fixed}
+@media (prefers-color-scheme:dark){body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%23C9D6F0' stroke-width='1.6' opacity='.06' stroke-linecap='round' stroke-linejoin='round'%3E %3Cg transform='translate%2820 10%29'%3E%3Cpath d='M40 0v8M37 8h6l2 30h-10zM35 38h10l6 34H29zM27 72h26M29 72q-8 30-20 48M51 72q8 30 20 48M9 120h12q19-30 38 0h12M33 50h14M24 98h32'/%3E%3C/g%3E %3Cg transform='translate%28130 50%29'%3E%3Cpath d='M0 70V30q0-14 60-14t60 14v40zM0 30q60 10 120 0M0 50q60 10 120 0'/%3E%3Cpath d='M12 70V58q4-6 8 0v12M32 70V60q4-6 8 0v10M52 70V61q4-6 8 0v9M72 70V61q4-6 8 0v9M92 70V60q4-6 8 0v10M12 42v-6q4-5 8 0v6M32 44v-6q4-5 8 0v6M52 45v-6q4-5 8 0v6M72 45v-6q4-5 8 0v6M92 44v-6q4-5 8 0v6'/%3E%3C/g%3E %3Cg transform='translate%28300 10%29'%3E%3Cpath d='M30 0l-8 22h16zM22 22h16v10H22zM18 32h24v18H18zM20 50h20v70H20zM14 120h32'/%3E%3Ccircle cx='30' cy='41' r='6'/%3E%3Cpath d='M30 41v-4M30 41l3 2M25 62h10M25 80h10M25 98h10'/%3E%3C/g%3E %3Cg transform='translate%2840 180%29'%3E%3Cg transform='rotate%285 30 120%29'%3E%3Cpath d='M14 20h32v100H14zM16 10h28v10H16zM20 4h20v6H20zM14 40h32M14 60h32M14 80h32M14 100h32'/%3E%3Cpath d='M20 26v10M30 26v10M40 26v10M20 66v10M30 66v10M40 66v10'/%3E%3C/g%3E%3Cpath d='M0 124h70'/%3E%3C/g%3E %3Cg transform='translate%28150 200%29'%3E%3Cpath d='M0 100h130M4 100V40h122v60M0 40h130M0 30h130v10H0zM40 30V18h50v12M56 18v-8h18v8M60 10q5-8 10 0'/%3E%3Cpath d='M16 40v60M30 40v60M48 40v60M62 40v60M68 40v60M82 40v60M100 40v60M114 40v60'/%3E%3C/g%3E %3Cg transform='translate%28305 180%29'%3E%3Cpath d='M0 90h100M6 90V44h88v46M0 44l50-26 50 26zM20 44l30-16 30 16'/%3E%3Cpath d='M14 44v46M28 44v46M42 44v46M58 44v46M72 44v46M86 44v46'/%3E%3C/g%3E %3Cg transform='translate%2825 330%29'%3E%3Cpath d='M30 80V30h20v50M26 80h28M30 30l10-12 10 12M36 80V64h8v16'/%3E%3Cpath d='M40 22L12 -4M40 22l28-26M40 22l-26 26M40 22l26 26'/%3E%3Cpath d='M12 -4l-4 8 26 22M68 -4l4 8-26 22M14 48l-6-6 24-22M66 48l6-6-24-22'/%3E%3C/g%3E %3Cg transform='translate%28150 320%29'%3E%3Cpath d='M0 92h120M10 92V40l6-34 6 34v52M30 92V30l7-30 7 30v62M52 92V20l8-24 8 24v72M76 92V30l7-30 7 30v62M98 92V40l6-34 6 34v52'/%3E%3Cpath d='M60 50v42M56 70h8M60 92V82q-6 0-6 10M60 82q6 0 6 10'/%3E%3C/g%3E %3Cg transform='translate%28300 320%29'%3E%3Cpath d='M10 92h100M20 92V56h80v36M30 56q30-50 60 0M44 34q16-14 32 0M60 22v-8M4 92V20M116 92V20M4 20l0-10 0 0M116 20v-10M2 30h4M114 30h4'/%3E%3Cpath d='M4 10l-2 8h4zM116 10l-2 8h4zM36 92V74q4-6 8 0v18M56 92V72q4-6 8 0v20M76 92V74q4-6 8 0v18'/%3E%3C/g%3E %3C/g%3E%3C/svg%3E ") 0 0/420px 420px,radial-gradient(1200px 600px at 80% -10%,#16203A 0%,transparent 60%),var(--paper);background-attachment:fixed}}
 
 /* header */
-header{position:sticky;top:0;z-index:20;background:rgba(247,242,234,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(42,36,32,.08)}
+header{position:sticky;top:0;z-index:20;background:rgba(243,246,252,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(19,33,63,.08)}
 .bar{display:flex;align-items:center;gap:20px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand img{width:36px;height:36px}
@@ -55,18 +55,18 @@ header{position:sticky;top:0;z-index:20;background:rgba(247,242,234,.82);backdro
 nav{display:flex;gap:22px;margin-left:auto;font-weight:500;font-size:15px}
 nav a{text-decoration:none;color:var(--mut)}
 nav a:hover{color:var(--ink)}
-.lang{font:500 14px var(--sans);color:var(--ink);background:transparent;border:1px solid rgba(42,36,32,.18);border-radius:999px;padding:7px 12px;cursor:pointer}
+.lang{font:500 14px var(--sans);color:var(--ink);background:transparent;border:1px solid rgba(19,33,63,.18);border-radius:999px;padding:7px 12px;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background .15s}
-.btn.red{background:var(--red);color:#fff}
+.btn.red{background:linear-gradient(180deg,#FF8F78,#FF6B52);color:#fff;box-shadow:inset 0 -2px 0 rgba(150,40,20,.2)}.btn.red:hover{background:linear-gradient(180deg,#FF6B52,#E8503A)}
 .btn.red:hover{background:var(--red2)}
 .btn.line{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
-.btn.line:hover{background:rgba(42,36,32,.06)}
+.btn.line:hover{background:rgba(19,33,63,.06)}
 .btn.sm{min-height:40px;padding:0 18px;font-size:15px}
 .btn svg{width:20px;height:20px;flex:none}
 .store{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;background:var(--ink);color:var(--cream);border-radius:14px;padding:9px 18px 9px 16px;min-height:56px;text-decoration:none;border:0}
 .store small{font:500 12px var(--sans);opacity:.8}
 .store span{font:600 18px var(--sans)}
-.store.soon{background:transparent;color:var(--mut);border:1.5px dashed rgba(42,36,32,.3)}
+.store.soon{background:transparent;color:var(--mut);border:1.5px dashed rgba(19,33,63,.3)}
 .stores{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 
 /* hero */
@@ -77,7 +77,7 @@ h1{font:400 clamp(44px,6.4vw,76px)/1.02 var(--serif);margin:0 0 22px;letter-spac
 .web{margin-top:18px;font-size:15px;color:var(--mut)}
 .web a{color:var(--red);font-weight:600}
 .pair{position:relative;height:600px;max-width:540px;width:100%;margin-left:auto}
-.phone{position:absolute;width:258px;border-radius:40px;padding:9px;background:#151311;box-shadow:0 30px 60px -24px rgba(42,36,32,.45)}
+.phone{position:absolute;width:258px;border-radius:40px;padding:9px;background:#151311;box-shadow:0 30px 60px -24px rgba(19,33,63,.45)}
 .phone img{border-radius:32px;width:100%;aspect-ratio:369/757;object-fit:cover}
 .pair .p1{left:0;top:56px;transform:rotate(-4deg)}
 .pair .p2{right:0;top:0;transform:rotate(3deg)}
@@ -100,11 +100,11 @@ h2{font:400 clamp(34px,4.4vw,52px)/1.08 var(--serif);margin:0 0 14px}
 .stop h3{font:400 30px/1.15 var(--serif);margin:0 0 12px}
 .stop p{margin:0;color:var(--mut);max-width:30em}
 .shots{display:flex;gap:18px}
-.shot{width:240px;border-radius:34px;padding:8px;background:#151311;box-shadow:0 24px 48px -24px rgba(42,36,32,.4)}
+.shot{width:240px;border-radius:34px;padding:8px;background:#151311;box-shadow:0 24px 48px -24px rgba(19,33,63,.4)}
 .shot img{border-radius:27px;aspect-ratio:369/757;object-fit:cover;width:100%}
 .memo{width:240px;aspect-ratio:369/757;border-radius:34px;background:var(--ink);color:var(--cream);padding:28px 22px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
 .memo .grid{position:absolute;inset:18px 18px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.memo .grid i{aspect-ratio:1;border-radius:10px;background:#3A332D}
+.memo .grid i{aspect-ratio:1;border-radius:10px;background:#22304F}
 .memo .grid i:nth-child(2){background:var(--red)}.memo .grid i:nth-child(4){background:var(--sun)}.memo .grid i:nth-child(9){background:var(--rose)}
 .memo b{font:400 24px/1.15 var(--serif)}
 .memo small{opacity:.7;margin-top:6px}
@@ -113,32 +113,32 @@ h2{font:400 clamp(34px,4.4vw,52px)/1.08 var(--serif);margin:0 0 14px}
 .extras{padding:88px 0 24px}
 .extras ul{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink)}
 .extras li{padding:22px 22px 8px 0}
-.extras li+li{padding-left:22px;border-left:1px solid rgba(42,36,32,.14)}
+.extras li+li{padding-left:22px;border-left:1px solid rgba(19,33,63,.14)}
 .extras h3{font:600 17px var(--sans);margin:0 0 6px}
 .extras p{margin:0;color:var(--mut);font-size:15px}
 
 /* closing */
 .go{margin:96px 0 0;padding:0 0 72px}
-.go-card{position:relative;overflow:hidden;border-radius:36px;color:#FAF4EC;padding:64px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;min-height:440px;
-  background:radial-gradient(520px 380px at 88% 10%,rgba(232,74,88,.55),transparent 70%),radial-gradient(460px 320px at 0% 100%,rgba(246,201,69,.18),transparent 70%),linear-gradient(135deg,#C8202F 0%,#8E1422 55%,#3A0E14 100%);
-  box-shadow:0 40px 80px -40px rgba(120,16,28,.7)}
+.go-card{position:relative;overflow:hidden;border-radius:36px;color:#F7FAFF;padding:64px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;min-height:440px;
+  background:radial-gradient(520px 380px at 88% 10%,rgba(96,165,250,.55),transparent 70%),radial-gradient(460px 320px at 0% 100%,rgba(255,122,97,.18),transparent 70%),linear-gradient(135deg,#2563EB 0%,#1E40AF 55%,#0B1638 100%);
+  box-shadow:0 40px 80px -40px rgba(30,64,175,.7)}
 .go-card:before{content:"";position:absolute;inset:0;background:inherit;opacity:0}
 .go-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.go-route path{fill:none;stroke:rgba(250,244,236,.3);stroke-width:3;stroke-dasharray:2 12;stroke-linecap:round}
+.go-route path{fill:none;stroke:rgba(247,250,255,.3);stroke-width:3;stroke-dasharray:2 12;stroke-linecap:round}
 .go-copy{position:relative;z-index:1;align-self:center}
-.go-icon{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45),0 0 0 3px rgba(250,244,236,.25);margin-bottom:22px}
-.go h2{margin:0 0 12px;max-width:11em;color:#FAF4EC}
-.go-copy>p{margin:0 0 28px;font-size:18px;color:rgba(250,244,236,.82)}
+.go-icon{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45),0 0 0 3px rgba(247,250,255,.25);margin-bottom:22px}
+.go h2{margin:0 0 12px;max-width:11em;color:#F7FAFF}
+.go-copy>p{margin:0 0 28px;font-size:18px;color:rgba(247,250,255,.82)}
 .store-lg{flex-direction:row;align-items:center;gap:12px;padding:10px 20px 10px 16px;min-height:60px}
 .store-lg svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .st-t{display:flex;flex-direction:column;line-height:1.1}
-.go .store{background:#FAF4EC;color:#2A2420}
-.go .store.soon{background:rgba(250,244,236,.08);color:#FAF4EC;border:1.5px dashed rgba(250,244,236,.5)}
-.go-facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:28px 0 0;padding:0;font-size:14px;font-weight:600;color:rgba(250,244,236,.85)}
+.go .store{background:#F7FAFF;color:#13213F}
+.go .store.soon{background:rgba(247,250,255,.08);color:#F7FAFF;border:1.5px dashed rgba(247,250,255,.5)}
+.go-facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:28px 0 0;padding:0;font-size:14px;font-weight:600;color:rgba(247,250,255,.85)}
 .go-facts li{display:flex;align-items:center;gap:8px}
 .go-facts li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sun)}
 .go-facts li:nth-child(2):before{background:var(--rose)}
-.go-facts li:nth-child(3):before{background:#FAF4EC}
+.go-facts li:nth-child(3):before{background:#F7FAFF}
 .go-phone{position:relative;z-index:1}
 .go-phone .phone{position:absolute;width:250px;right:30px;top:6px;transform:rotate(6deg);box-shadow:0 40px 70px -20px rgba(0,0,0,.6)}
 @media (max-width:900px){.go-card{grid-template-columns:1fr;padding:44px 28px 0;border-radius:28px;min-height:0}.go-phone{height:300px}.go-phone .phone{width:210px;left:50%;right:auto;top:0;transform:translateX(-50%) rotate(4deg)}}
@@ -167,17 +167,17 @@ footer{font-size:14px;color:var(--mut)}
 @media (max-width:520px){
   .shot,.memo{width:168px}
   .extras ul{grid-template-columns:1fr}
-  .extras li,.extras li+li{padding-left:0;border-left:0;border-bottom:1px solid rgba(42,36,32,.12);padding-bottom:18px}
+  .extras li,.extras li+li{padding-left:0;border-left:0;border-bottom:1px solid rgba(19,33,63,.12);padding-bottom:18px}
   .bar .btn{display:none}
 }
 
 /* kartat */
-.card{background:var(--card);border:1px solid var(--cardline);border-radius:24px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px -28px rgba(42,36,32,.35)}
+.card{background:var(--card);border:1px solid var(--cardline);border-radius:24px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px -28px rgba(19,33,63,.35)}
 .stop-text{padding:26px 28px}
 .hero-copy{position:relative}
-.pair:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F2B8A8 0%,#E9877A 45%,rgba(200,32,47,.0) 72%);opacity:.45;right:40px;top:90px;filter:blur(2px)}
+.pair:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#BFD7FF 0%,#60A5FA 45%,rgba(37,99,235,.0) 72%);opacity:.45;right:40px;top:90px;filter:blur(2px)}
 .badge{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--sans);color:var(--red);background:var(--card);border:1px solid var(--cardline);padding:6px 12px 6px 8px;border-radius:999px;margin-bottom:22px}
-.badge i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px rgba(246,201,69,.3)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px rgba(255,122,97,.3)}
 .extras ul{border-top:0;gap:16px}
 .extras li,.extras li+li{border:1px solid var(--cardline);background:var(--card);border-radius:22px;padding:24px}
 .extras li svg{width:28px;height:28px;color:var(--red);margin-bottom:14px}
@@ -199,11 +199,11 @@ html,body{overflow-x:clip}
 .skip:focus{top:12px}
 .lang,.arrow{cursor:pointer}
 .store{transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
-a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(42,36,32,.6)}
+a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(19,33,63,.6)}
 .hint{margin:14px 0 0;font-size:15px;color:var(--mut)}
 /* vija e rrugës mbushet ndërsa lëviz faqen */
 .route{--p:0}
-.route:after{content:"";position:absolute;left:84px;top:12px;width:4px;height:calc((100% - 24px) * var(--p));background:var(--red);border-radius:2px}
+.route:after{content:"";position:absolute;left:84px;top:12px;width:4px;height:calc((100% - 24px) * var(--p));background:linear-gradient(180deg,#FF8F78,#FF6B52);border-radius:2px}
 /* galeria */
 .gallery{padding:96px 0 8px}
 .g-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
@@ -220,27 +220,27 @@ a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(42,36
 .strip figcaption{margin-top:14px;font-weight:600;font-size:15px}
 /* butoni poshtë në telefon */
 .dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:none;transform:translateY(140%);transition:transform .3s ease}
-.dock .btn{width:100%;min-height:52px;box-shadow:0 14px 30px -12px rgba(200,32,47,.6)}
+.dock .btn{width:100%;min-height:52px;box-shadow:0 14px 30px -12px rgba(232,80,58,.75)}
 .dock.on{transform:none}
 @media (max-width:900px){.route:after{left:12px}}
 @media (max-width:640px){.dock{display:block}footer{padding-bottom:84px}.strip .shot{width:190px}.g-nav{display:none}}
 @media (prefers-reduced-motion:reduce){.store,.dock,.arrow{transition:none}a.store:hover{transform:none}}
 
 /* karta e shkarkimit: hartë e natës */
-.go-card{background:#1A1412!important;box-shadow:0 40px 80px -40px rgba(26,20,18,.8)!important}
-.go-card:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,20,18,.96) 0%,rgba(26,20,18,.82) 38%,rgba(26,20,18,.15) 70%,transparent 100%);z-index:0;pointer-events:none}
+.go-card{background:#0E1830!important;box-shadow:0 40px 80px -40px rgba(14,24,48,.8)!important}
+.go-card:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,24,48,.96) 0%,rgba(14,24,48,.82) 38%,rgba(14,24,48,.15) 70%,transparent 100%);z-index:0;pointer-events:none}
 .go-map{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.rt-glow{fill:none;stroke:#E0303F;stroke-width:14;opacity:.55}
-.rt-base{fill:none;stroke:#F6D98E;stroke-width:10;stroke-linecap:round}
-.rt-line{fill:none;stroke:#C8202F;stroke-width:4;stroke-linecap:round}
+.rt-glow{fill:none;stroke:#60A5FA;stroke-width:14;opacity:.55}
+.rt-base{fill:none;stroke:#FFB4A3;stroke-width:10;stroke-linecap:round}
+.rt-line{fill:none;stroke:#2563EB;stroke-width:4;stroke-linecap:round}
 .go-copy,.go-phone{z-index:2}
 .go .stores{align-items:flex-start;gap:24px}
 @media (max-width:520px){.go .stores{gap:18px}}
 .badge-img{display:inline-flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
-.soon-badge em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2px;color:#F6D98E}
+.soon-badge em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2px;color:#FFB4A3}
 a.badge-img{transition:transform .2s ease}
 a.badge-img:hover{transform:translateY(-2px)}
-@media (max-width:900px){.go-card:after{background:linear-gradient(180deg,rgba(26,20,18,.94) 0%,rgba(26,20,18,.8) 55%,rgba(26,20,18,.2) 100%)}.go-map{display:block}}
+@media (max-width:900px){.go-card:after{background:linear-gradient(180deg,rgba(14,24,48,.94) 0%,rgba(14,24,48,.8) 55%,rgba(14,24,48,.2) 100%)}.go-map{display:block}}
 @media (prefers-reduced-motion:reduce){a.badge-img{transition:none}a.badge-img:hover{transform:none}}
 
 /* distinktivët zyrtarë */
@@ -263,19 +263,19 @@ a.badge-img:hover{transform:translateY(-2px)}
 /* temë e errët e vetë faqes, që shfletuesi të mos i ndryshojë ngjyrat */
 :root{color-scheme:light dark}
 @media (prefers-color-scheme:dark){
-  :root{--paper:#161616;--paper2:#201D1A;--ink:#F2EEE8;--mut:#B3A99E;--card:rgba(34,32,30,.86);--cardline:rgba(242,238,232,.09)}
-  header{background:rgba(22,22,22,.82);border-bottom-color:rgba(242,238,232,.1)}
-  .lang{border-color:rgba(242,238,232,.25)}
-  .store{background:var(--ink);color:#161412}
-  .store.soon{background:transparent;color:var(--mut);border-color:rgba(242,238,232,.3)}
+  :root{--paper:#0B1220;--paper2:#141C2E;--ink:#EEF3FC;--mut:#A3AFC7;--card:rgba(20,28,46,.86);--cardline:rgba(238,243,252,.09)}
+  header{background:rgba(11,18,32,.82);border-bottom-color:rgba(238,243,252,.1)}
+  .lang{border-color:rgba(238,243,252,.25)}
+  .store{background:var(--ink);color:#0B1220}
+  .store.soon{background:transparent;color:var(--mut);border-color:rgba(238,243,252,.3)}
   .phone,.shot{background:#000;box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
-  .memo{background:#26221F}
-  .memo .grid i{background:#3A332D}
+  .memo{background:#141C2E}
+  .memo .grid i{background:#22304F}
   .extras ul{border-top-color:var(--ink)}
-  .extras li+li{border-left-color:rgba(242,238,232,.14)}
+  .extras li+li{border-left-color:rgba(238,243,252,.14)}
   .stop:after{box-shadow:0 0 0 5px var(--paper)}
   a.store:hover{box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
-  .arrow:hover{background:var(--ink);color:#161616}
+  .arrow:hover{background:var(--ink);color:#0B1220}
 }
 </style>
 </head>
@@ -284,7 +284,7 @@ a.badge-img:hover{transform:translateY(-2px)}
 <header>
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="Viaro">
-      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt="">
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="">
       <b>viaro</b>
     </a>
     <nav>
@@ -320,8 +320,8 @@ a.badge-img:hover{transform:translateY(-2px)}
       <p class="hint" id="hint" hidden></p>
     </div>
     <div class="pair" aria-hidden="true">
-      <div class="phone p1"><img src="site/s_plan.webp" alt="" fetchpriority="high" width="369" height="757"></div>
-      <div class="phone p2"><img src="site/s_game.webp" alt="" fetchpriority="high" width="369" height="757"></div>
+      <div class="phone p1"><img src="site-blue/s_plan.webp" alt="" fetchpriority="high" width="369" height="757"></div>
+      <div class="phone p2"><img src="site-blue/s_game.webp" alt="" fetchpriority="high" width="369" height="757"></div>
     </div>
   </div>
 </section>
@@ -337,35 +337,35 @@ a.badge-img:hover{transform:translateY(-2px)}
         <div class="time">09:00</div>
         <div class="stop-body">
           <div class="card stop-text"><h3 data-t="s1_h">Say where you're going</h3><p data-t="s1_p">Pick a city, how long you'll stay and what you enjoy: museums, food, viewpoints, a slow pace or a packed day.</p></div>
-          <div class="shots"><div class="shot"><img src="site/s_home.webp" alt="Viaro start screen asking where you are going" loading="lazy" width="369" height="757"></div></div>
+          <div class="shots"><div class="shot"><img src="site-blue/s_home.webp" alt="Viaro start screen asking where you are going" loading="lazy" width="369" height="757"></div></div>
         </div>
       </li>
       <li class="stop">
         <div class="time">09:01</div>
         <div class="stop-body">
           <div class="card stop-text"><h3 data-t="s2_h">Get your plan in seconds</h3><p data-t="s2_p">Each day stays in one part of the city, with a time for every stop and realistic walks between them.</p></div>
-          <div class="shots"><div class="shot"><img src="site/s_plan.webp" alt="A three-day Berlin plan in Viaro" loading="lazy" width="369" height="757"></div></div>
+          <div class="shots"><div class="shot"><img src="site-blue/s_plan.webp" alt="A three-day Berlin plan in Viaro" loading="lazy" width="369" height="757"></div></div>
         </div>
       </li>
       <li class="stop">
         <div class="time">10:00</div>
         <div class="stop-body">
           <div class="card stop-text"><h3 data-t="s3_h">Follow the route</h3><p data-t="s3_p">Every stop sits on a real map with its photo. Switch to the level view and collect stars as you tick stops off.</p></div>
-          <div class="shots"><div class="shot"><img src="site/s_map.webp" alt="Day map with photo stops" loading="lazy" width="369" height="757"></div><div class="shot"><img src="site/s_game.webp" alt="Level view of the day's route" loading="lazy" width="369" height="757"></div></div>
+          <div class="shots"><div class="shot"><img src="site-blue/s_map.webp" alt="Day map with photo stops" loading="lazy" width="369" height="757"></div><div class="shot"><img src="site-blue/s_game.webp" alt="Level view of the day's route" loading="lazy" width="369" height="757"></div></div>
         </div>
       </li>
       <li class="stop">
         <div class="time">12:30</div>
         <div class="stop-body">
           <div class="card stop-text"><h3 data-t="s4_h">Know before you arrive</h3><p data-t="s4_p">Opening hours are checked against OpenStreetMap, with entry prices and booking tips, so you don't walk up to a closed door.</p></div>
-          <div class="shots"><div class="shot"><img src="site/s_day.webp" alt="Stop details with opening hours and entry price" loading="lazy" width="369" height="757"></div></div>
+          <div class="shots"><div class="shot"><img src="site-blue/s_day.webp" alt="Stop details with opening hours and entry price" loading="lazy" width="369" height="757"></div></div>
         </div>
       </li>
       <li class="stop">
         <div class="time">18:00</div>
         <div class="stop-body">
           <div class="card stop-text"><h3 data-t="s5_h">Find the next trip in Reels</h3><p data-t="s5_p">Swipe through plans other travellers made and use any of them as your starting point.</p></div>
-          <div class="shots"><div class="shot"><img src="site/s_reels.webp" alt="Reels with travel plans from other users" loading="lazy" width="369" height="757"></div></div>
+          <div class="shots"><div class="shot"><img src="site-blue/s_reels.webp" alt="Reels with travel plans from other users" loading="lazy" width="369" height="757"></div></div>
         </div>
       </li>
       <li class="stop">
@@ -390,12 +390,12 @@ a.badge-img:hover{transform:translateY(-2px)}
     </div>
   </div>
   <div class="strip" id="strip" tabindex="0" role="region" aria-label="App screenshots" data-al="g_region">
-    <figure><div class="shot"><img src="site/s_home.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c1">Start a trip</figcaption></figure>
-    <figure><div class="shot"><img src="site/s_plan.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c2">Your plan</figcaption></figure>
-    <figure><div class="shot"><img src="site/s_map.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c3">Map with photos</figcaption></figure>
-    <figure><div class="shot"><img src="site/s_game.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c4">Level view</figcaption></figure>
-    <figure><div class="shot"><img src="site/s_day.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c5">Stop details</figcaption></figure>
-    <figure><div class="shot"><img src="site/s_reels.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c6">Reels</figcaption></figure>
+    <figure><div class="shot"><img src="site-blue/s_home.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c1">Start a trip</figcaption></figure>
+    <figure><div class="shot"><img src="site-blue/s_plan.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c2">Your plan</figcaption></figure>
+    <figure><div class="shot"><img src="site-blue/s_map.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c3">Map with photos</figcaption></figure>
+    <figure><div class="shot"><img src="site-blue/s_game.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c4">Level view</figcaption></figure>
+    <figure><div class="shot"><img src="site-blue/s_day.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c5">Stop details</figcaption></figure>
+    <figure><div class="shot"><img src="site-blue/s_reels.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c6">Reels</figcaption></figure>
   </div>
 </section>
 
@@ -416,28 +416,28 @@ a.badge-img:hover{transform:translateY(-2px)}
     <div class="go-card">
       <svg class="go-map" viewBox="0 0 1000 460" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <pattern id="gGrid" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><path d="M0 0H46M0 0V46" stroke="rgba(250,244,236,.07)" stroke-width="1.4" fill="none"/></pattern>
+          <pattern id="gGrid" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><path d="M0 0H46M0 0V46" stroke="rgba(247,250,255,.07)" stroke-width="1.4" fill="none"/></pattern>
           <filter id="gGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
-          <radialGradient id="gSun" cx="82%" cy="18%" r="55%"><stop offset="0" stop-color="#C8202F" stop-opacity=".55"/><stop offset=".55" stop-color="#C8202F" stop-opacity=".12"/><stop offset="1" stop-color="#C8202F" stop-opacity="0"/></radialGradient>
-          <radialGradient id="gWarm" cx="8%" cy="100%" r="45%"><stop offset="0" stop-color="#F6C945" stop-opacity=".22"/><stop offset="1" stop-color="#F6C945" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gSun" cx="82%" cy="18%" r="55%"><stop offset="0" stop-color="#2563EB" stop-opacity=".55"/><stop offset=".55" stop-color="#2563EB" stop-opacity=".12"/><stop offset="1" stop-color="#2563EB" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gWarm" cx="8%" cy="100%" r="45%"><stop offset="0" stop-color="#FF7A61" stop-opacity=".22"/><stop offset="1" stop-color="#FF7A61" stop-opacity="0"/></radialGradient>
         </defs>
         <rect width="1000" height="460" fill="url(#gGrid)"/>
-        <path d="M-40 120 C 160 80, 260 220, 420 190 S 700 40, 1040 110" stroke="#1E3B47" stroke-width="44" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M-40 120 C 160 80, 260 220, 420 190 S 700 40, 1040 110" stroke="#1B3F66" stroke-width="44" fill="none" stroke-linecap="round" opacity=".9"/>
         <path d="M-40 120 C 160 80, 260 220, 420 190 S 700 40, 1040 110" stroke="rgba(120,180,200,.12)" stroke-width="2" fill="none" stroke-dasharray="1 14"/>
-        <ellipse cx="560" cy="340" rx="90" ry="46" fill="#25392B" opacity=".75"/>
-        <ellipse cx="160" cy="400" rx="70" ry="34" fill="#25392B" opacity=".6"/>
-        <ellipse cx="880" cy="300" rx="60" ry="40" fill="#25392B" opacity=".55"/>
-        <g stroke="rgba(250,244,236,.14)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M-20 300 L 1020 250"/><path d="M300 -20 L 380 480"/><path d="M720 -20 L 650 480"/><path d="M-20 30 L 520 470"/></g>
+        <ellipse cx="560" cy="340" rx="90" ry="46" fill="#1D3A3A" opacity=".75"/>
+        <ellipse cx="160" cy="400" rx="70" ry="34" fill="#1D3A3A" opacity=".6"/>
+        <ellipse cx="880" cy="300" rx="60" ry="40" fill="#1D3A3A" opacity=".55"/>
+        <g stroke="rgba(247,250,255,.14)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M-20 300 L 1020 250"/><path d="M300 -20 L 380 480"/><path d="M720 -20 L 650 480"/><path d="M-20 30 L 520 470"/></g>
         <rect width="1000" height="460" fill="url(#gSun)"/><rect width="1000" height="460" fill="url(#gWarm)"/>
         <path class="rt-glow" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120" filter="url(#gGlow)"/>
         <path class="rt-base" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120"/>
         <path class="rt-line" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120"/>
-        <g class="pin"><circle cx="520" cy="420" r="13" fill="#F6C945"/><circle cx="520" cy="420" r="13" fill="none" stroke="#FAF4EC" stroke-width="3"/></g>
-        <g class="pin"><circle cx="700" cy="260" r="13" fill="#EBB2B0"/><circle cx="700" cy="260" r="13" fill="none" stroke="#FAF4EC" stroke-width="3"/></g>
-        <g class="pin"><circle cx="905" cy="120" r="15" fill="#FAF4EC"/><circle cx="905" cy="120" r="6" fill="#C8202F"/></g>
+        <g class="pin"><circle cx="520" cy="420" r="13" fill="#FF7A61"/><circle cx="520" cy="420" r="13" fill="none" stroke="#F7FAFF" stroke-width="3"/></g>
+        <g class="pin"><circle cx="700" cy="260" r="13" fill="#9CC2FF"/><circle cx="700" cy="260" r="13" fill="none" stroke="#F7FAFF" stroke-width="3"/></g>
+        <g class="pin"><circle cx="905" cy="120" r="15" fill="#F7FAFF"/><circle cx="905" cy="120" r="6" fill="#2563EB"/></g>
       </svg>
       <div class="go-copy">
-        <img class="go-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt="" width="64" height="64">
+        <img class="go-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="64" height="64">
         <h2 id="go_h" data-t="go_h">Where are you going next?</h2>
         <p data-t="go_p">Plan your next city in a minute. Free to download.</p>
         <div class="stores badges">
@@ -457,17 +457,17 @@ a.badge-img:hover{transform:translateY(-2px)}
           <li data-t="gf3">Plan with friends</li>
         </ul>
       </div>
-      <div class="go-phone" aria-hidden="true"><div class="phone"><img src="site/s_map.webp" alt="" loading="lazy" width="369" height="757"></div></div>
+      <div class="go-phone" aria-hidden="true"><div class="phone"><img src="site-blue/s_map.webp" alt="" loading="lazy" width="369" height="757"></div></div>
     </div>
   </div>
 </section>
 </main>
-<div class="dock" id="dock" aria-hidden="true"><div class="dock-in"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt=""><p data-t="dock_p">Plan any city day by day with Viaro</p><a class="btn red" href="https://apps.apple.com/app/id6838491483" tabindex="-1" data-t="dock">Download</a></div></div>
+<div class="dock" id="dock" aria-hidden="true"><div class="dock-in"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt=""><p data-t="dock_p">Plan any city day by day with Viaro</p><a class="btn red" href="https://apps.apple.com/app/id6838491483" tabindex="-1" data-t="dock">Download</a></div></div>
 
 <footer>
   <div class="wrap foot">
     <div>
-      <a class="brand" href="/" aria-label="Viaro"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt="" width="32" height="32"><b>viaro</b></a>
+      <a class="brand" href="/" aria-label="Viaro"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32"><b>viaro</b></a>
       <p data-t="foot_p">An AI travel planner that turns any city into a day-by-day plan you can actually follow.</p>
     </div>
     <div>

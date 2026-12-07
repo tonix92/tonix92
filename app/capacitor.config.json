@@ -2,24 +2,24 @@
   "appId": "tips.vianto.app",
   "appName": "Viaro",
   "webDir": "www",
-  "backgroundColor": "#F7F2EA",
+  "backgroundColor": "#F3F6FC",
   "android": {
-    "backgroundColor": "#F7F2EA"
+    "backgroundColor": "#F3F6FC"
   },
   "ios": {
-    "backgroundColor": "#F7F2EA",
+    "backgroundColor": "#F3F6FC",
     "contentInset": "never"
   },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#F7F2EA",
+      "backgroundColor": "#F3F6FC",
       "showSpinner": false
     },
     "StatusBar": {
       "style": "LIGHT",
-      "backgroundColor": "#F7F2EA",
+      "backgroundColor": "#F3F6FC",
       "overlaysWebView": false
     }
   }
