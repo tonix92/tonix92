@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-itunes-app" content="app-id=6838491483">
 <script>
-function badgeFail(img) { img.hidden = true; const f = img.parentElement.querySelector(".fb"); if (f) f.hidden = false; }
+function badgeFail(img) { const alt = (img.dataset.alt || "").split("|").filter(Boolean); if (alt.length) { img.dataset.alt = alt.slice(1).join("|"); img.src = alt[0]; return; } img.hidden = true; const f = img.parentElement.querySelector(".fb"); if (f) f.hidden = false; }
 // Linket e vjetra (?p=…, ?u=…, login) shkojnë te app-i
 if (location.search.length > 1 || location.hash.length > 1) location.replace("/app/" + location.search + location.hash);
 </script>
@@ -305,7 +305,7 @@ a.badge-img:hover{transform:translateY(-2px)}
       <p class="lead" data-t="lead">Tell Viaro the city, how many days you have and what you love. You get a plan with times for every stop, a map and the walk in between.</p>
       <div class="stores badges">
         <a class="badge-img" href="https://apps.apple.com/app/id6838491483" aria-label="Download on the App Store">
-          <img class="b-as" src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
+          <img class="b-as" src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" data-alt="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg|https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
           <span class="store store-lg fb" hidden><span class="st-t"><small>Download on the</small><span>App Store</span></span></span>
         </a>
         <span class="badge-img soon-badge" aria-label="Google Play, coming soon">
@@ -439,7 +439,7 @@ a.badge-img:hover{transform:translateY(-2px)}
         <p data-t="go_p">Plan your next city in a minute. Free to download.</p>
         <div class="stores badges">
           <a class="badge-img" href="https://apps.apple.com/app/id6838491483" aria-label="Download on the App Store">
-            <img class="b-as" src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
+            <img class="b-as" src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" data-alt="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg|https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
             <span class="store store-lg fb" hidden><span class="st-t"><small>Download on the</small><span>App Store</span></span></span>
           </a>
           <span class="badge-img soon-badge" aria-label="Google Play, coming soon">
@@ -579,7 +579,7 @@ if (/Android/i.test(navigator.userAgent)) { const h = document.getElementById("h
 const BL = { en: ["en-us", "en"], de: ["de-de", "de"], sq: ["en-us", "en"] };
 function setBadges(l) {
   const [a, g] = BL[l] || BL.en;
-  document.querySelectorAll("img.b-as").forEach(i => { if (!i.hidden) i.src = "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/" + a + "?size=250x83"; });
+  document.querySelectorAll("img.b-as").forEach(i => { if (!i.hidden && a !== "en-us") { i.dataset.alt = i.src.split("?")[0].replace(/[a-z]{2}-[a-z]{2}$/, "en-us") + "|" + (i.dataset.alt || ""); i.src = "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/" + a; } });
   document.querySelectorAll("img.b-gp").forEach(i => { if (!i.hidden) i.src = "https://play.google.com/intl/" + (g === "de" ? "de_de" : "en_us") + "/badges/static/images/badges/" + g + "_badge_web_generic.png"; });
 }
 sel.value = L; setLang(L);
