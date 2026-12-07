@@ -236,13 +236,26 @@ a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(42,36
 .go-copy,.go-phone{z-index:2}
 .go .stores{align-items:flex-start;gap:14px}
 .badge-img{display:inline-flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
-.badge-img img{height:56px;width:auto;display:block}
-.soon-badge img{height:56px}
 .soon-badge em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2px;color:#F6D98E}
 a.badge-img{transition:transform .2s ease}
 a.badge-img:hover{transform:translateY(-2px)}
 @media (max-width:900px){.go-card:after{background:linear-gradient(180deg,rgba(26,20,18,.94) 0%,rgba(26,20,18,.8) 55%,rgba(26,20,18,.2) 100%)}.go-map{display:block}}
 @media (prefers-reduced-motion:reduce){a.badge-img{transition:none}a.badge-img:hover{transform:none}}
+
+/* distinktivët zyrtarë */
+.badges{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}
+.badge-img{display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;line-height:0}
+.badge-img .b-as{height:56px;width:auto}
+.badge-img .b-gp{height:84px;width:auto;margin:-14px -10px}
+.soon-badge em{line-height:1.2;margin-top:2px}
+.hero .soon-badge em{color:var(--mut)}
+@media (max-width:380px){.badge-img .b-as{height:48px}.badge-img .b-gp{height:72px;margin:-12px -9px}}
+/* shiriti poshtë si te dua.com */
+.dock{background:var(--card);border:1px solid var(--cardline);border-radius:22px;padding:10px 10px 10px 12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.dock-in{display:flex;align-items:center;gap:12px}
+.dock-in img{width:44px;height:44px;border-radius:12px;flex:none}
+.dock-in p{margin:0;flex:1;font-size:14px;line-height:1.3;font-weight:600;color:var(--ink)}
+.dock .btn{width:auto;min-height:44px;padding:0 18px;box-shadow:none;flex:none}
 
 /* temë e errët e vetë faqes, që shfletuesi të mos i ndryshojë ngjyrat */
 :root{color-scheme:light dark}
@@ -290,12 +303,15 @@ a.badge-img:hover{transform:translateY(-2px)}
       <span class="badge"><i></i><span data-t="badge">AI trip planner · now on the App Store</span></span>
       <h1 data-t="h1">Any city, planned day by day.</h1>
       <p class="lead" data-t="lead">Tell Viaro the city, how many days you have and what you love. You get a plan with times for every stop, a map and the walk in between.</p>
-      <div class="stores">
-        <a class="store" href="https://apps.apple.com/app/id6838491483">
-          <small data-t="as_small">Download on the</small><span>App Store</span>
+      <div class="stores badges">
+        <a class="badge-img" href="https://apps.apple.com/app/id6838491483" aria-label="Download on the App Store">
+          <img class="b-as" src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
+          <span class="store store-lg fb" hidden><span class="st-t"><small>Download on the</small><span>App Store</span></span></span>
         </a>
-        <span class="store soon" aria-disabled="true">
-          <small data-t="gp_small">Coming soon to</small><span>Google Play</span>
+        <span class="badge-img soon-badge" aria-label="Google Play, coming soon">
+          <img class="b-gp" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="217" height="84" onerror="badgeFail(this)">
+          <span class="store store-lg fb" hidden><span class="st-t"><small>Get it on</small><span>Google Play</span></span></span>
+          <em data-t="gp_soon">Coming soon</em>
         </span>
       </div>
       <p class="hint" id="hint" hidden></p>
@@ -421,13 +437,13 @@ a.badge-img:hover{transform:translateY(-2px)}
         <img class="go-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt="" width="64" height="64">
         <h2 id="go_h" data-t="go_h">Where are you going next?</h2>
         <p data-t="go_p">Plan your next city in a minute. Free to download.</p>
-        <div class="stores">
+        <div class="stores badges">
           <a class="badge-img" href="https://apps.apple.com/app/id6838491483" aria-label="Download on the App Store">
-            <img id="bAS" src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="180" height="60" onerror="badgeFail(this)">
+            <img class="b-as" src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
             <span class="store store-lg fb" hidden><span class="st-t"><small>Download on the</small><span>App Store</span></span></span>
           </a>
           <span class="badge-img soon-badge" aria-label="Google Play, coming soon">
-            <img id="bGP" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="202" height="60" onerror="badgeFail(this)">
+            <img class="b-gp" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="217" height="84" onerror="badgeFail(this)">
             <span class="store store-lg fb" hidden><span class="st-t"><small>Get it on</small><span>Google Play</span></span></span>
             <em data-t="gp_soon">Coming soon</em>
           </span>
@@ -443,7 +459,7 @@ a.badge-img:hover{transform:translateY(-2px)}
   </div>
 </section>
 </main>
-<div class="dock" id="dock" aria-hidden="true"><a class="btn red" href="https://apps.apple.com/app/id6838491483" tabindex="-1" data-t="dock">Get Viaro on the App Store</a></div>
+<div class="dock" id="dock" aria-hidden="true"><div class="dock-in"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22%23C8202F%22/%3E%3Cpath%20d%3D%22M46%2052%20L80%20110%20L114%2052%22%20fill%3D%22none%22%20stroke%3D%22%23FAF4EC%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23F6C945%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2252%22%20r%3D%2214%22%20fill%3D%22%23EBB2B0%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%2215%22%20fill%3D%22%23FAF4EC%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22110%22%20r%3D%226%22%20fill%3D%22%23C8202F%22/%3E%3C/svg%3E" alt=""><p data-t="dock_p">Plan any city day by day with Viaro</p><a class="btn red" href="https://apps.apple.com/app/id6838491483" tabindex="-1" data-t="dock">Download</a></div></div>
 
 <footer>
   <div class="wrap foot">
@@ -487,7 +503,7 @@ const T = {
     e3_h:"Wanderungen in der Nähe", e3_p:"Wanderwege nahe der Stadt, wenn du einen Tag draußen verbringen willst.",
     e4_h:"9 Sprachen", e4_p:"Darunter Deutsch, Englisch und Albanisch.",
     badge:"KI-Reiseplaner · jetzt im App Store", foot_p:"Ein KI-Reiseplaner, der jede Stadt in einen Tag-für-Tag-Plan verwandelt, dem du wirklich folgen kannst.", f_app:"App", f_co:"Viaro",
-    skip:"Zum Inhalt springen", g_h:"Ein Blick in die App", g_prev:"Vorherige Bilder", g_next:"Nächste Bilder", g_region:"App-Screenshots", c1:"Reise starten", c2:"Dein Plan", c3:"Karte mit Fotos", c4:"Level-Ansicht", c5:"Details zum Stopp", c6:"Reels", dock:"Viaro im App Store holen",
+    skip:"Zum Inhalt springen", g_h:"Ein Blick in die App", g_prev:"Vorherige Bilder", g_next:"Nächste Bilder", g_region:"App-Screenshots", c1:"Reise starten", c2:"Dein Plan", c3:"Karte mit Fotos", c4:"Level-Ansicht", c5:"Details zum Stopp", c6:"Reels", dock:"Laden", dock_p:"Plane jede Stadt Tag für Tag mit Viaro",
     go_p:"Plane deine nächste Stadt in einer Minute. Kostenlos.", gf1:"Jede Stadt der Welt", gf2:"9 Sprachen", gf3:"Mit Freunden planen",
     gp_soon:"Bald verfügbar",
     go_h:"Wohin geht's als Nächstes?", open_web:"Im Browser öffnen", privacy:"Datenschutz", contact:"Kontakt"
@@ -511,7 +527,7 @@ const T = {
     e3_h:"Shtigje afër", e3_p:"Shtigje ecjeje pranë qytetit kur do një ditë në natyrë.",
     e4_h:"9 gjuhë", e4_p:"Përfshirë shqipen, anglishten dhe gjermanishten.",
     badge:"Planifikues udhëtimesh me AI · tani në App Store", foot_p:"Planifikues udhëtimesh me AI që e kthen çdo qytet në plan ditë për ditë që mund ta ndjekësh vërtet.", f_app:"App-i", f_co:"Viaro",
-    skip:"Kalo te përmbajtja", g_h:"Shiko brenda app-it", g_prev:"Pamjet e mëparshme", g_next:"Pamjet e ardhshme", g_region:"Pamje nga app-i", c1:"Nis udhëtimin", c2:"Plani yt", c3:"Hartë me foto", c4:"Pamja me nivele", c5:"Detajet e ndalesës", c6:"Reels", dock:"Merr Viaro në App Store",
+    skip:"Kalo te përmbajtja", g_h:"Shiko brenda app-it", g_prev:"Pamjet e mëparshme", g_next:"Pamjet e ardhshme", g_region:"Pamje nga app-i", c1:"Nis udhëtimin", c2:"Plani yt", c3:"Hartë me foto", c4:"Pamja me nivele", c5:"Detajet e ndalesës", c6:"Reels", dock:"Shkarko", dock_p:"Planifiko çdo qytet ditë për ditë me Viaro",
     go_p:"Planifiko qytetin tjetër për një minutë. Falas.", gf1:"Çdo qytet në botë", gf2:"9 gjuhë", gf3:"Planifiko me shokët",
     gp_soon:"Së shpejti",
     go_h:"Ku po shkon herën tjetër?", open_web:"Hape në shfletues", privacy:"Privatësia", contact:"Kontakt"
@@ -562,9 +578,9 @@ if (/Android/i.test(navigator.userAgent)) { const h = document.getElementById("h
 // distinktivët zyrtarë sipas gjuhës; nëse s'ngarkohen, del butoni ynë
 const BL = { en: ["en-us", "en"], de: ["de-de", "de"], sq: ["en-us", "en"] };
 function setBadges(l) {
-  const [a, g] = BL[l] || BL.en, as = document.getElementById("bAS"), gp = document.getElementById("bGP");
-  if (as && !as.hidden) as.src = "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/" + a + "?size=250x83";
-  if (gp && !gp.hidden) gp.src = "https://play.google.com/intl/" + (g === "de" ? "de_de" : "en_us") + "/badges/static/images/badges/" + g + "_badge_web_generic.png";
+  const [a, g] = BL[l] || BL.en;
+  document.querySelectorAll("img.b-as").forEach(i => { if (!i.hidden) i.src = "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/" + a + "?size=250x83"; });
+  document.querySelectorAll("img.b-gp").forEach(i => { if (!i.hidden) i.src = "https://play.google.com/intl/" + (g === "de" ? "de_de" : "en_us") + "/badges/static/images/badges/" + g + "_badge_web_generic.png"; });
 }
 sel.value = L; setLang(L);
 sel.addEventListener("change", () => setLang(sel.value));
