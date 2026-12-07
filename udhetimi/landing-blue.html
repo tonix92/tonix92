@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F3F6FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+<title>Viaro · AI city trip planner</title>
+<meta name="description" content="Tell Viaro the city, how long you have and what you love. Get a day-by-day plan with times, a map and the walk between every stop.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Viaro">
+<meta property="og:title" content="Viaro · AI city trip planner">
+<meta property="og:description" content="A day-by-day plan for any city, with times, a map and the walk between every stop.">
+<meta property="og:image" content="https://viaroapp.com/og-en.png">
+<meta property="og:url" content="https://viaroapp.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-itunes-app" content="app-id=6838491483">
+<script>
+function badgeFail(img) { const alt = (img.dataset.alt || "").split("|").filter(Boolean); if (alt.length) { img.dataset.alt = alt.slice(1).join("|"); img.src = alt[0]; return; } img.hidden = true; const f = img.parentElement.querySelector(".fb"); if (f) f.hidden = false; }
+// Linket e vjetra (?p=…, ?u=…, login) shkojnë te app-i
+if (location.search.length > 1 || location.hash.length > 1) location.replace("/app/" + location.search + location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --card:rgba(255,255,255,.82); --cardline:rgba(19,33,63,.10);
+  --paper:#F3F6FC; --paper2:#E6EDF9; --ink:#13213F; --mut:#5B6782;
+  --red:#2563EB; --red2:#1E40AF; --sun:#FFC83D; --rose:#9CC2FF; --cream:#F7FAFF;
+  --serif:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
+
+/* sfondi si në app: monumente me vijë të hollë */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%237E93B8' stroke-width='1.6' opacity='.15' stroke-linecap='round' stroke-linejoin='round'%3E %3Cg transform='translate%2820 10%29'%3E%3Cpath d='M40 0v8M37 8h6l2 30h-10zM35 38h10l6 34H29zM27 72h26M29 72q-8 30-20 48M51 72q8 30 20 48M9 120h12q19-30 38 0h12M33 50h14M24 98h32'/%3E%3C/g%3E %3Cg transform='translate%28130 50%29'%3E%3Cpath d='M0 70V30q0-14 60-14t60 14v40zM0 30q60 10 120 0M0 50q60 10 120 0'/%3E%3Cpath d='M12 70V58q4-6 8 0v12M32 70V60q4-6 8 0v10M52 70V61q4-6 8 0v9M72 70V61q4-6 8 0v9M92 70V60q4-6 8 0v10M12 42v-6q4-5 8 0v6M32 44v-6q4-5 8 0v6M52 45v-6q4-5 8 0v6M72 45v-6q4-5 8 0v6M92 44v-6q4-5 8 0v6'/%3E%3C/g%3E %3Cg transform='translate%28300 10%29'%3E%3Cpath d='M30 0l-8 22h16zM22 22h16v10H22zM18 32h24v18H18zM20 50h20v70H20zM14 120h32'/%3E%3Ccircle cx='30' cy='41' r='6'/%3E%3Cpath d='M30 41v-4M30 41l3 2M25 62h10M25 80h10M25 98h10'/%3E%3C/g%3E %3Cg transform='translate%2840 180%29'%3E%3Cg transform='rotate%285 30 120%29'%3E%3Cpath d='M14 20h32v100H14zM16 10h28v10H16zM20 4h20v6H20zM14 40h32M14 60h32M14 80h32M14 100h32'/%3E%3Cpath d='M20 26v10M30 26v10M40 26v10M20 66v10M30 66v10M40 66v10'/%3E%3C/g%3E%3Cpath d='M0 124h70'/%3E%3C/g%3E %3Cg transform='translate%28150 200%29'%3E%3Cpath d='M0 100h130M4 100V40h122v60M0 40h130M0 30h130v10H0zM40 30V18h50v12M56 18v-8h18v8M60 10q5-8 10 0'/%3E%3Cpath d='M16 40v60M30 40v60M48 40v60M62 40v60M68 40v60M82 40v60M100 40v60M114 40v60'/%3E%3C/g%3E %3Cg transform='translate%28305 180%29'%3E%3Cpath d='M0 90h100M6 90V44h88v46M0 44l50-26 50 26zM20 44l30-16 30 16'/%3E%3Cpath d='M14 44v46M28 44v46M42 44v46M58 44v46M72 44v46M86 44v46'/%3E%3C/g%3E %3Cg transform='translate%2825 330%29'%3E%3Cpath d='M30 80V30h20v50M26 80h28M30 30l10-12 10 12M36 80V64h8v16'/%3E%3Cpath d='M40 22L12 -4M40 22l28-26M40 22l-26 26M40 22l26 26'/%3E%3Cpath d='M12 -4l-4 8 26 22M68 -4l4 8-26 22M14 48l-6-6 24-22M66 48l6-6-24-22'/%3E%3C/g%3E %3Cg transform='translate%28150 320%29'%3E%3Cpath d='M0 92h120M10 92V40l6-34 6 34v52M30 92V30l7-30 7 30v62M52 92V20l8-24 8 24v72M76 92V30l7-30 7 30v62M98 92V40l6-34 6 34v52'/%3E%3Cpath d='M60 50v42M56 70h8M60 92V82q-6 0-6 10M60 82q6 0 6 10'/%3E%3C/g%3E %3Cg transform='translate%28300 320%29'%3E%3Cpath d='M10 92h100M20 92V56h80v36M30 56q30-50 60 0M44 34q16-14 32 0M60 22v-8M4 92V20M116 92V20M4 20l0-10 0 0M116 20v-10M2 30h4M114 30h4'/%3E%3Cpath d='M4 10l-2 8h4zM116 10l-2 8h4zM36 92V74q4-6 8 0v18M56 92V72q4-6 8 0v20M76 92V74q4-6 8 0v18'/%3E%3C/g%3E %3C/g%3E%3C/svg%3E ") 0 0/420px 420px,var(--paper);background-attachment:fixed}
+@media (prefers-color-scheme:dark){body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%23C9D6F0' stroke-width='1.6' opacity='.06' stroke-linecap='round' stroke-linejoin='round'%3E %3Cg transform='translate%2820 10%29'%3E%3Cpath d='M40 0v8M37 8h6l2 30h-10zM35 38h10l6 34H29zM27 72h26M29 72q-8 30-20 48M51 72q8 30 20 48M9 120h12q19-30 38 0h12M33 50h14M24 98h32'/%3E%3C/g%3E %3Cg transform='translate%28130 50%29'%3E%3Cpath d='M0 70V30q0-14 60-14t60 14v40zM0 30q60 10 120 0M0 50q60 10 120 0'/%3E%3Cpath d='M12 70V58q4-6 8 0v12M32 70V60q4-6 8 0v10M52 70V61q4-6 8 0v9M72 70V61q4-6 8 0v9M92 70V60q4-6 8 0v10M12 42v-6q4-5 8 0v6M32 44v-6q4-5 8 0v6M52 45v-6q4-5 8 0v6M72 45v-6q4-5 8 0v6M92 44v-6q4-5 8 0v6'/%3E%3C/g%3E %3Cg transform='translate%28300 10%29'%3E%3Cpath d='M30 0l-8 22h16zM22 22h16v10H22zM18 32h24v18H18zM20 50h20v70H20zM14 120h32'/%3E%3Ccircle cx='30' cy='41' r='6'/%3E%3Cpath d='M30 41v-4M30 41l3 2M25 62h10M25 80h10M25 98h10'/%3E%3C/g%3E %3Cg transform='translate%2840 180%29'%3E%3Cg transform='rotate%285 30 120%29'%3E%3Cpath d='M14 20h32v100H14zM16 10h28v10H16zM20 4h20v6H20zM14 40h32M14 60h32M14 80h32M14 100h32'/%3E%3Cpath d='M20 26v10M30 26v10M40 26v10M20 66v10M30 66v10M40 66v10'/%3E%3C/g%3E%3Cpath d='M0 124h70'/%3E%3C/g%3E %3Cg transform='translate%28150 200%29'%3E%3Cpath d='M0 100h130M4 100V40h122v60M0 40h130M0 30h130v10H0zM40 30V18h50v12M56 18v-8h18v8M60 10q5-8 10 0'/%3E%3Cpath d='M16 40v60M30 40v60M48 40v60M62 40v60M68 40v60M82 40v60M100 40v60M114 40v60'/%3E%3C/g%3E %3Cg transform='translate%28305 180%29'%3E%3Cpath d='M0 90h100M6 90V44h88v46M0 44l50-26 50 26zM20 44l30-16 30 16'/%3E%3Cpath d='M14 44v46M28 44v46M42 44v46M58 44v46M72 44v46M86 44v46'/%3E%3C/g%3E %3Cg transform='translate%2825 330%29'%3E%3Cpath d='M30 80V30h20v50M26 80h28M30 30l10-12 10 12M36 80V64h8v16'/%3E%3Cpath d='M40 22L12 -4M40 22l28-26M40 22l-26 26M40 22l26 26'/%3E%3Cpath d='M12 -4l-4 8 26 22M68 -4l4 8-26 22M14 48l-6-6 24-22M66 48l6-6-24-22'/%3E%3C/g%3E %3Cg transform='translate%28150 320%29'%3E%3Cpath d='M0 92h120M10 92V40l6-34 6 34v52M30 92V30l7-30 7 30v62M52 92V20l8-24 8 24v72M76 92V30l7-30 7 30v62M98 92V40l6-34 6 34v52'/%3E%3Cpath d='M60 50v42M56 70h8M60 92V82q-6 0-6 10M60 82q6 0 6 10'/%3E%3C/g%3E %3Cg transform='translate%28300 320%29'%3E%3Cpath d='M10 92h100M20 92V56h80v36M30 56q30-50 60 0M44 34q16-14 32 0M60 22v-8M4 92V20M116 92V20M4 20l0-10 0 0M116 20v-10M2 30h4M114 30h4'/%3E%3Cpath d='M4 10l-2 8h4zM116 10l-2 8h4zM36 92V74q4-6 8 0v18M56 92V72q4-6 8 0v20M76 92V74q4-6 8 0v18'/%3E%3C/g%3E %3C/g%3E%3C/svg%3E ") 0 0/420px 420px,radial-gradient(1200px 600px at 80% -10%,#16203A 0%,transparent 60%),var(--paper);background-attachment:fixed}}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(243,246,252,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(19,33,63,.08)}
+.bar{display:flex;align-items:center;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:36px;height:36px}
+.brand b{font:400 28px/1 var(--serif);letter-spacing:.3px}
+nav{display:flex;gap:22px;margin-left:auto;font-weight:500;font-size:15px}
+nav a{text-decoration:none;color:var(--mut)}
+nav a:hover{color:var(--ink)}
+.lang{font:500 14px var(--sans);color:var(--ink);background:transparent;border:1px solid rgba(19,33,63,.18);border-radius:999px;padding:7px 12px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background .15s}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:var(--red2)}
+.btn.line{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
+.btn.line:hover{background:rgba(19,33,63,.06)}
+.btn.sm{min-height:40px;padding:0 18px;font-size:15px}
+.btn svg{width:20px;height:20px;flex:none}
+.store{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;background:var(--ink);color:var(--cream);border-radius:14px;padding:9px 18px 9px 16px;min-height:56px;text-decoration:none;border:0}
+.store small{font:500 12px var(--sans);opacity:.8}
+.store span{font:600 18px var(--sans)}
+.store.soon{background:transparent;color:var(--mut);border:1.5px dashed rgba(19,33,63,.3)}
+.stores{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* hero */
+.hero{padding:72px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+h1{font:400 clamp(44px,6.4vw,76px)/1.02 var(--serif);margin:0 0 22px;letter-spacing:-.5px}
+.lead{font-size:20px;line-height:1.55;color:var(--mut);max-width:31em;margin:0 0 32px}
+.web{margin-top:18px;font-size:15px;color:var(--mut)}
+.web a{color:var(--red);font-weight:600}
+.pair{position:relative;height:600px;max-width:540px;width:100%;margin-left:auto}
+.phone{position:absolute;width:258px;border-radius:40px;padding:9px;background:#151311;box-shadow:0 30px 60px -24px rgba(19,33,63,.45)}
+.phone img{border-radius:32px;width:100%;aspect-ratio:369/757;object-fit:cover}
+.pair .p1{left:0;top:56px;transform:rotate(-4deg)}
+.pair .p2{right:0;top:0;transform:rotate(3deg)}
+
+/* route timeline: the one bold idea */
+.day{padding:72px 0 40px}
+.day-head{max-width:640px;margin-bottom:56px}
+h2{font:400 clamp(34px,4.4vw,52px)/1.08 var(--serif);margin:0 0 14px}
+.day-head p{color:var(--mut);font-size:19px;margin:0}
+.route{position:relative;list-style:none;margin:0;padding:0}
+.route:before{content:"";position:absolute;left:84px;top:12px;bottom:12px;border-left:4px dashed var(--red);opacity:.85}
+.stop{position:relative;display:grid;grid-template-columns:70px 1fr;column-gap:56px;padding-bottom:88px}
+.stop:last-child{padding-bottom:0}
+.time{font:400 22px/1 var(--serif);color:var(--red);text-align:right;padding-top:6px}
+.stop:after{content:"";position:absolute;left:76px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 5px var(--paper)}
+.stop:nth-child(3n+2):after{background:var(--rose)}
+.stop:nth-child(3n):after{background:var(--cream);border:6px solid var(--red);width:22px;height:22px;left:75px}
+.stop-body{display:grid;grid-template-columns:minmax(0,400px) auto;justify-content:space-between;gap:56px;align-items:start}
+@media (min-width:901px){.stop-body{grid-template-columns:minmax(0,400px) 520px}.shots{justify-content:flex-start}}
+.stop h3{font:400 30px/1.15 var(--serif);margin:0 0 12px}
+.stop p{margin:0;color:var(--mut);max-width:30em}
+.shots{display:flex;gap:18px}
+.shot{width:240px;border-radius:34px;padding:8px;background:#151311;box-shadow:0 24px 48px -24px rgba(19,33,63,.4)}
+.shot img{border-radius:27px;aspect-ratio:369/757;object-fit:cover;width:100%}
+.memo{width:240px;aspect-ratio:369/757;border-radius:34px;background:var(--ink);color:var(--cream);padding:28px 22px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.memo .grid{position:absolute;inset:18px 18px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.memo .grid i{aspect-ratio:1;border-radius:10px;background:#22304F}
+.memo .grid i:nth-child(2){background:var(--red)}.memo .grid i:nth-child(4){background:var(--sun)}.memo .grid i:nth-child(9){background:var(--rose)}
+.memo b{font:400 24px/1.15 var(--serif)}
+.memo small{opacity:.7;margin-top:6px}
+
+/* extras */
+.extras{padding:88px 0 24px}
+.extras ul{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink)}
+.extras li{padding:22px 22px 8px 0}
+.extras li+li{padding-left:22px;border-left:1px solid rgba(19,33,63,.14)}
+.extras h3{font:600 17px var(--sans);margin:0 0 6px}
+.extras p{margin:0;color:var(--mut);font-size:15px}
+
+/* closing */
+.go{margin:96px 0 0;padding:0 0 72px}
+.go-card{position:relative;overflow:hidden;border-radius:36px;color:#F7FAFF;padding:64px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;min-height:440px;
+  background:radial-gradient(520px 380px at 88% 10%,rgba(96,165,250,.55),transparent 70%),radial-gradient(460px 320px at 0% 100%,rgba(246,201,69,.18),transparent 70%),linear-gradient(135deg,#2563EB 0%,#1E40AF 55%,#0B1638 100%);
+  box-shadow:0 40px 80px -40px rgba(30,64,175,.7)}
+.go-card:before{content:"";position:absolute;inset:0;background:inherit;opacity:0}
+.go-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.go-route path{fill:none;stroke:rgba(247,250,255,.3);stroke-width:3;stroke-dasharray:2 12;stroke-linecap:round}
+.go-copy{position:relative;z-index:1;align-self:center}
+.go-icon{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45),0 0 0 3px rgba(247,250,255,.25);margin-bottom:22px}
+.go h2{margin:0 0 12px;max-width:11em;color:#F7FAFF}
+.go-copy>p{margin:0 0 28px;font-size:18px;color:rgba(247,250,255,.82)}
+.store-lg{flex-direction:row;align-items:center;gap:12px;padding:10px 20px 10px 16px;min-height:60px}
+.store-lg svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-t{display:flex;flex-direction:column;line-height:1.1}
+.go .store{background:#F7FAFF;color:#13213F}
+.go .store.soon{background:rgba(247,250,255,.08);color:#F7FAFF;border:1.5px dashed rgba(247,250,255,.5)}
+.go-facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:28px 0 0;padding:0;font-size:14px;font-weight:600;color:rgba(247,250,255,.85)}
+.go-facts li{display:flex;align-items:center;gap:8px}
+.go-facts li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.go-facts li:nth-child(2):before{background:var(--rose)}
+.go-facts li:nth-child(3):before{background:#F7FAFF}
+.go-phone{position:relative;z-index:1}
+.go-phone .phone{position:absolute;width:250px;right:30px;top:6px;transform:rotate(6deg);box-shadow:0 40px 70px -20px rgba(0,0,0,.6)}
+@media (max-width:900px){.go-card{grid-template-columns:1fr;padding:44px 28px 0;border-radius:28px;min-height:0}.go-phone{height:300px}.go-phone .phone{width:210px;left:50%;right:auto;top:0;transform:translateX(-50%) rotate(4deg)}}
+@media (max-width:520px){.go-card{padding:36px 22px 0}.go-copy>p{font-size:16px}.store-lg{min-height:56px}}
+footer{font-size:14px;color:var(--mut)}
+.foot .brand b{font-size:24px}
+.foot .brand img{width:32px;height:32px}
+
+@media (max-width:900px){
+  nav a{display:none}
+  .hero{padding-top:40px}
+  .hero .wrap{grid-template-columns:1fr}
+  .pair{height:470px;max-width:440px;width:100%;margin:0 auto}
+  .phone{width:210px}
+  .route:before{left:12px}
+  .stop{grid-template-columns:1fr;padding-left:44px;padding-bottom:64px}
+  .stop:after{left:4px}
+  .stop:nth-child(3n):after{left:3px}
+  .time{text-align:left;margin-bottom:10px}
+  .stop-body{grid-template-columns:1fr;gap:28px}
+  .shot,.memo{width:200px}
+  .shots{gap:12px}
+  .extras ul{grid-template-columns:1fr 1fr;row-gap:8px}
+  .extras li:nth-child(3){padding-left:0;border-left:0}
+}
+@media (max-width:520px){
+  .shot,.memo{width:168px}
+  .extras ul{grid-template-columns:1fr}
+  .extras li,.extras li+li{padding-left:0;border-left:0;border-bottom:1px solid rgba(19,33,63,.12);padding-bottom:18px}
+  .bar .btn{display:none}
+}
+
+/* kartat */
+.card{background:var(--card);border:1px solid var(--cardline);border-radius:24px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px -28px rgba(19,33,63,.35)}
+.stop-text{padding:26px 28px}
+.hero-copy{position:relative}
+.pair:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#BFD7FF 0%,#60A5FA 45%,rgba(37,99,235,.0) 72%);opacity:.45;right:40px;top:90px;filter:blur(2px)}
+.badge{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--sans);color:var(--red);background:var(--card);border:1px solid var(--cardline);padding:6px 12px 6px 8px;border-radius:999px;margin-bottom:22px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px rgba(246,201,69,.3)}
+.extras ul{border-top:0;gap:16px}
+.extras li,.extras li+li{border:1px solid var(--cardline);background:var(--card);border-radius:22px;padding:24px}
+.extras li svg{width:28px;height:28px;color:var(--red);margin-bottom:14px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px;padding:56px 24px 28px;border-top:1px solid var(--cardline)}
+.foot p{margin:10px 0 0;max-width:26em}
+.foot h4{font:600 14px var(--sans);color:var(--ink);margin:4px 0 12px}
+.foot a{display:block;text-decoration:none;color:var(--mut);margin:0 0 8px}
+.foot a:hover{color:var(--ink)}
+.copy{padding:0 24px 36px;font-size:13px}
+.foot a.brand{display:flex;margin:0;color:var(--ink)}
+@media (max-width:900px){.extras li,.extras li+li,.extras li:nth-child(3){padding:22px;border-left:1px solid var(--cardline)}.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}.pair:before{width:300px;height:300px;right:10%;top:60px}}
+@media (max-width:520px){.extras li,.extras li+li{padding:20px;border:1px solid var(--cardline)}}
+
+
+/* përmirësime UI/UX */
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--red);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+.lang,.arrow{cursor:pointer}
+.store{transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
+a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(19,33,63,.6)}
+.hint{margin:14px 0 0;font-size:15px;color:var(--mut)}
+/* vija e rrugës mbushet ndërsa lëviz faqen */
+.route{--p:0}
+.route:after{content:"";position:absolute;left:84px;top:12px;width:4px;height:calc((100% - 24px) * var(--p));background:var(--red);border-radius:2px}
+/* galeria */
+.gallery{padding:96px 0 8px}
+.g-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
+.g-head h2{margin:0}
+.g-nav{display:flex;gap:10px}
+.arrow{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);display:grid;place-items:center;transition:background-color .2s ease,color .2s ease}
+.arrow:hover{background:var(--ink);color:var(--paper)}
+.arrow:disabled{opacity:.35;cursor:default;background:var(--card);color:var(--ink)}
+.arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.strip{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px max(24px,calc((100vw - var(--wrap))/2 + 24px)) 32px;scrollbar-width:none;scroll-padding-inline:max(24px,calc((100vw - var(--wrap))/2 + 24px))}
+.strip::-webkit-scrollbar{display:none}
+.strip figure{margin:0;flex:none;scroll-snap-align:start;text-align:center}
+.strip .shot{width:230px}
+.strip figcaption{margin-top:14px;font-weight:600;font-size:15px}
+/* butoni poshtë në telefon */
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:none;transform:translateY(140%);transition:transform .3s ease}
+.dock .btn{width:100%;min-height:52px;box-shadow:0 14px 30px -12px rgba(37,99,235,.6)}
+.dock.on{transform:none}
+@media (max-width:900px){.route:after{left:12px}}
+@media (max-width:640px){.dock{display:block}footer{padding-bottom:84px}.strip .shot{width:190px}.g-nav{display:none}}
+@media (prefers-reduced-motion:reduce){.store,.dock,.arrow{transition:none}a.store:hover{transform:none}}
+
+/* karta e shkarkimit: hartë e natës */
+.go-card{background:#0E1830!important;box-shadow:0 40px 80px -40px rgba(14,24,48,.8)!important}
+.go-card:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,24,48,.96) 0%,rgba(14,24,48,.82) 38%,rgba(14,24,48,.15) 70%,transparent 100%);z-index:0;pointer-events:none}
+.go-map{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.rt-glow{fill:none;stroke:#60A5FA;stroke-width:14;opacity:.55}
+.rt-base{fill:none;stroke:#FFE08A;stroke-width:10;stroke-linecap:round}
+.rt-line{fill:none;stroke:#2563EB;stroke-width:4;stroke-linecap:round}
+.go-copy,.go-phone{z-index:2}
+.go .stores{align-items:flex-start;gap:24px}
+@media (max-width:520px){.go .stores{gap:18px}}
+.badge-img{display:inline-flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
+.soon-badge em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2px;color:#FFE08A}
+a.badge-img{transition:transform .2s ease}
+a.badge-img:hover{transform:translateY(-2px)}
+@media (max-width:900px){.go-card:after{background:linear-gradient(180deg,rgba(14,24,48,.94) 0%,rgba(14,24,48,.8) 55%,rgba(14,24,48,.2) 100%)}.go-map{display:block}}
+@media (prefers-reduced-motion:reduce){a.badge-img{transition:none}a.badge-img:hover{transform:none}}
+
+/* distinktivët zyrtarë */
+.badges{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:24px}
+.badge-img{display:inline-flex;flex:none;flex-direction:column;align-items:center;gap:4px;text-decoration:none;line-height:0}
+.badge-img img{max-width:none;flex:none}
+.badge-img .b-as{height:56px;width:auto;margin:-4px 0}
+.badge-img .b-gp{height:84px;width:auto;margin:-18px -33px}
+.soon-badge em{line-height:1.2;margin-top:2px}
+.hero .soon-badge em{color:var(--mut)}
+@media (max-width:520px){.badges{gap:18px}.badge-img .b-as{height:46px;margin:-3px 0}.badge-img .b-gp{height:69px;margin:-15px -27px}}
+@media (max-width:360px){.badge-img .b-as{height:40px}.badge-img .b-gp{height:60px;margin:-13px -24px}}
+/* shiriti poshtë si te dua.com */
+.dock{background:var(--card);border:1px solid var(--cardline);border-radius:22px;padding:10px 10px 10px 12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.dock-in{display:flex;align-items:center;gap:12px}
+.dock-in img{width:44px;height:44px;border-radius:12px;flex:none}
+.dock-in p{margin:0;flex:1;font-size:14px;line-height:1.3;font-weight:600;color:var(--ink)}
+.dock .btn{width:auto;min-height:44px;padding:0 18px;box-shadow:none;flex:none}
+
+/* temë e errët e vetë faqes, që shfletuesi të mos i ndryshojë ngjyrat */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0B1220;--paper2:#141C2E;--ink:#EEF3FC;--mut:#A3AFC7;--card:rgba(20,28,46,.86);--cardline:rgba(238,243,252,.09)}
+  header{background:rgba(11,18,32,.82);border-bottom-color:rgba(238,243,252,.1)}
+  .lang{border-color:rgba(238,243,252,.25)}
+  .store{background:var(--ink);color:#0B1220}
+  .store.soon{background:transparent;color:var(--mut);border-color:rgba(238,243,252,.3)}
+  .phone,.shot{background:#000;box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
+  .memo{background:#141C2E}
+  .memo .grid i{background:#22304F}
+  .extras ul{border-top-color:var(--ink)}
+  .extras li+li{border-left-color:rgba(238,243,252,.14)}
+  .stop:after{box-shadow:0 0 0 5px var(--paper)}
+  a.store:hover{box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+  .arrow:hover{background:var(--ink);color:#0B1220}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Viaro">
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="">
+      <b>viaro</b>
+    </a>
+    <nav>
+      <a href="#day" data-t="nav_how">How it works</a>
+      <a href="#extras" data-t="nav_more">Features</a>
+      <a href="#screens" data-t="nav_screens">Screenshots</a>
+    </nav>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="en">EN</option><option value="de">DE</option><option value="sq">SQ</option>
+    </select>
+    <a class="btn red sm" href="https://apps.apple.com/app/id6838491483" data-t="open">Get the app</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="badge"><i></i><span data-t="badge">AI trip planner · now on the App Store</span></span>
+      <h1 data-t="h1">Any city, planned day by day.</h1>
+      <p class="lead" data-t="lead">Tell Viaro the city, how many days you have and what you love. You get a plan with times for every stop, a map and the walk in between.</p>
+      <div class="stores badges">
+        <a class="badge-img" href="https://apps.apple.com/app/id6838491483" aria-label="Download on the App Store">
+          <img class="b-as" src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" data-alt="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg|https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
+          <span class="store store-lg fb" hidden><span class="st-t"><small>Download on the</small><span>App Store</span></span></span>
+        </a>
+        <span class="badge-img soon-badge" aria-label="Google Play, coming soon">
+          <img class="b-gp" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="217" height="84" onerror="badgeFail(this)">
+          <span class="store store-lg fb" hidden><span class="st-t"><small>Get it on</small><span>Google Play</span></span></span>
+          <em data-t="gp_soon">Coming soon</em>
+        </span>
+      </div>
+      <p class="hint" id="hint" hidden></p>
+    </div>
+    <div class="pair" aria-hidden="true">
+      <div class="phone p1"><img src="site/s_plan.webp" alt="" fetchpriority="high" width="369" height="757"></div>
+      <div class="phone p2"><img src="site/s_game.webp" alt="" fetchpriority="high" width="369" height="757"></div>
+    </div>
+  </div>
+</section>
+
+<section class="day" id="day">
+  <div class="wrap">
+    <div class="day-head">
+      <h2 data-t="day_h">A day with Viaro</h2>
+      <p data-t="day_p">From the first idea to the last photo, this is how a trip comes together.</p>
+    </div>
+    <ol class="route">
+      <li class="stop">
+        <div class="time">09:00</div>
+        <div class="stop-body">
+          <div class="card stop-text"><h3 data-t="s1_h">Say where you're going</h3><p data-t="s1_p">Pick a city, how long you'll stay and what you enjoy: museums, food, viewpoints, a slow pace or a packed day.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_home.webp" alt="Viaro start screen asking where you are going" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">09:01</div>
+        <div class="stop-body">
+          <div class="card stop-text"><h3 data-t="s2_h">Get your plan in seconds</h3><p data-t="s2_p">Each day stays in one part of the city, with a time for every stop and realistic walks between them.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_plan.webp" alt="A three-day Berlin plan in Viaro" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">10:00</div>
+        <div class="stop-body">
+          <div class="card stop-text"><h3 data-t="s3_h">Follow the route</h3><p data-t="s3_p">Every stop sits on a real map with its photo. Switch to the level view and collect stars as you tick stops off.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_map.webp" alt="Day map with photo stops" loading="lazy" width="369" height="757"></div><div class="shot"><img src="site/s_game.webp" alt="Level view of the day's route" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">12:30</div>
+        <div class="stop-body">
+          <div class="card stop-text"><h3 data-t="s4_h">Know before you arrive</h3><p data-t="s4_p">Opening hours are checked against OpenStreetMap, with entry prices and booking tips, so you don't walk up to a closed door.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_day.webp" alt="Stop details with opening hours and entry price" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">18:00</div>
+        <div class="stop-body">
+          <div class="card stop-text"><h3 data-t="s5_h">Find the next trip in Reels</h3><p data-t="s5_p">Swipe through plans other travellers made and use any of them as your starting point.</p></div>
+          <div class="shots"><div class="shot"><img src="site/s_reels.webp" alt="Reels with travel plans from other users" loading="lazy" width="369" height="757"></div></div>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="time">22:00</div>
+        <div class="stop-body">
+          <div class="card stop-text"><h3 data-t="s6_h">Keep the day</h3><p data-t="s6_p">Share a private album with the friends on your trip, then turn it into a 9:16 video for Instagram or TikTok.</p></div>
+          <div class="shots"><div class="memo" aria-hidden="true"><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b data-t="memo_b">Berlin, 3 days</b><small data-t="memo_s">42 photos · 4 friends</small></div></div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="gallery" id="screens" aria-labelledby="g_h">
+  <div class="wrap">
+    <div class="g-head">
+      <h2 id="g_h" data-t="g_h">Take a look inside</h2>
+      <div class="g-nav">
+        <button type="button" class="arrow" id="gPrev" aria-label="Previous screenshots" data-al="g_prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="arrow" id="gNext" aria-label="Next screenshots" data-al="g_next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip" tabindex="0" role="region" aria-label="App screenshots" data-al="g_region">
+    <figure><div class="shot"><img src="site/s_home.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c1">Start a trip</figcaption></figure>
+    <figure><div class="shot"><img src="site/s_plan.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c2">Your plan</figcaption></figure>
+    <figure><div class="shot"><img src="site/s_map.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c3">Map with photos</figcaption></figure>
+    <figure><div class="shot"><img src="site/s_game.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c4">Level view</figcaption></figure>
+    <figure><div class="shot"><img src="site/s_day.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c5">Stop details</figcaption></figure>
+    <figure><div class="shot"><img src="site/s_reels.webp" alt="" loading="lazy" width="369" height="757"></div><figcaption data-t="c6">Reels</figcaption></figure>
+  </div>
+</section>
+
+<section class="extras" id="extras">
+  <div class="wrap">
+    <h2 data-t="ex_h">Also in Viaro</h2>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4.2 4.2 1.8 4.8 4.8"/></svg><h3 data-t="e1_h">Plan together</h3><p data-t="e1_p">Invite friends to a trip and plan it in one place.</p></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><h3 data-t="e2_h">Reminders</h3><p data-t="e2_p">A nudge 7 and 3 days before you leave, and each morning of the trip.</p></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19.5 9 8l4 7 2.5-4 6 8.5z"/><path d="M7.4 10.8 9 12.5l1.6-1.7"/></svg><h3 data-t="e3_h">Hikes nearby</h3><p data-t="e3_p">Walking trails close to the city when you want a day outside.</p></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><h3 data-t="e4_h">9 languages</h3><p data-t="e4_p">Including English, German and Albanian.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="go" aria-labelledby="go_h">
+  <div class="wrap">
+    <div class="go-card">
+      <svg class="go-map" viewBox="0 0 1000 460" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="gGrid" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><path d="M0 0H46M0 0V46" stroke="rgba(247,250,255,.07)" stroke-width="1.4" fill="none"/></pattern>
+          <filter id="gGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+          <radialGradient id="gSun" cx="82%" cy="18%" r="55%"><stop offset="0" stop-color="#2563EB" stop-opacity=".55"/><stop offset=".55" stop-color="#2563EB" stop-opacity=".12"/><stop offset="1" stop-color="#2563EB" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gWarm" cx="8%" cy="100%" r="45%"><stop offset="0" stop-color="#FFC83D" stop-opacity=".22"/><stop offset="1" stop-color="#FFC83D" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="1000" height="460" fill="url(#gGrid)"/>
+        <path d="M-40 120 C 160 80, 260 220, 420 190 S 700 40, 1040 110" stroke="#1B3F66" stroke-width="44" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M-40 120 C 160 80, 260 220, 420 190 S 700 40, 1040 110" stroke="rgba(120,180,200,.12)" stroke-width="2" fill="none" stroke-dasharray="1 14"/>
+        <ellipse cx="560" cy="340" rx="90" ry="46" fill="#1D3A3A" opacity=".75"/>
+        <ellipse cx="160" cy="400" rx="70" ry="34" fill="#1D3A3A" opacity=".6"/>
+        <ellipse cx="880" cy="300" rx="60" ry="40" fill="#1D3A3A" opacity=".55"/>
+        <g stroke="rgba(247,250,255,.14)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M-20 300 L 1020 250"/><path d="M300 -20 L 380 480"/><path d="M720 -20 L 650 480"/><path d="M-20 30 L 520 470"/></g>
+        <rect width="1000" height="460" fill="url(#gSun)"/><rect width="1000" height="460" fill="url(#gWarm)"/>
+        <path class="rt-glow" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120" filter="url(#gGlow)"/>
+        <path class="rt-base" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120"/>
+        <path class="rt-line" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120"/>
+        <g class="pin"><circle cx="520" cy="420" r="13" fill="#FFC83D"/><circle cx="520" cy="420" r="13" fill="none" stroke="#F7FAFF" stroke-width="3"/></g>
+        <g class="pin"><circle cx="700" cy="260" r="13" fill="#9CC2FF"/><circle cx="700" cy="260" r="13" fill="none" stroke="#F7FAFF" stroke-width="3"/></g>
+        <g class="pin"><circle cx="905" cy="120" r="15" fill="#F7FAFF"/><circle cx="905" cy="120" r="6" fill="#2563EB"/></g>
+      </svg>
+      <div class="go-copy">
+        <img class="go-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="64" height="64">
+        <h2 id="go_h" data-t="go_h">Where are you going next?</h2>
+        <p data-t="go_p">Plan your next city in a minute. Free to download.</p>
+        <div class="stores badges">
+          <a class="badge-img" href="https://apps.apple.com/app/id6838491483" aria-label="Download on the App Store">
+            <img class="b-as" src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" data-alt="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg|https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" width="168" height="56" onerror="badgeFail(this)">
+            <span class="store store-lg fb" hidden><span class="st-t"><small>Download on the</small><span>App Store</span></span></span>
+          </a>
+          <span class="badge-img soon-badge" aria-label="Google Play, coming soon">
+            <img class="b-gp" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="217" height="84" onerror="badgeFail(this)">
+            <span class="store store-lg fb" hidden><span class="st-t"><small>Get it on</small><span>Google Play</span></span></span>
+            <em data-t="gp_soon">Coming soon</em>
+          </span>
+        </div>
+        <ul class="go-facts">
+          <li data-t="gf1">Any city in the world</li>
+          <li data-t="gf2">9 languages</li>
+          <li data-t="gf3">Plan with friends</li>
+        </ul>
+      </div>
+      <div class="go-phone" aria-hidden="true"><div class="phone"><img src="site/s_map.webp" alt="" loading="lazy" width="369" height="757"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="dock" id="dock" aria-hidden="true"><div class="dock-in"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt=""><p data-t="dock_p">Plan any city day by day with Viaro</p><a class="btn red" href="https://apps.apple.com/app/id6838491483" tabindex="-1" data-t="dock">Download</a></div></div>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="/" aria-label="Viaro"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32"><b>viaro</b></a>
+      <p data-t="foot_p">An AI travel planner that turns any city into a day-by-day plan you can actually follow.</p>
+    </div>
+    <div>
+      <h4 data-t="f_app">App</h4>
+      <a href="https://apps.apple.com/app/id6838491483">App Store</a>
+      <a href="#day" data-t="nav_how">How it works</a>
+      <a href="#extras" data-t="nav_more">Features</a>
+    </div>
+    <div>
+      <h4 data-t="f_co">Viaro</h4>
+      <a href="privacy.html" id="privacy" data-t="privacy">Privacy</a>
+      <a href="mailto:infoviaro1@gmail.com" data-t="contact">Contact</a>
+    </div>
+  </div>
+  <div class="wrap copy">© 2026 Viaro</div>
+</footer>
+
+<script>
+const T = {
+  de: {
+    nav_how:"So funktioniert's", nav_more:"Funktionen", nav_screens:"Screenshots", open:"App holen",
+    h1:"Jede Stadt, Tag für Tag geplant.",
+    lead:"Sag Viaro die Stadt, wie viele Tage du hast und was du magst. Du bekommst einen Plan mit Uhrzeiten für jeden Stopp, einer Karte und dem Fußweg dazwischen.",
+    as_small:"Laden im", gp_small:"Bald bei", web:"Ohne Download:", web_a:"Reise im Browser planen",
+    day_h:"Ein Tag mit Viaro", day_p:"Von der ersten Idee bis zum letzten Foto: So entsteht eine Reise.",
+    s1_h:"Sag, wohin es geht", s1_p:"Wähle eine Stadt, wie lange du bleibst und was dir gefällt: Museen, Essen, Aussichtspunkte, gemütlich oder voll gepackt.",
+    s2_h:"Dein Plan in Sekunden", s2_p:"Jeder Tag bleibt in einem Stadtteil, mit einer Uhrzeit für jeden Stopp und realistischen Fußwegen dazwischen.",
+    s3_h:"Folge der Route", s3_p:"Jeder Stopp liegt mit Foto auf einer echten Karte. In der Level-Ansicht sammelst du Sterne, während du Stopps abhakst.",
+    s4_h:"Wissen, bevor du ankommst", s4_p:"Öffnungszeiten werden mit OpenStreetMap abgeglichen, dazu Eintrittspreise und Buchungstipps, damit du nicht vor verschlossener Tür stehst.",
+    s5_h:"Die nächste Reise in Reels finden", s5_p:"Wische durch Pläne anderer Reisender und nimm jeden davon als Ausgangspunkt.",
+    s6_h:"Den Tag festhalten", s6_p:"Teile ein privates Album mit deinen Mitreisenden und mach daraus ein 9:16-Video für Instagram oder TikTok.",
+    memo_b:"Berlin, 3 Tage", memo_s:"42 Fotos · 4 Freunde",
+    ex_h:"Außerdem in Viaro",
+    e1_h:"Gemeinsam planen", e1_p:"Lade Freunde zu einer Reise ein und plant alles an einem Ort.",
+    e2_h:"Erinnerungen", e2_p:"Ein Hinweis 7 und 3 Tage vor der Abreise und an jedem Morgen der Reise.",
+    e3_h:"Wanderungen in der Nähe", e3_p:"Wanderwege nahe der Stadt, wenn du einen Tag draußen verbringen willst.",
+    e4_h:"9 Sprachen", e4_p:"Darunter Deutsch, Englisch und Albanisch.",
+    badge:"KI-Reiseplaner · jetzt im App Store", foot_p:"Ein KI-Reiseplaner, der jede Stadt in einen Tag-für-Tag-Plan verwandelt, dem du wirklich folgen kannst.", f_app:"App", f_co:"Viaro",
+    skip:"Zum Inhalt springen", g_h:"Ein Blick in die App", g_prev:"Vorherige Bilder", g_next:"Nächste Bilder", g_region:"App-Screenshots", c1:"Reise starten", c2:"Dein Plan", c3:"Karte mit Fotos", c4:"Level-Ansicht", c5:"Details zum Stopp", c6:"Reels", dock:"Laden", dock_p:"Plane jede Stadt Tag für Tag mit Viaro",
+    go_p:"Plane deine nächste Stadt in einer Minute. Kostenlos.", gf1:"Jede Stadt der Welt", gf2:"9 Sprachen", gf3:"Mit Freunden planen",
+    gp_soon:"Bald verfügbar",
+    go_h:"Wohin geht's als Nächstes?", open_web:"Im Browser öffnen", privacy:"Datenschutz", contact:"Kontakt"
+  },
+  sq: {
+    nav_how:"Si funksionon", nav_more:"Mundësitë", nav_screens:"Pamje", open:"Shkarko app-in",
+    h1:"Çdo qytet, i planifikuar ditë për ditë.",
+    lead:"Thuaji Viaro-s qytetin, sa ditë ke dhe çfarë të pëlqen. Merr një plan me orar për çdo ndalesë, hartë dhe rrugën në këmbë mes tyre.",
+    as_small:"Shkarko nga", gp_small:"Së shpejti në", web:"Pa shkarkim:", web_a:"planifiko udhëtimin në shfletues",
+    day_h:"Një ditë me Viaro", day_p:"Nga ideja e parë deri te fotoja e fundit: kështu merr formë një udhëtim.",
+    s1_h:"Thuaj ku po shkon", s1_p:"Zgjidh qytetin, sa do të qëndrosh dhe çfarë të pëlqen: muze, ushqim, pamje nga lart, ritëm i qetë ose ditë e mbushur.",
+    s2_h:"Plani gati për pak sekonda", s2_p:"Çdo ditë mbetet në një pjesë të qytetit, me orar për çdo ndalesë dhe ecje realiste mes tyre.",
+    s3_h:"Ndiq rrugën", s3_p:"Çdo ndalesë del në hartë të vërtetë me foton e saj. Kalo te pamja me nivele dhe mblidh yje ndërsa i shënon ndalesat.",
+    s4_h:"Dije para se të arrish", s4_p:"Oraret kontrollohen me OpenStreetMap, me çmime hyrjeje dhe këshilla për rezervim, që të mos gjesh derën të mbyllur.",
+    s5_h:"Gjej udhëtimin tjetër te Reels", s5_p:"Shfleto planet që kanë bërë udhëtarë të tjerë dhe nis nga cilido prej tyre.",
+    s6_h:"Ruaje ditën", s6_p:"Ndaj një album privat me shokët e udhëtimit dhe ktheje në video 9:16 për Instagram ose TikTok.",
+    memo_b:"Berlin, 3 ditë", memo_s:"42 foto · 4 shokë",
+    ex_h:"Edhe në Viaro",
+    e1_h:"Planifiko me shokët", e1_p:"Fto shokët në udhëtim dhe planifikoni bashkë në një vend.",
+    e2_h:"Kujtesa", e2_p:"Një njoftim 7 dhe 3 ditë para nisjes, dhe çdo mëngjes gjatë udhëtimit.",
+    e3_h:"Shtigje afër", e3_p:"Shtigje ecjeje pranë qytetit kur do një ditë në natyrë.",
+    e4_h:"9 gjuhë", e4_p:"Përfshirë shqipen, anglishten dhe gjermanishten.",
+    badge:"Planifikues udhëtimesh me AI · tani në App Store", foot_p:"Planifikues udhëtimesh me AI që e kthen çdo qytet në plan ditë për ditë që mund ta ndjekësh vërtet.", f_app:"App-i", f_co:"Viaro",
+    skip:"Kalo te përmbajtja", g_h:"Shiko brenda app-it", g_prev:"Pamjet e mëparshme", g_next:"Pamjet e ardhshme", g_region:"Pamje nga app-i", c1:"Nis udhëtimin", c2:"Plani yt", c3:"Hartë me foto", c4:"Pamja me nivele", c5:"Detajet e ndalesës", c6:"Reels", dock:"Shkarko", dock_p:"Planifiko çdo qytet ditë për ditë me Viaro",
+    go_p:"Planifiko qytetin tjetër për një minutë. Falas.", gf1:"Çdo qytet në botë", gf2:"9 gjuhë", gf3:"Planifiko me shokët",
+    gp_soon:"Së shpejti",
+    go_h:"Ku po shkon herën tjetër?", open_web:"Hape në shfletues", privacy:"Privatësia", contact:"Kontakt"
+  }
+};
+const EN = {}, EN_AL = {};
+document.querySelectorAll("[data-al]").forEach(el => EN_AL[el.dataset.al] = el.getAttribute("aria-label"));
+document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.textContent);
+function setLang(l) {
+  const d = T[l] || EN;
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = d[el.dataset.t] || EN[el.dataset.t]; });
+  document.getElementById("privacy").href = "privacy.html?lang=" + l;
+  const h = document.getElementById("hint"); if (h && h.dataset.hint) h.textContent = (H[l] || H.en);
+  document.querySelectorAll("[data-al]").forEach(el => el.setAttribute("aria-label", (d[el.dataset.al] || EN_AL[el.dataset.al])));
+  if (typeof setBadges === "function") setBadges(l);
+  try { localStorage.setItem("viaro_site_lang", l); } catch {}
+}
+const sel = document.getElementById("lang");
+let L = "en";
+try { L = localStorage.getItem("viaro_site_lang") || ""; } catch {}
+if (!L) { const n = (navigator.language || "en").slice(0, 2); L = T[n] ? n : "en"; }
+
+// galeria: butonat para/mbrapa
+const strip = document.getElementById("strip"), gp = document.getElementById("gPrev"), gn = document.getElementById("gNext");
+const step = () => (strip.querySelector("figure")?.offsetWidth || 240) + 24;
+const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+gp.onclick = () => strip.scrollBy({ left: -step() * 2, behavior: rm ? "auto" : "smooth" });
+gn.onclick = () => strip.scrollBy({ left: step() * 2, behavior: rm ? "auto" : "smooth" });
+const gUpd = () => { gp.disabled = strip.scrollLeft < 8; gn.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8; };
+strip.addEventListener("scroll", gUpd, { passive: true }); addEventListener("resize", gUpd); gUpd();
+strip.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); gn.click(); } if (e.key === "ArrowLeft") { e.preventDefault(); gp.click(); } });
+// vija e rrugës dhe butoni poshtë
+const route = document.querySelector(".route"), dock = document.getElementById("dock"), hero = document.querySelector(".hero"), go = document.querySelector(".go");
+let tick = false;
+function onScroll() {
+  tick = false;
+  const r = route.getBoundingClientRect(), mid = innerHeight * 0.6;
+  route.style.setProperty("--p", rm ? 1 : Math.max(0, Math.min(1, (mid - r.top) / r.height)).toFixed(3));
+  const show = hero.getBoundingClientRect().bottom < 0 && go.getBoundingClientRect().top > innerHeight;
+  dock.classList.toggle("on", show); dock.setAttribute("aria-hidden", show ? "false" : "true"); dock.querySelector("a").tabIndex = show ? 0 : -1;
+}
+addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll();
+// këshillë sipas pajisjes
+const H = { en: "On Android? Viaro is coming to Google Play soon.", de: "Android? Viaro kommt bald zu Google Play.", sq: "Ke Android? Viaro vjen së shpejti në Google Play." };
+if (/Android/i.test(navigator.userAgent)) { const h = document.getElementById("hint"); h.hidden = false; h.dataset.hint = "1"; }
+
+// distinktivët zyrtarë sipas gjuhës; nëse s'ngarkohen, del butoni ynë
+const BL = { en: ["en-us", "en"], de: ["de-de", "de"], sq: ["en-us", "en"] };
+function setBadges(l) {
+  const [a, g] = BL[l] || BL.en;
+  document.querySelectorAll("img.b-as").forEach(i => { if (!i.hidden && a !== "en-us") { i.dataset.alt = i.src.split("?")[0].replace(/[a-z]{2}-[a-z]{2}$/, "en-us") + "|" + (i.dataset.alt || ""); i.src = "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/" + a; } });
+  document.querySelectorAll("img.b-gp").forEach(i => { if (!i.hidden) i.src = "https://play.google.com/intl/" + (g === "de" ? "de_de" : "en_us") + "/badges/static/images/badges/" + g + "_badge_web_generic.png"; });
+}
+sel.value = L; setLang(L);
+sel.addEventListener("change", () => setLang(sel.value));
+</script>
+</body>
+</html>
