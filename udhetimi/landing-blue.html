@@ -29,7 +29,7 @@ if (location.search.length > 1 || location.hash.length > 1) location.replace("/a
 :root{
   --card:rgba(255,255,255,.82); --cardline:rgba(19,33,63,.10);
   --paper:#F3F6FC; --paper2:#E6EDF9; --ink:#13213F; --mut:#5B6782;
-  --red:#2563EB; --red2:#1E40AF; --sun:#FFC83D; --rose:#9CC2FF; --cream:#F7FAFF;
+  --red:#2563EB; --red2:#1E40AF; --sun:#FF7A61; --rose:#9CC2FF; --cream:#F7FAFF;
   --serif:"Young Serif",Georgia,serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --wrap:1120px;
 }
@@ -57,7 +57,7 @@ nav a{text-decoration:none;color:var(--mut)}
 nav a:hover{color:var(--ink)}
 .lang{font:500 14px var(--sans);color:var(--ink);background:transparent;border:1px solid rgba(19,33,63,.18);border-radius:999px;padding:7px 12px;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background .15s}
-.btn.red{background:linear-gradient(180deg,#FFD966,#F5B301);color:#13213F;box-shadow:inset 0 -2px 0 rgba(160,105,0,.25)}.btn.red:hover{background:linear-gradient(180deg,#F5B301,#D99A00)}
+.btn.red{background:linear-gradient(180deg,#FF8F78,#FF6B52);color:#fff;box-shadow:inset 0 -2px 0 rgba(150,40,20,.2)}.btn.red:hover{background:linear-gradient(180deg,#FF6B52,#E8503A)}
 .btn.red:hover{background:var(--red2)}
 .btn.line{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
 .btn.line:hover{background:rgba(19,33,63,.06)}
@@ -120,7 +120,7 @@ h2{font:400 clamp(34px,4.4vw,52px)/1.08 var(--serif);margin:0 0 14px}
 /* closing */
 .go{margin:96px 0 0;padding:0 0 72px}
 .go-card{position:relative;overflow:hidden;border-radius:36px;color:#F7FAFF;padding:64px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;min-height:440px;
-  background:radial-gradient(520px 380px at 88% 10%,rgba(96,165,250,.55),transparent 70%),radial-gradient(460px 320px at 0% 100%,rgba(246,201,69,.18),transparent 70%),linear-gradient(135deg,#2563EB 0%,#1E40AF 55%,#0B1638 100%);
+  background:radial-gradient(520px 380px at 88% 10%,rgba(96,165,250,.55),transparent 70%),radial-gradient(460px 320px at 0% 100%,rgba(255,122,97,.18),transparent 70%),linear-gradient(135deg,#2563EB 0%,#1E40AF 55%,#0B1638 100%);
   box-shadow:0 40px 80px -40px rgba(30,64,175,.7)}
 .go-card:before{content:"";position:absolute;inset:0;background:inherit;opacity:0}
 .go-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -177,7 +177,7 @@ footer{font-size:14px;color:var(--mut)}
 .hero-copy{position:relative}
 .pair:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#BFD7FF 0%,#60A5FA 45%,rgba(37,99,235,.0) 72%);opacity:.45;right:40px;top:90px;filter:blur(2px)}
 .badge{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--sans);color:var(--red);background:var(--card);border:1px solid var(--cardline);padding:6px 12px 6px 8px;border-radius:999px;margin-bottom:22px}
-.badge i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px rgba(246,201,69,.3)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px rgba(255,122,97,.3)}
 .extras ul{border-top:0;gap:16px}
 .extras li,.extras li+li{border:1px solid var(--cardline);background:var(--card);border-radius:22px;padding:24px}
 .extras li svg{width:28px;height:28px;color:var(--red);margin-bottom:14px}
@@ -203,7 +203,7 @@ a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(19,33
 .hint{margin:14px 0 0;font-size:15px;color:var(--mut)}
 /* vija e rrugës mbushet ndërsa lëviz faqen */
 .route{--p:0}
-.route:after{content:"";position:absolute;left:84px;top:12px;width:4px;height:calc((100% - 24px) * var(--p));background:linear-gradient(180deg,#FFD966,#F5B301);border-radius:2px}
+.route:after{content:"";position:absolute;left:84px;top:12px;width:4px;height:calc((100% - 24px) * var(--p));background:linear-gradient(180deg,#FF8F78,#FF6B52);border-radius:2px}
 /* galeria */
 .gallery{padding:96px 0 8px}
 .g-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
@@ -220,7 +220,7 @@ a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(19,33
 .strip figcaption{margin-top:14px;font-weight:600;font-size:15px}
 /* butoni poshtë në telefon */
 .dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:none;transform:translateY(140%);transition:transform .3s ease}
-.dock .btn{width:100%;min-height:52px;box-shadow:0 14px 30px -12px rgba(217,154,0,.8)}
+.dock .btn{width:100%;min-height:52px;box-shadow:0 14px 30px -12px rgba(232,80,58,.75)}
 .dock.on{transform:none}
 @media (max-width:900px){.route:after{left:12px}}
 @media (max-width:640px){.dock{display:block}footer{padding-bottom:84px}.strip .shot{width:190px}.g-nav{display:none}}
@@ -231,13 +231,13 @@ a.store:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(19,33
 .go-card:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,24,48,.96) 0%,rgba(14,24,48,.82) 38%,rgba(14,24,48,.15) 70%,transparent 100%);z-index:0;pointer-events:none}
 .go-map{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .rt-glow{fill:none;stroke:#60A5FA;stroke-width:14;opacity:.55}
-.rt-base{fill:none;stroke:#FFE08A;stroke-width:10;stroke-linecap:round}
+.rt-base{fill:none;stroke:#FFB4A3;stroke-width:10;stroke-linecap:round}
 .rt-line{fill:none;stroke:#2563EB;stroke-width:4;stroke-linecap:round}
 .go-copy,.go-phone{z-index:2}
 .go .stores{align-items:flex-start;gap:24px}
 @media (max-width:520px){.go .stores{gap:18px}}
 .badge-img{display:inline-flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
-.soon-badge em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2px;color:#FFE08A}
+.soon-badge em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2px;color:#FFB4A3}
 a.badge-img{transition:transform .2s ease}
 a.badge-img:hover{transform:translateY(-2px)}
 @media (max-width:900px){.go-card:after{background:linear-gradient(180deg,rgba(14,24,48,.94) 0%,rgba(14,24,48,.8) 55%,rgba(14,24,48,.2) 100%)}.go-map{display:block}}
@@ -284,7 +284,7 @@ a.badge-img:hover{transform:translateY(-2px)}
 <header>
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="Viaro">
-      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="">
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="">
       <b>viaro</b>
     </a>
     <nav>
@@ -419,7 +419,7 @@ a.badge-img:hover{transform:translateY(-2px)}
           <pattern id="gGrid" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><path d="M0 0H46M0 0V46" stroke="rgba(247,250,255,.07)" stroke-width="1.4" fill="none"/></pattern>
           <filter id="gGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
           <radialGradient id="gSun" cx="82%" cy="18%" r="55%"><stop offset="0" stop-color="#2563EB" stop-opacity=".55"/><stop offset=".55" stop-color="#2563EB" stop-opacity=".12"/><stop offset="1" stop-color="#2563EB" stop-opacity="0"/></radialGradient>
-          <radialGradient id="gWarm" cx="8%" cy="100%" r="45%"><stop offset="0" stop-color="#FFC83D" stop-opacity=".22"/><stop offset="1" stop-color="#FFC83D" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gWarm" cx="8%" cy="100%" r="45%"><stop offset="0" stop-color="#FF7A61" stop-opacity=".22"/><stop offset="1" stop-color="#FF7A61" stop-opacity="0"/></radialGradient>
         </defs>
         <rect width="1000" height="460" fill="url(#gGrid)"/>
         <path d="M-40 120 C 160 80, 260 220, 420 190 S 700 40, 1040 110" stroke="#1B3F66" stroke-width="44" fill="none" stroke-linecap="round" opacity=".9"/>
@@ -432,12 +432,12 @@ a.badge-img:hover{transform:translateY(-2px)}
         <path class="rt-glow" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120" filter="url(#gGlow)"/>
         <path class="rt-base" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120"/>
         <path class="rt-line" d="M520 420 C 600 360, 640 300, 700 260 S 800 160, 905 120"/>
-        <g class="pin"><circle cx="520" cy="420" r="13" fill="#FFC83D"/><circle cx="520" cy="420" r="13" fill="none" stroke="#F7FAFF" stroke-width="3"/></g>
+        <g class="pin"><circle cx="520" cy="420" r="13" fill="#FF7A61"/><circle cx="520" cy="420" r="13" fill="none" stroke="#F7FAFF" stroke-width="3"/></g>
         <g class="pin"><circle cx="700" cy="260" r="13" fill="#9CC2FF"/><circle cx="700" cy="260" r="13" fill="none" stroke="#F7FAFF" stroke-width="3"/></g>
         <g class="pin"><circle cx="905" cy="120" r="15" fill="#F7FAFF"/><circle cx="905" cy="120" r="6" fill="#2563EB"/></g>
       </svg>
       <div class="go-copy">
-        <img class="go-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="64" height="64">
+        <img class="go-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="64" height="64">
         <h2 id="go_h" data-t="go_h">Where are you going next?</h2>
         <p data-t="go_p">Plan your next city in a minute. Free to download.</p>
         <div class="stores badges">
@@ -462,12 +462,12 @@ a.badge-img:hover{transform:translateY(-2px)}
   </div>
 </section>
 </main>
-<div class="dock" id="dock" aria-hidden="true"><div class="dock-in"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt=""><p data-t="dock_p">Plan any city day by day with Viaro</p><a class="btn red" href="https://apps.apple.com/app/id6838491483" tabindex="-1" data-t="dock">Download</a></div></div>
+<div class="dock" id="dock" aria-hidden="true"><div class="dock-in"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt=""><p data-t="dock_p">Plan any city day by day with Viaro</p><a class="btn red" href="https://apps.apple.com/app/id6838491483" tabindex="-1" data-t="dock">Download</a></div></div>
 
 <footer>
   <div class="wrap foot">
     <div>
-      <a class="brand" href="/" aria-label="Viaro"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FFC83D%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32"><b>viaro</b></a>
+      <a class="brand" href="/" aria-label="Viaro"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234F9DF7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231E40AF%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2236%22%20fill%3D%22url%28%23lg1%29%22%2F%3E%3Cpath%20d%3D%22M80%20140%20C74%20132%2068%20126%2068%20120%20A12%2012%200%201%201%2092%20120%20C92%20126%2086%20132%2080%20140Z%22%20fill%3D%22%23FF7A61%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22120%22%20r%3D%224.5%22%20fill%3D%22%231E40AF%22%2F%3E%3Cpath%20d%3D%22M80%20102%20V108%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%206%22%2F%3E%3Cpath%20d%3D%22M24%2030%20L77%2086%20L66%2046%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M136%2030%20L83%2086%20L94%2046%20Z%22%20fill%3D%22%23DCE8FF%22%2F%3E%3Cpath%20d%3D%22M66%2046%20L77%2086%20L80%2098%20L83%2086%20L94%2046%20L80%2058%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M80%2058%20L80%2098%22%20stroke%3D%22%23DCE8FF%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E" alt="" width="32" height="32"><b>viaro</b></a>
       <p data-t="foot_p">An AI travel planner that turns any city into a day-by-day plan you can actually follow.</p>
     </div>
     <div>
