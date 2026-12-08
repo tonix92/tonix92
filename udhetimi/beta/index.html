@@ -989,7 +989,7 @@
   .gmk i{display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(#6EC6FF,#2A7FD4) center/cover no-repeat;color:#fff;font:900 20px/48px system-ui,-apple-system,sans-serif;text-align:center;font-style:normal}
   .gmk b{position:absolute;right:-6px;bottom:-5px;min-width:22px;height:22px;border-radius:11px;color:#fff;font:800 12px/18px system-ui,-apple-system,sans-serif;text-align:center;border:2.5px solid #fff;box-sizing:border-box;padding:0 4px}
   .gmk em{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;white-space:nowrap;letter-spacing:-2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-  .gmk span{position:absolute;top:61px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;background:rgba(42,36,32,.88);color:#fff;font:700 11.5px/1 system-ui,-apple-system,sans-serif;padding:5px 9px;border-radius:999px;display:none;pointer-events:none}
+  .gmk span{position:absolute;top:61px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;background:rgba(19,33,63,.9);color:#fff;font:700 11.5px/1 system-ui,-apple-system,sans-serif;padding:5px 9px;border-radius:999px;display:none;pointer-events:none}
   #map.zl .gmk span{display:block}
   .phmk{position:relative;width:44px;height:44px;border-radius:50%;border:3px solid var(--c);background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);box-sizing:border-box}
   .phmk img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -5076,7 +5076,7 @@ function selectDay(i) {
 }
 // Shënuesi si "nivel": rreth me foto reale, numër, yje kur është vizituar dhe emri (kur zmadhohet)
 function gmkHtml(src, label, name, done, color) {
-  return `<div class="gmk${done ? " done" : ""}">${done ? "<em>⭐⭐⭐</em>" : ""}<i${src ? ` style="background-image:url('${esc(src).replace(/'/g, "%27")}')"` : ""}>${src ? "" : esc(String(label))}</i><b style="background:${color || "#E63946"}">${esc(String(label))}</b><span>${esc(name || "")}</span></div>`;
+  return `<div class="gmk${done ? " done" : ""}">${done ? "<em>⭐⭐⭐</em>" : ""}<i${src ? ` style="background-image:url('${esc(src).replace(/'/g, "%27")}')"` : ""}>${src ? "" : esc(String(label))}</i><b style="background:${color || "#FF6B52"}">${esc(String(label))}</b><span>${esc(name || "")}</span></div>`;
 }
 // Fotot e vendeve në hartë: rrethi me numër bëhet foto e vendit (numri mbetet në cep). Pa foto → mbetet rrethi.
 async function photoMarkers(list) {
@@ -8363,14 +8363,14 @@ function drawGameMap(x, W, H, o) {
       if (s.img) { const k = Math.max(2 * R / s.img.width, 2 * R / s.img.height); x.drawImage(s.img, p[0] - s.img.width * k / 2, p[1] - s.img.height * k / 2, s.img.width * k, s.img.height * k); if (!reached) { x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); } }
       else { const gg = x.createLinearGradient(p[0], p[1] - R, p[0], p[1] + R); gg.addColorStop(0, "#6EC6FF"); gg.addColorStop(1, "#2A7FD4"); x.fillStyle = gg; x.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); x.fillStyle = "#fff"; x.font = `900 ${R * .9}px system-ui,-apple-system,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), p[0], p[1] + R * .05); x.textBaseline = "alphabetic"; }
       x.restore();
-      const bx = p[0] + R * .72, by = p[1] + R * .72; x.beginPath(); x.arc(bx, by, 26 * u, 0, 7); x.fillStyle = "#E63946"; x.fill(); x.lineWidth = 5 * u; x.strokeStyle = "#fff"; x.stroke();
+      const bx = p[0] + R * .72, by = p[1] + R * .72; x.beginPath(); x.arc(bx, by, 26 * u, 0, 7); x.fillStyle = "#FF6B52"; x.fill(); x.lineWidth = 5 * u; x.strokeStyle = "#fff"; x.stroke();
       x.fillStyle = "#fff"; x.font = `900 ${28 * u}px system-ui,-apple-system,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), bx, by + 1); x.textBaseline = "alphabetic";
       if (reached) [-1, 0, 1].forEach(k => gmStar(x, p[0] + k * 40 * u, p[1] - R - 26 * u - (k ? 0 : 12 * u), 20 * u, "#FFD43B"));
       const nm = String(s.name || ""), fs = 30 * u; x.font = `800 ${fs}px system-ui,-apple-system,sans-serif`;
       let label = nm; while (label.length > 3 && x.measureText(label).width > W * .42) label = label.slice(0, -2);
       if (label !== nm) label += "…";
       const tw = x.measureText(label).width + 30 * u, ty = p[1] + R + 18 * u, lx = Math.max(10 * u + tw / 2, Math.min(W - 10 * u - tw / 2, p[0]));
-      gmRound(x, lx - tw / 2, ty, tw, 48 * u, 24 * u); x.fillStyle = "rgba(42,36,32,.85)"; x.fill();
+      gmRound(x, lx - tw / 2, ty, tw, 48 * u, 24 * u); x.fillStyle = "rgba(19,33,63,.88)"; x.fill();
       x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(label, lx, ty + 34 * u);
       hits.push({ x: p[0], y: p[1], r: R + 14 * u, i });
     });
@@ -8380,8 +8380,8 @@ function drawGameMap(x, W, H, o) {
     const at = Math.abs(pr - Math.round(pr)) < .03, cx = fx + (at ? R * .15 : 0), cy = fy - (at ? R + 64 * u : 78 * u) - hop + bob;
     x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath(); x.ellipse(fx, fy + (at ? -R * .1 : 0), 30 * u, 10 * u, 0, 0, 7); x.fill();
     x.fillStyle = "#8D5524"; gmRound(x, cx + 26 * u, cy - 22 * u, 26 * u, 40 * u, 9 * u); x.fill();
-    x.beginPath(); x.moveTo(cx - 30 * u, cy + 9 * u); x.quadraticCurveTo(cx, cy + 78 * u, cx, cy + 80 * u); x.quadraticCurveTo(cx, cy + 78 * u, cx + 30 * u, cy + 9 * u); x.closePath(); x.fillStyle = "#E63946"; x.fill();
-    x.beginPath(); x.arc(cx, cy, 42 * u, 0, 7); x.fillStyle = "#E63946"; x.fill(); x.lineWidth = 6 * u; x.strokeStyle = "#fff"; x.stroke();
+    x.beginPath(); x.moveTo(cx - 30 * u, cy + 9 * u); x.quadraticCurveTo(cx, cy + 78 * u, cx, cy + 80 * u); x.quadraticCurveTo(cx, cy + 78 * u, cx + 30 * u, cy + 9 * u); x.closePath(); x.fillStyle = "#FF6B52"; x.fill();
+    x.beginPath(); x.arc(cx, cy, 42 * u, 0, 7); x.fillStyle = "#FF6B52"; x.fill(); x.lineWidth = 6 * u; x.strokeStyle = "#fff"; x.stroke();
     x.beginPath(); x.arc(cx, cy, 26 * u, 0, 7); x.fillStyle = "#fff"; x.fill();
     x.fillStyle = "#13213F"; x.beginPath(); x.arc(cx - 9 * u, cy - 4 * u, 4.5 * u, 0, 7); x.arc(cx + 9 * u, cy - 4 * u, 4.5 * u, 0, 7); x.fill();
     x.beginPath(); x.arc(cx, cy + 3 * u, 10 * u, .15 * Math.PI, .85 * Math.PI); x.lineWidth = 3.5 * u; x.strokeStyle = "#13213F"; x.stroke();
@@ -8391,9 +8391,9 @@ function drawGameMap(x, W, H, o) {
   x.save(); x.shadowColor = "rgba(0,0,0,.3)"; x.shadowBlur = 20 * u; x.shadowOffsetY = 8 * u;
   gmRound(x, bxx, byy, bw, bh, 38 * u); x.fillStyle = "#FFFFFF"; x.fill(); x.restore();
   gmRound(x, bxx, byy, bw, bh, 38 * u); x.lineWidth = 7 * u; x.strokeStyle = "#FFC93C"; x.stroke();
-  x.textAlign = "center"; x.fillStyle = "#E63946"; x.font = `900 ${56 * u}px system-ui,-apple-system,sans-serif`;
+  x.textAlign = "center"; x.fillStyle = "#2563EB"; x.font = `900 ${56 * u}px system-ui,-apple-system,sans-serif`;
   x.fillText(`${t("rl_day", o.day)} · Level ${o.day}`, W / 2, byy + 66 * u);
-  x.fillStyle = "#5A4A3A"; x.font = `700 ${32 * u}px system-ui,-apple-system,sans-serif`;
+  x.fillStyle = "#4A5878"; x.font = `700 ${32 * u}px system-ui,-apple-system,sans-serif`;
   const stats = [o.photos ? `📸 ${o.photos}` : "", o.km ? `👣 ${t("gm_km", o.km)}` : "", o.more ? t("gm_more", o.more) : ""].filter(Boolean).join("   ");
   let th = o.theme || ""; while (th.length > 3 && x.measureText(th).width > bw - 60 * u) th = th.slice(0, -2);
   x.fillText(stats || th, W / 2, byy + 114 * u);
