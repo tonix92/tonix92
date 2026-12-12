@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F3F6FC",
-  "theme_color": "#2563EB",
+  "background_color": "#F3EDE7",
+  "theme_color": "#0F0E0E",
   "lang": "sq",
   "categories": [
     "travel",
