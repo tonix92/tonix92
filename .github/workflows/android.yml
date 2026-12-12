@@ -107,7 +107,7 @@ jobs:
           # Skema viaro://auth që aplikacioni të rihapet pas hyrjes me Google ose Apple
           python3 -c "p='android/app/src/main/AndroidManifest.xml';s=open(p).read();f='<intent-filter android:autoVerify=\"false\"><action android:name=\"android.intent.action.VIEW\" /><category android:name=\"android.intent.category.DEFAULT\" /><category android:name=\"android.intent.category.BROWSABLE\" /><data android:scheme=\"viaro\" android:host=\"auth\" /></intent-filter>';s=s if 'android:scheme=\"viaro\"' in s else s.replace('</activity>',f+'</activity>',1);open(p,'w').write(s)"
           grep -c 'android:scheme="viaro"' android/app/src/main/AndroidManifest.xml
-          npx capacitor-assets generate --android --iconBackgroundColor '#2563EB' --splashBackgroundColor '#F3F6FC' --splashBackgroundColorDark '#0B1220'
+          npx capacitor-assets generate --android --iconBackgroundColor '#1A1715' --splashBackgroundColor '#F3EDE7' --splashBackgroundColorDark '#0F0E0E'
           npx cap sync android
 
       - name: Versioni
