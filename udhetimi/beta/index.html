@@ -1252,6 +1252,26 @@
     html.and .nav button[data-v=create].on{box-shadow:0 0 0 2px rgba(255,255,255,.85),0 8px 18px -8px rgba(232,80,58,.8)!important}
     html.and .chatfab{bottom:calc(96px + env(safe-area-inset-bottom))}
   }
+
+  /* Liquid glass: kapsulë xhami + lente që rrëshqet */
+  @media(max-width:759px){
+    html.and .nav{background:rgba(255,255,255,.52)!important;border:1px solid rgba(255,255,255,.75)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(19,33,63,.06),0 16px 34px -14px rgba(19,33,63,.38)!important}
+    html.and[data-theme=dark] .nav{background:rgba(22,32,58,.45)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.25),0 16px 34px -14px rgba(0,0,0,.7)!important}
+    html.and .nav button{color:rgba(19,33,63,.55)!important;position:relative;z-index:1;background:transparent!important}
+    html.and[data-theme=dark] .nav button{color:rgba(255,255,255,.62)!important}
+    html.and .nav button.on{background:transparent!important;color:#13213F!important}
+    html.and[data-theme=dark] .nav button.on{color:#fff!important}
+    html.and .nav button[data-v=create]{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(160deg,var(--gold-hi),var(--gold) 60%,var(--gold-d))!important;color:#fff!important;border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 8px 18px -8px rgba(232,80,58,.8)!important}
+    html.and .navLens{position:absolute;left:0;top:6px;bottom:6px;border-radius:999px;pointer-events:none;z-index:0;opacity:0;
+      background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.9);
+      box-shadow:inset 0 1px 1px rgba(255,255,255,1),inset 0 -3px 8px rgba(19,33,63,.10),0 6px 14px -6px rgba(19,33,63,.35);
+      -webkit-backdrop-filter:blur(4px) brightness(1.06);backdrop-filter:blur(4px) brightness(1.06);
+      transition:transform .5s cubic-bezier(.3,1.35,.45,1),width .5s cubic-bezier(.3,1.35,.45,1),opacity .25s}
+    html.and[data-theme=dark] .navLens{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06));border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -3px 8px rgba(0,0,0,.25),0 6px 14px -6px rgba(0,0,0,.6)}
+    html.and .navLens.wob{animation:navWob .5s cubic-bezier(.3,1.35,.45,1)}
+    @keyframes navWob{0%{scale:1 1}35%{scale:1.14 .88}70%{scale:.97 1.04}100%{scale:1 1}}
+    @media(prefers-reduced-motion:reduce){html.and .navLens{transition:none}html.and .navLens.wob{animation:none}}
+  }
 </style>
 </head>
 <body>
@@ -8803,5 +8823,10 @@ if (IS_APP) {
   });
 } else if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
+<script>(function(){var nav=document.querySelector('.nav');if(!nav)return;var L=document.createElement('span');L.className='navLens';L.setAttribute('aria-hidden','true');nav.prepend(L);var last=null;
+function place(){var on=document.documentElement.classList.contains('and')&&innerWidth<760;var b=nav.querySelector('button.on');if(!on||!b||b.dataset.v==='create'){L.style.opacity=0;last=null;return}
+var nr=nav.getBoundingClientRect(),br=b.getBoundingClientRect();L.style.width=br.width+'px';L.style.transform='translateX('+(br.left-nr.left-nav.clientLeft)+'px)';L.style.opacity=1;
+if(last&&last!==b){L.classList.remove('wob');void L.offsetWidth;L.classList.add('wob')}last=b}
+var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(function(x){mo.observe(x,{attributes:true,attributeFilter:['class']})});addEventListener('resize',place);setTimeout(place,200);setTimeout(place,1200)})();</script>
 </body>
 </html>
