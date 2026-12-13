@@ -1280,6 +1280,42 @@
   html,body{overflow-x:clip;max-width:100%}
   html.app,html.app body{touch-action:pan-x pan-y}
   html.app body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+  /* Liquid glass v2 — si në video: kapsulë e tejdukshme + lente e madhe xhami */
+  @media(max-width:759px){
+    html.and{--tab-h:80px}
+    html.and .nav{left:16px!important;right:16px!important;padding:5px!important;gap:0!important;min-height:66px;
+      background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;
+      border:1px solid rgba(255,255,255,.38)!important;
+      -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.08),0 22px 44px -20px rgba(0,0,0,.75)!important}
+    html.and:not([data-theme=dark]) .nav{background:linear-gradient(180deg,rgba(255,252,247,.62),rgba(243,237,231,.48))!important;border-color:rgba(255,255,255,.95)!important;
+      box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(120,95,70,.10),0 20px 40px -18px rgba(70,52,36,.45)!important}
+    html.and .nav button,html.and .nav button.on,html.and .nav button[data-v=create]{background:transparent!important;border:0!important;box-shadow:none!important;min-height:56px;color:rgba(255,255,255,.5)!important;transition:color .3s}
+    html.and:not([data-theme=dark]) .nav button,html.and:not([data-theme=dark]) .nav button[data-v=create]{color:rgba(30,26,24,.45)!important}
+    html.and .nav button::before{width:22px!important;height:22px!important;background:currentColor!important;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+    html.and .nav button[data-v=create]::before{width:24px!important;height:24px!important}
+    html.and .nav button[data-v=create]::after{display:none!important}
+    html.and .nav button.on{color:#fff!important}
+    html.and:not([data-theme=dark]) .nav button.on{color:#1E1A18!important}
+    html.and .nav button.on::before{transform:scale(1.18)}
+    html.and .navLens{top:4px!important;bottom:4px!important;border-radius:999px!important;
+      background:radial-gradient(90% 70% at 28% 12%,rgba(255,255,255,.34),rgba(255,255,255,.06) 42%,rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02))!important;
+      border:1.5px solid rgba(255,255,255,.6)!important;
+      box-shadow:inset 0 2px 2px rgba(255,255,255,.75),inset 3px 0 6px rgba(255,255,255,.16),inset 0 -5px 10px rgba(255,255,255,.14),0 12px 24px -10px rgba(0,0,0,.7)!important;
+      -webkit-backdrop-filter:blur(1.5px) brightness(1.18) saturate(1.35) contrast(1.06)!important;backdrop-filter:blur(1.5px) brightness(1.18) saturate(1.35) contrast(1.06)!important;
+      transition:transform .55s cubic-bezier(.3,1.3,.4,1),width .55s cubic-bezier(.3,1.3,.4,1),opacity .25s!important}
+    html.and:not([data-theme=dark]) .navLens{background:radial-gradient(90% 70% at 28% 12%,rgba(255,255,255,.95),rgba(255,255,255,.35) 45%,rgba(255,255,255,.15) 70%),linear-gradient(180deg,rgba(255,255,255,.5),rgba(235,226,215,.35))!important;
+      border-color:rgba(255,255,255,1)!important;
+      box-shadow:inset 0 2px 2px #fff,inset 0 -6px 10px rgba(150,120,90,.14),0 0 0 1px rgba(160,135,110,.18),0 12px 22px -10px rgba(70,52,36,.5)!important}
+    html.and .navLens::after{content:"";position:absolute;left:16%;right:12%;bottom:3px;height:42%;border-radius:0 0 999px 999px;border-bottom:2px solid rgba(255,255,255,.55);filter:blur(.4px);pointer-events:none}
+    html.and .navLens::before{content:"";position:absolute;left:10%;top:3px;width:46%;height:30%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+    html.and .navLens.wob{animation:navWob2 .55s cubic-bezier(.3,1.3,.4,1)!important}
+    @keyframes navWob2{0%{scale:1 1}30%{scale:1.22 .84}60%{scale:.94 1.06}82%{scale:1.03 .98}100%{scale:1 1}}
+    html.and .chatfab{bottom:calc(100px + env(safe-area-inset-bottom))}
+    html.and .nav button[data-v=create].on,html.and .nav button[data-v=create]:not(.on){box-shadow:none!important;background:transparent!important;border:0!important}
+    html.and .nav button[data-v=create]::before,html.and .nav button[data-v=create].on::before{background:currentColor!important;position:static!important;margin:0!important}
+  }
 </style>
 </head>
 <body>
@@ -8836,8 +8872,8 @@ if (IS_APP) {
 } else if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 <script>(function(){var nav=document.querySelector('.nav');if(!nav)return;var L=document.createElement('span');L.className='navLens';L.setAttribute('aria-hidden','true');nav.prepend(L);var last=null;
-function place(){var on=document.documentElement.classList.contains('and')&&innerWidth<760;var b=nav.querySelector('button.on');if(!on||!b||b.dataset.v==='create'){L.style.opacity=0;last=null;return}
-var nr=nav.getBoundingClientRect(),br=b.getBoundingClientRect();L.style.width=br.width+'px';L.style.transform='translateX('+(br.left-nr.left-nav.clientLeft)+'px)';L.style.opacity=1;
+function place(){var on=document.documentElement.classList.contains('and')&&innerWidth<760;var b=nav.querySelector('button.on');if(!on||!b){L.style.opacity=0;last=null;return}
+var nr=nav.getBoundingClientRect(),br=b.getBoundingClientRect(),ex=Math.min(14,br.width*.18),lw=br.width+ex*2,x=br.left-nr.left-nav.clientLeft-ex;x=Math.max(2,Math.min(x,nav.clientWidth-lw-2));L.style.width=lw+'px';L.style.transform='translateX('+x+'px)';L.style.opacity=1;
 if(last&&last!==b){L.classList.remove('wob');void L.offsetWidth;L.classList.add('wob')}last=b}
 var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(function(x){mo.observe(x,{attributes:true,attributeFilter:['class']})});addEventListener('resize',place);setTimeout(place,200);setTimeout(place,1200)})();</script>
 </body>
