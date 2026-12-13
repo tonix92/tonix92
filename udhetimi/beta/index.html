@@ -5261,7 +5261,7 @@ async function renderCover() {
     if (!pg || plan !== want) return;
     img.onload = () => { if (plan !== want) return; img.classList.add("ok"); box.classList.remove("nophoto"); cr.style.display = "block";
       // postim i vjetër pa foto: ruaj foton e qytetit që të shfaqet edhe te lista e postimeve
-      if (sb && user && row.id && row.is_public && !row.photo_url && row.user_id === user.id)
+      if (sb && user && row.id && row.is_public && !row.photo_url && row.user_id === user.id && okPhoto(img.src))
         sb.from("plans").update({ photo_url: img.src }).eq("id", row.id).then(({ error }) => { if (!error) row.photo_url = img.src; });
     };
     cr.href = `https://en.wikipedia.org/wiki/${encodeURIComponent(pg.title.replace(/ /g, "_"))}`;
@@ -6510,6 +6510,8 @@ async function pickPhoto(file) {
   } catch { postBlob = null; toast(t("photo_big")); }
 }
 // Foto e ngarkuar nga përdoruesi (jo foto automatike nga Wikipedia)
+const PHOTO_OK = /^https:\/\/(omobkhqirxnyxhmihvzz\.supabase\.co\/storage\/v1\/object\/public\/photos\/|upload\.wikimedia\.org\/|images\.pexels\.com\/)/;
+function okPhoto(u) { return u && PHOTO_OK.test(u) ? u : null; }
 function ownPhoto(u) { return !!u && !/(^|\.)wikimedia\.org\//.test(u.replace(/^https?:\/\//, "")); }
 // Foto që plani e ka tashmë: foto e qytetit, ose e vendit të parë që ka foto
 async function planPhotoUrl() {
@@ -6534,9 +6536,11 @@ async function postNow() {
       if (up.error) throw up.error;
       photo_url = sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
     } else if (!ownPhoto(photo_url)) photo_url = (await planPhotoUrl()) || photo_url;
+    photo_url = okPhoto(photo_url);
     const upd = { is_public: true, author_name: displayName(user), caption: document.getElementById("postCap").value.trim().slice(0, 600) || null, photo_url };
     if (!row.is_public) upd.posted_at = new Date().toISOString();
-    const { error } = await sb.from("plans").update(upd).eq("id", row.id);
+    let { error } = await sb.from("plans").update(upd).eq("id", row.id);
+    if (error && /photo_url/.test(error.message || "") && upd.photo_url && !postBlob) { upd.photo_url = null; ({ error } = await sb.from("plans").update(upd).eq("id", row.id)); }
     if (error) throw error;
     Object.assign(row, upd);
     closeModal("postBg"); toast(t("posted"));
