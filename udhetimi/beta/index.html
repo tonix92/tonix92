@@ -8930,6 +8930,12 @@ var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(functi
   .rpmbadge{align-self:flex-start;background:var(--ac);color:var(--ink,#fff);font:400 5cqw/1 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.2cqw;padding:1.4cqw 3cqw 1.2cqw;border-radius:99px;text-transform:uppercase}
   .rpmtt{font:400 var(--tfs,10cqw)/.98 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin:0;letter-spacing:.1cqw;overflow-wrap:break-word}
   .rpmtt span{color:var(--ac);display:block}
+  .rpmtt em{font-style:normal;display:block}
+  html.rpmopen .toast{z-index:9500}
+  .rpmtop .rpmact{width:auto;padding:0 14px 0 11px;gap:6px;display:flex;align-items:center;border-radius:99px;font:700 14px/1 Figtree,sans-serif}
+  .rpmtop button:disabled{opacity:.55}
+  .rpmtop .rpmact.busy svg{animation:rpmspin 1s linear infinite}
+  @keyframes rpmspin{to{transform:rotate(360deg)}}
   .rpmsub{font-weight:700;font-size:3.1cqw;line-height:1.25;opacity:.95;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .rpmstops{flex:1;min-height:0;display:flex;flex-direction:column;gap:2.2cqw;margin-top:.6cqw}
   .rpmst{flex:1 1 0;min-height:0;max-height:22cqw;display:flex;gap:2.2cqw;align-items:flex-start;overflow:hidden}
@@ -8968,7 +8974,7 @@ var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(functi
   .rpmbtn:active{box-shadow:0 1px 0 #000}
 </style>
 <div id="rpm" role="dialog" aria-modal="true" aria-labelledby="rpmT">
-  <div class="rpmtop"><b id="rpmT"></b><button type="button" onclick="closeRoutePoster()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rpmtop"><b id="rpmT"></b><button type="button" class="rpmact" id="rpmShare" onclick="rpmExport('share')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span id="rpmShareT"></span></button><button type="button" id="rpmSave" onclick="rpmExport('save')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button><button type="button" onclick="closeRoutePoster()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="rpmrail" id="rpmRail"></div>
   <div class="rpmdots" id="rpmDots"></div>
 </div>
@@ -8977,17 +8983,17 @@ var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(functi
   const L1 = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
   if (L1 && !/Anton/.test(L1.href)) L1.href = L1.href.replace("family=Young+Serif", "family=Anton&family=Young+Serif");
   const TR = {
-    sq: ["🗺️ Harta e rrugës", "ecje rreth", "me transport", "me makinë", "Më e mira për", "distancë"],
-    en: ["🗺️ Route map", "approx. walk", "by transit", "by car", "Best for", "distance"],
-    de: ["🗺️ Routenkarte", "ca. zu Fuß", "mit ÖPNV", "mit dem Auto", "Ideal für", "Strecke"],
-    it: ["🗺️ Mappa del percorso", "a piedi circa", "coi mezzi", "in auto", "Ideale per", "distanza"],
-    es: ["🗺️ Mapa de ruta", "a pie aprox.", "en transporte", "en coche", "Ideal para", "distancia"],
-    fr: ["🗺️ Carte du parcours", "à pied env.", "en transports", "en voiture", "Idéal pour", "distance"],
-    uk: ["🗺️ Карта маршруту", "пішки прибл.", "транспортом", "авто", "Найкраще для", "відстань"],
-    pl: ["🗺️ Mapa trasy", "pieszo ok.", "komunikacją", "autem", "Najlepsze dla", "dystans"],
-    hr: ["🗺️ Karta rute", "pješice oko", "javnim prijevozom", "autom", "Najbolje za", "udaljenost"]
+    sq: ["🗺️ Harta e rrugës", "ecje rreth", "me transport", "me makinë", "Më e mira për", "distancë", "Ndaj", "Ruaj foton", "Po përgatitet…", "Fotoja u ruajt"],
+    en: ["🗺️ Route map", "approx. walk", "by transit", "by car", "Best for", "distance", "Share", "Save image", "Preparing…", "Image saved"],
+    de: ["🗺️ Routenkarte", "ca. zu Fuß", "mit ÖPNV", "mit dem Auto", "Ideal für", "Strecke", "Teilen", "Bild speichern", "Wird vorbereitet…", "Bild gespeichert"],
+    it: ["🗺️ Mappa del percorso", "a piedi circa", "coi mezzi", "in auto", "Ideale per", "distanza", "Condividi", "Salva immagine", "Preparazione…", "Immagine salvata"],
+    es: ["🗺️ Mapa de ruta", "a pie aprox.", "en transporte", "en coche", "Ideal para", "distancia", "Compartir", "Guardar imagen", "Preparando…", "Imagen guardada"],
+    fr: ["🗺️ Carte du parcours", "à pied env.", "en transports", "en voiture", "Idéal pour", "distance", "Partager", "Enregistrer l'image", "Préparation…", "Image enregistrée"],
+    uk: ["🗺️ Карта маршруту", "пішки прибл.", "транспортом", "авто", "Найкраще для", "відстань", "Поділитися", "Зберегти фото", "Готуємо…", "Фото збережено"],
+    pl: ["🗺️ Mapa trasy", "pieszo ok.", "komunikacją", "autem", "Najlepsze dla", "dystans", "Udostępnij", "Zapisz obraz", "Przygotowuję…", "Obraz zapisany"],
+    hr: ["🗺️ Karta rute", "pješice oko", "javnim prijevozom", "autom", "Najbolje za", "udaljenost", "Podijeli", "Spremi sliku", "Pripremam…", "Slika spremljena"]
   };
-  Object.entries(TR).forEach(([l, a]) => I18N[l] && Object.assign(I18N[l], { rpm_btn: a[0], rpm_walk: a[1], rpm_transit: a[2], rpm_drive: a[3], rpm_best: a[4], rpm_dist: a[5] }));
+  Object.entries(TR).forEach(([l, a]) => I18N[l] && Object.assign(I18N[l], { rpm_btn: a[0], rpm_walk: a[1], rpm_transit: a[2], rpm_drive: a[3], rpm_best: a[4], rpm_dist: a[5], rpm_share: a[6], rpm_save: a[7], rpm_wait: a[8], rpm_saved: a[9] }));
   const row = document.querySelector(".gmrow");
   if (row && !row.querySelector(".rpmbtn")) {
     const b = document.createElement("button");
@@ -9008,7 +9014,7 @@ function rpmTitle(theme) {
   if (!w.length) return { html: "", n: 0 };
   const cut = w.length <= 2 ? 1 : Math.ceil(w.length / 2);
   const a = w.slice(0, cut).join(" "), b = w.slice(cut).join(" ");
-  return { html: `${esc(a)}${b ? `<span>${esc(b)}</span>` : ""}`, n: Math.max(...w.map(x => x.length)), len: w.join(" ").length };
+  return { html: `<em>${esc(a)}</em>${b ? `<span>${esc(b)}</span>` : ""}`, n: Math.max(...w.map(x => x.length)), len: w.join(" ").length };
 }
 
 function rpmStats(d) {
@@ -9030,6 +9036,8 @@ function openRoutePoster(start) {
   start = Math.max(0, Math.min(start | 0, plan.days.length - 1));
   rpmClear();
   document.getElementById("rpmT").textContent = plan.title || plan.city?.name || "";
+  document.getElementById("rpmShareT").textContent = t("rpm_share");
+  ["rpmShare", "rpmSave"].forEach(id => { const b = document.getElementById(id); b.disabled = false; b.classList.remove("busy"); b.title = t(id === "rpmShare" ? "rpm_share" : "rpm_save"); b.setAttribute("aria-label", b.title); });
   const rail = document.getElementById("rpmRail"), dots = document.getElementById("rpmDots");
   const CLK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>`;
   const STAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>`;
@@ -9057,7 +9065,7 @@ function openRoutePoster(start) {
   requestAnimationFrame(() => { rail.scrollLeft = start * rail.clientWidth; rpmMapFor(start); });
 }
 
-function rpmDot(i) { document.querySelectorAll("#rpmDots i").forEach(x => x.classList.toggle("on", +x.dataset.i === i)); }
+function rpmDot(i) { RPM.cur = i; document.querySelectorAll("#rpmDots i").forEach(x => x.classList.toggle("on", +x.dataset.i === i)); }
 
 async function rpmPhotos(root) {
   const els = [...root.querySelectorAll(".rpmth[data-ph]")]; if (!els.length || !navigator.onLine) return;
@@ -9228,6 +9236,139 @@ function rpmMapLeaf(i, el) {
   });
 }
 
+// ---- Posteri si foto (1080 px): vizatohet në canvas nga harta + paneli, pa AI ----
+const RPM_IMG = new Map();
+function rpmImg(src) {
+  if (!RPM_IMG.has(src)) RPM_IMG.set(src, new Promise(ok => { const im = new Image(); im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; }));
+  return RPM_IMG.get(src);
+}
+function rpmRR(x, X, Y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function rpmCover(x, im, X, Y, w, h) {
+  const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k;
+  x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, X, Y, w, h);
+}
+async function rpmRender(i) {
+  const card = document.querySelector(`.rpmslide[data-i="${i}"] .rpmcard`); if (!card) throw new Error("no card");
+  const R = card.getBoundingClientRect(), s = 1080 / R.width, CW = 1080, CH = Math.round(R.height * s);
+  try { await Promise.all([document.fonts.load(`40px Anton`), document.fonts.load(`600 20px Figtree`), document.fonts.load(`40px "Young Serif"`)]); } catch {}
+  const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+  const x = cv.getContext("2d");
+  const box = el => { const r = el.getBoundingClientRect(); return { X: (r.left - R.left) * s, Y: (r.top - R.top) * s, w: r.width * s, h: r.height * s }; };
+  const cs0 = getComputedStyle(card), ac = cs0.getPropertyValue("--ac").trim() || "#FF3B3B", ink = cs0.getPropertyValue("--ink").trim() || "#fff";
+  x.fillStyle = "#0B1120"; x.fillRect(0, 0, CW, CH);
+  // 1) Harta (WebGL) me rezolucion të plotë
+  const m = RPM.maps[i];
+  if (m && m.getCanvas) {
+    const pr0 = m.getPixelRatio();
+    if (pr0 < s) { m.setPixelRatio(Math.min(s, 3)); await new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; m.once("idle", f); setTimeout(f, 5000); }); }
+    m.triggerRepaint(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try { x.drawImage(m.getCanvas(), 0, 0, CW, CH); } catch {}
+    if (pr0 < s) m.setPixelRatio(pr0);
+  }
+  // 2) Hija rreth skajeve
+  x.save(); const rx = 1.2 * CW, ry = .8 * CH; x.translate(.7 * CW, .45 * CH); x.scale(1, ry / rx);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(.45, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
+  x.fillStyle = g; x.fillRect(-.7 * CW, -.45 * CH * rx / ry, CW, CH * rx / ry); x.restore();
+  // Tekst me rreshta, sipas stilit të elementit
+  const text = (el, o = {}) => {
+    if (!el) return; const cs = getComputedStyle(el), b = box(el);
+    const fs = parseFloat(cs.fontSize) * s, lh = (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2) * s;
+    x.font = `${cs.fontStyle === "italic" ? "italic " : ""}${cs.fontWeight} ${fs}px ${cs.fontFamily}`; x.fillStyle = o.color || cs.color; x.textBaseline = "middle";
+    let tx = (o.text ?? el.textContent).replace(/\s+/g, " ").trim(); if (cs.textTransform === "uppercase") tx = tx.toUpperCase();
+    const clamp = Math.max(1, Math.min(parseInt(cs.webkitLineClamp) || 99, Math.floor((b.h + 2) / lh) || 1, o.lines || 99));
+    const words = tx.split(" "), lines = []; let cur = "";
+    for (const w of words) { const t2 = cur ? cur + " " + w : w; if (x.measureText(t2).width <= b.w + .5 || !cur) cur = t2; else { lines.push(cur); cur = w; } }
+    if (cur) lines.push(cur);
+    let out = lines.slice(0, clamp);
+    if (lines.length > clamp || out.some(l => x.measureText(l).width > b.w + .5)) {
+      out = out.map((l, k) => { if (k < out.length - 1 && x.measureText(l).width <= b.w + .5) return l; let z = l; const last = k === out.length - 1 && lines.length > clamp; if (!last && x.measureText(z).width <= b.w + .5) return z; while (z.length > 1 && x.measureText(z + "…").width > b.w) z = z.slice(0, -1); return z.replace(/\s+$/, "") + "…"; });
+    }
+    const al = cs.textAlign === "center" ? "center" : "left"; x.textAlign = al;
+    const tx0 = al === "center" ? b.X + b.w / 2 : b.X;
+    out.forEach((l, k) => x.fillText(l, tx0, b.Y + lh * (k + .5) + (o.dy || 0) * s));
+  };
+  const svgImg = async (svg, color) => {
+    const c = svg.cloneNode(true), b = svg.getBoundingClientRect(); c.setAttribute("width", b.width * s); c.setAttribute("height", b.height * s); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("color", color);
+    return rpmImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(c.outerHTML));
+  };
+  const bgUrl = el => { const m2 = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(el).backgroundImage || ""); return m2 ? m2[1] : null; };
+  const circ = (cx, cy, r, fill, stroke, sw) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); if (stroke) { x.lineWidth = sw; x.strokeStyle = stroke; x.stroke(); } };
+  const numBadge = async el => { const b = box(el); circ(b.X + b.w / 2, b.Y + b.h / 2, b.w / 2 - .5, ac, "#fff", .45 * 10.8); x.save(); x.shadowColor = "transparent"; text(el, { color: ink }); x.restore(); };
+  const cq = CW / 100;
+  // 3) Shënuesit në hartë: shtyllë, pikë, kartolinë me foto
+  const mk = [...card.querySelectorAll(".rpmmap .maplibregl-marker, .rpmmap .leaflet-marker-icon")];
+  const imgs = await Promise.all(mk.map(e => { const ph = e.querySelector(".rpmpc .ph"); const u = ph && bgUrl(ph); return u ? rpmImg(u) : null; }));
+  for (let k = 0; k < mk.length; k++) {
+    const e = mk[k], dot = e.querySelector(".rpmdot"), pc = e.querySelector(".rpmpc"), pin = e.querySelector(".rpmpin");
+    if (dot && pc) {
+      const d = box(dot), c = box(pc), dx = d.X + d.w / 2, dy = d.Y + d.h / 2;
+      x.save(); x.strokeStyle = "#fff"; x.lineWidth = 1.6 * s; x.shadowColor = "rgba(0,0,0,.8)"; x.shadowBlur = 2 * s; x.beginPath(); x.moveTo(dx, dy); x.lineTo(c.X + c.w / 2, c.Y + c.h); x.stroke(); x.restore();
+      x.save(); x.shadowColor = ac; x.shadowBlur = 3 * cq; circ(dx, dy, d.w / 2, ac, "#fff", .45 * cq); x.restore();
+      x.save(); x.shadowColor = "rgba(0,0,0,.75)"; x.shadowBlur = 4 * cq; x.shadowOffsetY = 2.4 * cq; rpmRR(x, c.X, c.Y, c.w, c.h, 1.8 * cq); x.fillStyle = "#fff"; x.fill(); x.restore();
+      const ph = box(pc.querySelector(".ph"));
+      x.save(); rpmRR(x, ph.X, ph.Y, ph.w, ph.h, 1.4 * cq); x.clip(); x.fillStyle = "#26313d"; x.fillRect(ph.X, ph.Y, ph.w, ph.h); if (imgs[k]) rpmCover(x, imgs[k], ph.X, ph.Y, ph.w, ph.h); x.restore();
+      text(pc.querySelector("span"));
+      x.save(); x.shadowColor = ac; x.shadowBlur = 2.4 * cq; await numBadge(pc.querySelector("b")); x.restore();
+    } else if (pin) {
+      const sp = pin.querySelector("span");
+      if (sp) { const b = box(sp); x.save(); rpmRR(x, b.X, b.Y, b.w, b.h, b.h / 2); x.fillStyle = "rgba(0,0,0,.86)"; x.fill(); x.lineWidth = .3 * cq; x.strokeStyle = "rgba(255,255,255,.5)"; x.stroke(); x.restore(); const cs = getComputedStyle(sp); x.save(); const pl = parseFloat(cs.paddingLeft) * s, pr = parseFloat(cs.paddingRight) * s; text(sp, {}); x.restore(); void pl; void pr; }
+      x.save(); x.shadowColor = ac; x.shadowBlur = 3 * cq; await numBadge(pin.querySelector("b")); x.restore();
+    }
+  }
+  // 4) Paneli majtas
+  const pan = card.querySelector(".rpmpan"), P = box(pan);
+  x.save(); x.shadowColor = ac; x.shadowBlur = 5 * cq; rpmRR(x, P.X, P.Y, P.w, P.h, 3.4 * cq); x.fillStyle = "rgba(0,0,0,.9)"; x.fill(); x.restore();
+  x.save(); rpmRR(x, P.X + .3 * cq, P.Y + .3 * cq, P.w - .6 * cq, P.h - .6 * cq, 3.1 * cq); x.lineWidth = .6 * cq; x.strokeStyle = ac; x.stroke(); x.restore();
+  const bd = pan.querySelector(".rpmbadge"), B = box(bd); rpmRR(x, B.X, B.Y, B.w, B.h, B.h / 2); x.fillStyle = ac; x.fill();
+  { const cs = getComputedStyle(bd); const fs = parseFloat(cs.fontSize) * s; x.font = `${fs}px ${cs.fontFamily}`; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(bd.textContent.trim().toUpperCase(), B.X + B.w / 2, B.Y + B.h / 2 + .05 * fs); }
+  pan.querySelectorAll(".rpmtt em, .rpmtt span").forEach(e => text(e));
+  text(pan.querySelector(".rpmsub"));
+  const ths = [...pan.querySelectorAll(".rpmth")], timgs = await Promise.all(ths.map(e => { const u = bgUrl(e); return u ? rpmImg(u) : null; }));
+  for (let k = 0; k < ths.length; k++) {
+    const T = box(ths[k]);
+    x.save(); rpmRR(x, T.X, T.Y, T.w, T.h, 2 * cq); x.clip(); x.fillStyle = "#26313d"; x.fillRect(T.X, T.Y, T.w, T.h); if (timgs[k]) rpmCover(x, timgs[k], T.X, T.Y, T.w, T.h); x.restore();
+    x.save(); rpmRR(x, T.X + .17 * cq, T.Y + .17 * cq, T.w - .35 * cq, T.h - .35 * cq, 1.9 * cq); x.lineWidth = .35 * cq; x.strokeStyle = "rgba(255,255,255,.85)"; x.stroke(); x.restore();
+    await numBadge(ths[k].querySelector("b"));
+    const row = ths[k].parentElement; text(row.querySelector("h4")); text(row.querySelector("p"));
+  }
+  for (const d of pan.querySelectorAll(".rpmstats > div")) {
+    const D = box(d); x.save(); rpmRR(x, D.X + .22 * cq, D.Y + .22 * cq, D.w - .45 * cq, D.h - .45 * cq, 2.2 * cq); x.lineWidth = .45 * cq; x.strokeStyle = ac; x.stroke(); x.restore();
+    const sv = d.querySelector("svg"); if (sv) { const im = await svgImg(sv, "#fff"); const S2 = box(sv); if (im) x.drawImage(im, S2.X, S2.Y, S2.w, S2.h); }
+    text(d.querySelector("b")); text(d.querySelector("small"));
+  }
+  // 5) Firma Viaro + burimi i hartës
+  x.save(); x.textAlign = "right"; x.textBaseline = "alphabetic"; x.shadowColor = "rgba(0,0,0,.8)"; x.shadowBlur = 10;
+  x.fillStyle = "#fff"; x.font = `400 ${4.6 * cq}px "Young Serif", Georgia, serif`; x.fillText("Viaro", CW - 3 * cq, CH - 6.2 * cq);
+  x.font = `600 ${2.3 * cq}px Figtree, sans-serif`; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText("viaroapp.com", CW - 3 * cq, CH - 3.6 * cq);
+  x.font = `500 ${1.5 * cq}px Figtree, sans-serif`; x.fillStyle = "rgba(255,255,255,.6)"; x.fillText(m && m.getCanvas ? "© OpenFreeMap © OpenMapTiles © OpenStreetMap" : "© Esri", CW - 3 * cq, CH - 1.4 * cq);
+  x.restore();
+  return await new Promise((ok, no) => { try { cv.toBlob(b => b ? ok(b) : no(new Error("blob")), "image/jpeg", .92); } catch (e) { no(e); } });
+}
+async function rpmExport(kind) {
+  const i = RPM.cur ?? 0, d = plan?.days?.[i]; if (!d) return;
+  const btn = document.getElementById(kind === "share" ? "rpmShare" : "rpmSave");
+  if (btn.disabled) return;
+  const all = [document.getElementById("rpmShare"), document.getElementById("rpmSave")];
+  all.forEach(b => b.disabled = true); btn.classList.add("busy"); toast(t("rpm_wait"));
+  try {
+    const blob = await rpmRender(i);
+    const slug = String(plan.city?.name || plan.title || "viaro").normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 30) || "viaro";
+    const name = `viaro-${slug}-${t("day").toLowerCase().normalize("NFKD").replace(/[^\w]+/g, "")}-${d.day || i + 1}.jpg`;
+    const title = `${plan.title || plan.city?.name || "Viaro"} · ${t("day")} ${d.day || i + 1}`;
+    if (typeof isNative === "function" && isNative()) { if (!(await shareFile(name, blob, title))) throw new Error("share"); }
+    else {
+      const file = new File([blob], name, { type: "image/jpeg" });
+      if (kind === "share" && navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title }); } catch (e) { if (e?.name !== "AbortError") throw e; }
+      } else {
+        const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+        toast(t("rpm_saved"));
+      }
+    }
+    if (document.getElementById("toast").textContent === t("rpm_wait")) document.getElementById("toast").style.display = "none";
+  } catch (e) { toast(t("err") + (e?.message || e)); }
+  finally { all.forEach(b => b.disabled = false); btn.classList.remove("busy"); }
+}
 function rpmClear() {
   RPM.io?.disconnect(); RPM.io = null;
   RPM.maps.forEach(m => m && m.remove()); RPM.maps = [];
