@@ -9130,7 +9130,7 @@ function meRender() {
     const opts = Array.from({ length: nd }, (_, k) => `<option value="${k}"${k === it.to ? " selected" : ""}>${esc(k === ME.di ? t("me_here") : t("me_to", plan.days[k].day || k + 1))}</option>`).join("");
     return `<li class="mer${it.del ? " del" : ""}" data-n="${n}">
       <span class="meh" aria-hidden="true">${GRIP}</span>
-      <div class="men"><b>${meal ? "🍽 " : ""}${esc(s.name || t("me_meal"))}</b><small>${esc(s.start || "")}${s.start ? " · " : ""}${it.to !== ME.di ? esc(t("me_to", plan.days[it.to].day || it.to + 1)) : ""}</small></div>
+      <div class="men"><b>${meal ? "🍽 " : ""}${esc(s.name || t("me_meal"))}</b><small>${esc([s.start || "", it.to !== ME.di ? t("me_to", plan.days[it.to].day || it.to + 1) : ""].filter(Boolean).join(" · "))}</small></div>
       <button type="button" class="mex" onclick="meDel(${n})" aria-label="${esc(t(it.del ? "me_undel" : "me_del"))}" title="${esc(t(it.del ? "me_undel" : "me_del"))}">${it.del ? UNDO : BIN}</button>
       <div class="mectl">
         <span class="medur"><button type="button" onclick="meDur(${n},-15)" aria-label="−15 min">−</button><span>${fmtDur(it.dur)}</span><button type="button" onclick="meDur(${n},15)" aria-label="+15 min">+</button></span>
