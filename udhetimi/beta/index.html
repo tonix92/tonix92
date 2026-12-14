@@ -9293,7 +9293,12 @@ async function rpmRender(i) {
   };
   const bgUrl = el => { const m2 = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(el).backgroundImage || ""); return m2 ? m2[1] : null; };
   const circ = (cx, cy, r, fill, stroke, sw) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); if (stroke) { x.lineWidth = sw; x.strokeStyle = stroke; x.stroke(); } };
-  const numBadge = async el => { const b = box(el); circ(b.X + b.w / 2, b.Y + b.h / 2, b.w / 2 - .5, ac, "#fff", .45 * 10.8); x.save(); x.shadowColor = "transparent"; text(el, { color: ink }); x.restore(); };
+  const numBadge = async el => {
+    if (!el) return; const b = box(el), cs = getComputedStyle(el), bw = parseFloat(cs.borderTopWidth) * s || .45 * 10.8;
+    circ(b.X + b.w / 2, b.Y + b.h / 2, b.w / 2 - bw / 2, ac, "#fff", bw);
+    x.save(); x.shadowColor = "transparent"; x.font = `${parseFloat(cs.fontSize) * s}px ${cs.fontFamily}`; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(el.textContent.trim(), b.X + b.w / 2, b.Y + b.h / 2 + parseFloat(cs.fontSize) * s * .06); x.restore();
+  };
   const cq = CW / 100;
   // 3) Shënuesit në hartë: shtyllë, pikë, kartolinë me foto
   const mk = [...card.querySelectorAll(".rpmmap .maplibregl-marker, .rpmmap .leaflet-marker-icon")];
@@ -9317,8 +9322,8 @@ async function rpmRender(i) {
   }
   // 4) Paneli majtas
   const pan = card.querySelector(".rpmpan"), P = box(pan);
-  x.save(); x.shadowColor = ac; x.shadowBlur = 5 * cq; rpmRR(x, P.X, P.Y, P.w, P.h, 3.4 * cq); x.fillStyle = "rgba(0,0,0,.9)"; x.fill(); x.restore();
-  x.save(); rpmRR(x, P.X + .3 * cq, P.Y + .3 * cq, P.w - .6 * cq, P.h - .6 * cq, 3.1 * cq); x.lineWidth = .6 * cq; x.strokeStyle = ac; x.stroke(); x.restore();
+  x.save(); rpmRR(x, P.X, P.Y, P.w, P.h, 3.4 * cq); x.fillStyle = "rgba(0,0,0,.9)"; x.fill(); x.restore();
+  x.save(); x.shadowColor = ac; x.shadowBlur = 4 * cq; rpmRR(x, P.X + .3 * cq, P.Y + .3 * cq, P.w - .6 * cq, P.h - .6 * cq, 3.1 * cq); x.lineWidth = .6 * cq; x.strokeStyle = ac; x.stroke(); x.restore();
   const bd = pan.querySelector(".rpmbadge"), B = box(bd); rpmRR(x, B.X, B.Y, B.w, B.h, B.h / 2); x.fillStyle = ac; x.fill();
   { const cs = getComputedStyle(bd); const fs = parseFloat(cs.fontSize) * s; x.font = `${fs}px ${cs.fontFamily}`; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(bd.textContent.trim().toUpperCase(), B.X + B.w / 2, B.Y + B.h / 2 + .05 * fs); }
   pan.querySelectorAll(".rpmtt em, .rpmtt span").forEach(e => text(e));
