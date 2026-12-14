@@ -8958,7 +8958,7 @@ var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(functi
   .rpmpc{position:absolute;background:#fff;border-radius:1.8cqw;padding:.4cqw;box-sizing:border-box;box-shadow:0 2.4cqw 4cqw -1cqw rgba(0,0,0,.75),0 0 0 .3cqw rgba(0,0,0,.25);pointer-events:none;transform:perspective(60cqw) rotateX(4deg);transform-origin:50% 100%}
   .rpmpc .ph{position:relative;border-radius:1.4cqw;background:#26313d center/cover no-repeat}
   .rpmpc b{position:absolute;left:-1.8cqw;top:-1.8cqw;width:5.6cqw;height:5.6cqw;border-radius:50%;background:var(--ac);color:var(--ink,#fff);border:.45cqw solid #fff;display:grid;place-items:center;font:400 3.2cqw/1 Anton,Impact,sans-serif;box-sizing:border-box;box-shadow:0 0 2.4cqw var(--ac)}
-  .rpmpc span{display:block;height:5cqw;line-height:5cqw;padding:0 1cqw;text-align:center;font:400 2.9cqw/5cqw Anton,Impact,"Arial Narrow",sans-serif;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03cqw}
+  .rpmpc span{display:block;height:4.6cqw;line-height:4.6cqw;padding:0 .8cqw;text-align:center;font:400 2.6cqw/4.6cqw Anton,Impact,"Arial Narrow",sans-serif;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03cqw}
   .rpmdots{display:flex;justify-content:center;gap:7px;padding:12px 0 calc(env(safe-area-inset-bottom) + 14px)}
   .rpmdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s,transform .2s}
   .rpmdots i.on{background:#fff;transform:scale(1.25)}
@@ -9163,7 +9163,7 @@ async function rpmCards(m, ml, st, ac, W, H, panR, cq) {
   const got = keys.length && navigator.onLine ? await wikiThumbs(keys, 320).catch(() => ({})) : {};
   if (!m.getContainer().isConnected) return;
   const P = st.map(s => m.project([+s.lon, +s.lat]));
-  const cw = 18 * cq, phH = 12.5 * cq, nmH = 5 * cq, ch = phH + nmH + 0.8 * cq, boxes = [];
+  const cw = 16 * cq, phH = 11 * cq, nmH = 4.6 * cq, ch = phH + nmH + 0.8 * cq, boxes = [];
   P.forEach(p => boxes.push({ x0: p.x - 1.6 * cq, x1: p.x + 1.6 * cq, y0: p.y - 1.6 * cq, y1: p.y + 1.6 * cq }));
   const hit = a => a.x0 < panR + 3 || a.x1 > W - 3 || a.y0 < 3 || a.y1 > H - 6 * cq || boxes.some(q => a.x0 < q.x1 && a.x1 > q.x0 && a.y0 < q.y1 && a.y1 > q.y0);
   // Më parë ato që janë më afër (poshtë), që të marrin vendin më të mirë
@@ -9172,7 +9172,7 @@ async function rpmCards(m, ml, st, ac, W, H, panR, cq) {
   order.forEach(k => {
     const p = P[k], src = st[k].wiki ? got[st[k].wiki] : null;
     if (!src) return;
-    for (const sh of [5, 14, 23, 32, 41]) for (const dx of [0, -10, 10, -20, 20, -30, 30]) {
+    for (const sh of [5, 13, 21, 29, 37, 45, 53]) for (const dx of [0, -9, 9, -18, 18, -27, 27]) {
       const cx0 = p.x + dx * cq, b = { x0: cx0 - cw / 2 - cq, x1: cx0 + cw / 2 + cq, y0: p.y - sh * cq - ch - cq, y1: p.y - sh * cq + cq };
       if (!hit(b)) { boxes.push(b); place[k] = { dx: dx * cq, sh: sh * cq, src }; return; }
     }
