@@ -8890,6 +8890,7 @@ if (IS_APP) {
   });
   // Butoni "prapa" në Android
   NP().App?.addListener?.("backButton", () => {
+    if (document.documentElement.classList.contains("rpmopen")) return closeRoutePoster();
     const open = document.querySelector(".modal-bg.on");
     if (open) return closeModal(open.id);
     if (view !== "create") return go("create");
@@ -8902,5 +8903,204 @@ function place(){var on=document.documentElement.classList.contains('and')&&inne
 var nr=nav.getBoundingClientRect(),br=b.getBoundingClientRect(),ex=Math.min(14,br.width*.18),lw=br.width+ex*2,x=br.left-nr.left-nav.clientLeft-ex;x=Math.max(2,Math.min(x,nav.clientWidth-lw-2));L.style.width=lw+'px';L.style.transform='translateX('+x+'px)';L.style.opacity=1;
 if(last&&last!==b){L.classList.remove('wob');void L.offsetWidth;L.classList.add('wob')}last=b}
 var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(function(x){mo.observe(x,{attributes:true,attributeFilter:['class']})});addEventListener('resize',place);setTimeout(place,200);setTimeout(place,1200)})();</script>
+<!-- Route poster: harta e ditës si poster (stil "Route 1 · Old Town Lights") -->
+<style>
+  html.rpmopen,html.rpmopen body{overflow:hidden}
+  #rpm{position:fixed;inset:0;z-index:9000;background:#070707;color:#fff;display:none;flex-direction:column;font-family:Figtree,system-ui,sans-serif}
+  html.rpmopen #rpm{display:flex}
+  html.rpmopen .nav,html.rpmopen #chatFab{visibility:hidden}
+  .rpmtop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+  .rpmtop b{flex:1;font:400 20px/1.1 "Young Serif",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpmtop button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+  .rpmtop button svg{width:20px;height:20px}
+  .rpmrail{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .rpmrail::-webkit-scrollbar{display:none}
+  .rpmslide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:0 8px;box-sizing:border-box}
+  .rpmcard{--ac:#FF3B3B;position:relative;width:min(100%,520px,calc((100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .5625));aspect-ratio:9/16;container-type:inline-size;border-radius:14px;overflow:hidden;background:#101418;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
+  .rpmmap{position:absolute;inset:0;background:#0d1216}
+  .rpmmap .leaflet-tile-pane{filter:brightness(.66) contrast(1.18) saturate(1.3) sepia(.22)}
+  .rpmmap .leaflet-control-attribution{font-size:8px;background:rgba(0,0,0,.45);color:rgba(255,255,255,.7)}
+  .rpmmap .leaflet-control-attribution a{color:inherit}
+  .rpmcard:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 70% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+  .rpmpan{position:absolute;z-index:500;left:2.4cqw;top:2.4cqw;bottom:2.4cqw;width:43cqw;box-sizing:border-box;border:.6cqw solid var(--ac);border-radius:3.4cqw;background:rgba(0,0,0,.9);padding:4cqw 3cqw 3cqw;display:flex;flex-direction:column;gap:2.2cqw;box-shadow:0 0 5cqw -1cqw color-mix(in srgb,var(--ac) 55%,transparent)}
+  .rpmbadge{align-self:flex-start;background:var(--ac);color:var(--ink,#fff);font:400 5cqw/1 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.2cqw;padding:1.4cqw 3cqw 1.2cqw;border-radius:99px;text-transform:uppercase}
+  .rpmtt{font:400 var(--tfs,10cqw)/.98 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin:0;letter-spacing:.1cqw;overflow-wrap:anywhere}
+  .rpmtt span{color:var(--ac);display:block}
+  .rpmsub{font-weight:700;font-size:3.1cqw;line-height:1.25;opacity:.95;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rpmstops{flex:1;min-height:0;display:flex;flex-direction:column;gap:2.2cqw;margin-top:.6cqw}
+  .rpmst{flex:1 1 0;min-height:0;max-height:22cqw;display:flex;gap:2.2cqw;align-items:flex-start}
+  .rpmth{position:relative;flex:none;width:15.5cqw;height:100%;max-height:17cqw;min-height:10cqw;border-radius:2cqw;border:.35cqw solid rgba(255,255,255,.85);background:#26313d center/cover no-repeat;box-sizing:border-box}
+  .rpmth b{position:absolute;left:1cqw;top:1cqw;width:5.4cqw;height:5.4cqw;border-radius:50%;background:var(--ac);color:var(--ink,#fff);display:grid;place-items:center;font:400 3.3cqw/1 Anton,Impact,sans-serif;border:.4cqw solid #fff;box-sizing:border-box}
+  .rpmst div{min-width:0}
+  .rpmst h4{margin:0;font:400 3.8cqw/1.05 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.05cqw;overflow-wrap:anywhere}
+  .rpmst p{margin:.6cqw 0 0;font-size:2.6cqw;line-height:1.22;opacity:.92;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .rpmstats{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw}
+  .rpmstats div{border:.45cqw solid var(--ac);border-radius:2.2cqw;padding:2cqw 1cqw;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.6cqw;min-width:0}
+  .rpmstats svg{width:5.4cqw;height:5.4cqw}
+  .rpmstats b{font:400 4.4cqw/1 Anton,Impact,sans-serif;text-transform:uppercase}
+  .rpmstats small{font:400 2.7cqw/1.1 Anton,Impact,sans-serif;color:var(--ac);text-transform:uppercase}
+  .rpmstats div:last-child b{font-size:3.4cqw}
+  .rpmstats div:last-child small{font:700 2.3cqw/1.2 Figtree,sans-serif;color:#fff;text-transform:none}
+  .rpmpin{display:flex;align-items:center;transform:translate(-2.6cqw,-50%);white-space:nowrap;pointer-events:none}
+  .rpmpin b{width:6.2cqw;height:6.2cqw;border-radius:50%;background:var(--ac);color:var(--ink,#fff);border:.5cqw solid #fff;display:grid;place-items:center;font:400 3.6cqw/1 Anton,Impact,sans-serif;box-sizing:border-box;position:relative;z-index:1;box-shadow:0 0 3cqw var(--ac)}
+  .rpmpin span{margin-left:-1.6cqw;padding:.9cqw 2.4cqw .9cqw 2.6cqw;border-radius:99px;background:rgba(0,0,0,.86);border:.3cqw solid rgba(255,255,255,.5);font:400 3.4cqw/1 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.05cqw;max-width:34cqw;overflow:hidden;text-overflow:ellipsis}
+  .rpmpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.6cqw),-50%)}
+  .rpmpin.l span{margin:0 -1.6cqw 0 0;padding:.9cqw 2.6cqw .9cqw 2.4cqw}
+  .rpmline{filter:drop-shadow(0 0 4px var(--ac))}
+  .rpmdots{display:flex;justify-content:center;gap:7px;padding:12px 0 calc(env(safe-area-inset-bottom) + 14px)}
+  .rpmdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s,transform .2s}
+  .rpmdots i.on{background:#fff;transform:scale(1.25)}
+  .rpmempty{padding:30px;text-align:center;opacity:.8}
+  .gmrow{gap:8px}
+  .rpmbtn{color:#fff;background:linear-gradient(180deg,#3A3532,#1A1715);box-shadow:0 3px 0 #000,0 6px 14px -6px rgba(0,0,0,.35)}
+  .rpmbtn:active{box-shadow:0 1px 0 #000}
+</style>
+<div id="rpm" role="dialog" aria-modal="true" aria-labelledby="rpmT">
+  <div class="rpmtop"><b id="rpmT"></b><button type="button" onclick="closeRoutePoster()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rpmrail" id="rpmRail"></div>
+  <div class="rpmdots" id="rpmDots"></div>
+</div>
+<script>
+(function () {
+  const L1 = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
+  if (L1 && !/Anton/.test(L1.href)) L1.href = L1.href.replace("family=Young+Serif", "family=Anton&family=Young+Serif");
+  const TR = {
+    sq: ["🗺️ Harta e rrugës", "ecje rreth", "me transport", "me makinë", "Më e mira për", "distancë"],
+    en: ["🗺️ Route map", "approx. walk", "by transit", "by car", "Best for", "distance"],
+    de: ["🗺️ Routenkarte", "ca. zu Fuß", "mit ÖPNV", "mit dem Auto", "Ideal für", "Strecke"],
+    it: ["🗺️ Mappa del percorso", "a piedi circa", "coi mezzi", "in auto", "Ideale per", "distanza"],
+    es: ["🗺️ Mapa de ruta", "a pie aprox.", "en transporte", "en coche", "Ideal para", "distancia"],
+    fr: ["🗺️ Carte du parcours", "à pied env.", "en transports", "en voiture", "Idéal pour", "distance"],
+    uk: ["🗺️ Карта маршруту", "пішки прибл.", "транспортом", "авто", "Найкраще для", "відстань"],
+    pl: ["🗺️ Mapa trasy", "pieszo ok.", "komunikacją", "autem", "Najlepsze dla", "dystans"],
+    hr: ["🗺️ Karta rute", "pješice oko", "javnim prijevozom", "autom", "Najbolje za", "udaljenost"]
+  };
+  Object.entries(TR).forEach(([l, a]) => I18N[l] && Object.assign(I18N[l], { rpm_btn: a[0], rpm_walk: a[1], rpm_transit: a[2], rpm_drive: a[3], rpm_best: a[4], rpm_dist: a[5] }));
+  const row = document.querySelector(".gmrow");
+  if (row && !row.querySelector(".rpmbtn")) {
+    const b = document.createElement("button");
+    b.className = "gmbtn rpmbtn"; b.type = "button"; b.dataset.i18n = "rpm_btn"; b.textContent = t("rpm_btn");
+    b.onclick = () => openRoutePoster(typeof curDay === "number" && curDay >= 0 ? curDay : 0);
+    row.insertBefore(b, row.firstChild);
+  }
+})();
+
+const RPM_AC = [["#FF3B3B", "#fff"], ["#38E1E8", "#05262A"], ["#F5C518", "#2A2000"], ["#7CE06A", "#0B2A05"], ["#FF7AC6", "#2A0618"], ["#A595FF", "#fff"], ["#FF9F43", "#2A1400"]];
+const RPM = { maps: [], io: null, prevTitle: "" };
+const rpmNoEmo = v => String(v || "").replace(/^(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]️?‍?)+\s*/u, "").trim();
+
+function rpmStops(d) { return (d.stops || []).filter(s => s.type !== "meal" && Number.isFinite(+s.lat) && Number.isFinite(+s.lon) && s.lat != null); }
+
+function rpmTitle(theme) {
+  const w = rpmNoEmo(theme).split(/\s+/).filter(Boolean);
+  if (!w.length) return { html: "", n: 0 };
+  const cut = w.length <= 2 ? 1 : Math.ceil(w.length / 2);
+  const a = w.slice(0, cut).join(" "), b = w.slice(cut).join(" ");
+  return { html: `${esc(a)}${b ? `<span>${esc(b)}</span>` : ""}`, n: Math.max(...w.map(x => x.length)), len: w.join(" ").length };
+}
+
+function rpmStats(d) {
+  let mv = 0, m = 0;
+  (d.stops || []).forEach((s, i) => { if (i > 0) { mv += +s.travel_min || 0; m += +s.travel_m || 0; } });
+  const tr = plan.request?.transport || "kembe";
+  const lab = tr === "vetura" ? t("rpm_drive") : tr === "publik" ? t("rpm_transit") : t("rpm_walk");
+  let big;
+  if (mv) { const lo = Math.max(5, Math.round(mv * .9 / 5) * 5), hi = Math.round(mv * 1.15 / 5) * 5 + 5; big = hi >= 120 ? `${(lo / 60).toFixed(1).replace(".0", "")}–${(hi / 60).toFixed(1).replace(".0", "")} H` : `${lo}–${hi} MIN`; }
+  else if (m) big = `${(m / 1000).toFixed(1)} KM`;
+  else { const f = d.stops.find(s => s.start), l = [...d.stops].reverse().find(s => s.start); big = f && l ? `${f.start}–${l.duration_min ? addMin(l.start, l.duration_min) : l.start}` : `${rpmStops(d).length}`; }
+  const ints = (plan.request?.interests || []).slice(0, 3).map(k => rpmNoEmo(t("i_" + k)).toLowerCase());
+  const best = ints.length ? ints.join(", ") : (d.area ? rpmNoEmo(d.area) : (m ? `${(m / 1000).toFixed(1)} km` : ""));
+  return { big, lab, best };
+}
+
+function openRoutePoster(start) {
+  if (!plan?.days?.length) return;
+  start = Math.max(0, Math.min(start | 0, plan.days.length - 1));
+  rpmClear();
+  document.getElementById("rpmT").textContent = plan.title || plan.city?.name || "";
+  const rail = document.getElementById("rpmRail"), dots = document.getElementById("rpmDots");
+  const CLK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>`;
+  const STAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>`;
+  rail.innerHTML = plan.days.map((d, i) => {
+    const [ac, ink] = RPM_AC[i % RPM_AC.length], st = rpmStops(d).slice(0, 5), T = rpmTitle(d.theme || plan.city?.name || ""), S = rpmStats(d);
+    const tfs = Math.max(6.2, Math.min(11.5, 64 / Math.max(T.n || 6, 5.5), T.len > 26 ? 8 : 99));
+    const sub = rpmNoEmo(d.area || "") || (d.date ? fmtDayDate(d.date) : "");
+    return `<section class="rpmslide" data-i="${i}"><div class="rpmcard" style="--ac:${ac};--ink:${ink}">
+      <div class="rpmmap" id="rpmMap${i}"></div>
+      <div class="rpmpan">
+        <div class="rpmbadge">${esc(t("day"))} ${d.day || i + 1}</div>
+        <h3 class="rpmtt" style="--tfs:${tfs.toFixed(2)}cqw">${T.html}</h3>
+        ${sub ? `<div class="rpmsub">${esc(sub)}</div>` : ""}
+        <div class="rpmstops">${st.map((s, k) => `<div class="rpmst"><div class="rpmth"${s.wiki ? ` data-ph="${esc(s.wiki)}"` : ""}><b>${k + 1}</b></div><div><h4>${esc(s.name || "")}</h4>${s.note ? `<p>${esc(s.note)}</p>` : ""}</div></div>`).join("") || `<div class="rpmempty">—</div>`}</div>
+        <div class="rpmstats"><div>${CLK}<b>${esc(S.big)}</b><small>${esc(S.lab)}</small></div><div>${STAR}<b>${esc(t("rpm_best"))}</b><small>${esc(S.best)}</small></div></div>
+      </div></div></section>`;
+  }).join("");
+  dots.innerHTML = plan.days.length > 1 ? plan.days.map((_, i) => `<i data-i="${i}"></i>`).join("") : "";
+  document.documentElement.classList.add("rpmopen");
+  rail.scrollLeft = start * rail.clientWidth;
+  rpmDot(start);
+  rpmPhotos(rail);
+  RPM.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; rpmMapFor(i); rpmDot(i); rpmMapFor(i + 1); } }), { root: rail, threshold: .55 });
+  rail.querySelectorAll(".rpmslide").forEach(s => RPM.io.observe(s));
+  requestAnimationFrame(() => { rail.scrollLeft = start * rail.clientWidth; rpmMapFor(start); });
+}
+
+function rpmDot(i) { document.querySelectorAll("#rpmDots i").forEach(x => x.classList.toggle("on", +x.dataset.i === i)); }
+
+async function rpmPhotos(root) {
+  const els = [...root.querySelectorAll(".rpmth[data-ph]")]; if (!els.length || !navigator.onLine) return;
+  const got = await wikiThumbs([...new Set(els.map(e => e.dataset.ph))], 320).catch(() => ({}));
+  els.forEach(e => { const u = got[e.dataset.ph]; if (u) e.style.backgroundImage = `url('${String(u).replace(/'/g, "%27")}')`; });
+}
+
+function rpmMapFor(i) {
+  if (i < 0 || i >= plan.days.length || RPM.maps[i]) return;
+  const el = document.getElementById("rpmMap" + i); if (!el) return;
+  const d = plan.days[i], st = rpmStops(d), [ac] = RPM_AC[i % RPM_AC.length];
+  const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false, zoomSnap: .1, fadeAnimation: false });
+  RPM.maps[i] = m;
+  m.attributionControl.setPrefix(false);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri, Maxar" }).addTo(m);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, opacity: .55 }).addTo(m);
+  const W = el.clientWidth, H = el.clientHeight, panR = W * .455;
+  if (!st.length) { if (plan.city) m.setView([plan.city.lat, plan.city.lon], 13); return; }
+  // Linja: rruga reale (d.route) ku ka, përndryshe vijë e drejtë
+  const lines = new Map((d.route || []).map(r => [r.to, r.line]));
+  const pts = []; let prev = null;
+  (d.stops || []).forEach((s, idx) => {
+    if (s.lat == null || !Number.isFinite(+s.lat)) return;
+    if (prev) { const ln = lines.get(idx); (ln && ln.length > 1 ? ln : [[prev.lat, prev.lon], [s.lat, s.lon]]).forEach(p => pts.push(p)); }
+    else pts.push([s.lat, s.lon]);
+    prev = s;
+  });
+  if (pts.length > 1) {
+    L.polyline(pts, { color: ac, weight: 9, opacity: .28, lineCap: "round", lineJoin: "round", interactive: false }).addTo(m);
+    L.polyline(pts, { color: ac, weight: 5.5, opacity: 1, dashArray: "0.1 10", lineCap: "round", lineJoin: "round", interactive: false, className: "rpmline" }).addTo(m);
+  }
+  const b = L.latLngBounds(st.map(s => [s.lat, s.lon]));
+  if (st.length === 1) m.setView(b.getCenter(), 16);
+  m.fitBounds(b.pad(.04), { paddingTopLeft: [panR + 22, H * .1], paddingBottomRight: [W * .26, H * .08], maxZoom: 17 });
+  if (st.length === 1) { const c = m.project(b.getCenter()); m.panTo(m.unproject([c.x - (panR / 2), c.y]), { animate: false }); }
+  const cx = panR + (W - panR) / 2;
+  st.forEach((s, k) => {
+    const p = m.latLngToContainerPoint([s.lat, s.lon]);
+    const left = p.x > cx + (W - panR) * .12;
+    L.marker([s.lat, s.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="rpmpin${left ? " l" : ""}" style="--ac:${ac}"><b>${k + 1}</b><span>${esc(s.name || "")}</span></div>` }) }).addTo(m);
+  });
+}
+
+function rpmClear() {
+  RPM.io?.disconnect(); RPM.io = null;
+  RPM.maps.forEach(m => m && m.remove()); RPM.maps = [];
+  const r = document.getElementById("rpmRail"); if (r) r.innerHTML = "";
+}
+function closeRoutePoster() {
+  if (!document.documentElement.classList.contains("rpmopen")) return;
+  document.documentElement.classList.remove("rpmopen");
+  rpmClear();
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeRoutePoster(); });
+</script>
+
 </body>
 </html>
