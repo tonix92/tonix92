@@ -9080,16 +9080,16 @@ const RPM_STYLE = {
     { id: "lu", type: "fill", source: "o", "source-layer": "landuse", filter: ["in", ["get", "class"], ["literal", ["grass", "cemetery", "pitch", "garden"]]], paint: { "fill-color": "#0F2019" } },
     { id: "water", type: "fill", source: "o", "source-layer": "water", paint: { "fill-color": "#071427" } },
     { id: "ww", type: "line", source: "o", "source-layer": "waterway", paint: { "line-color": "#0A1D38", "line-width": 2 } },
-    { id: "rglow", type: "line", source: "o", "source-layer": "transportation", filter: ["!in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "path", "track"]]], layout: { "line-cap": "round", "line-join": "round" },
+    { id: "rglow", type: "line", source: "o", "source-layer": "transportation", filter: ["!", ["in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "path", "track"]]]], layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#FFB65C", "line-opacity": .32, "line-blur": 4, "line-width": ["interpolate", ["linear"], ["zoom"], 12, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 6, ["secondary", "tertiary"], 4, 2], 17, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 22, ["secondary", "tertiary"], 16, 9]] } },
-    { id: "road", type: "line", source: "o", "source-layer": "transportation", filter: ["!in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "track"]]], layout: { "line-cap": "round", "line-join": "round" },
+    { id: "road", type: "line", source: "o", "source-layer": "transportation", filter: ["!", ["in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "track"]]]], layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": ["match", ["get", "class"], ["motorway", "trunk", "primary"], "#FFE2A8", ["secondary", "tertiary"], "#F7C77A", "path", "#9B7A4C", "#D9A35E"], "line-opacity": .95,
         "line-width": ["interpolate", ["linear"], ["zoom"], 12, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 1.6, ["secondary", "tertiary"], 1, .5], 17, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 5, ["secondary", "tertiary"], 3.5, "path", 1, 2]] } },
     { id: "b3d", type: "fill-extrusion", source: "o", "source-layer": "building", minzoom: 13,
-      paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 10], 0, "#3A2B1C", 15, "#8A6638", 35, "#D9A65E", 80, "#FFE0A3"],
-        "fill-extrusion-height": ["coalesce", ["get", "render_height"], 10], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .92, "fill-extrusion-vertical-gradient": true } }
+      paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 10], 0, "#211B19", 12, "#3B2D21", 30, "#6E5232", 60, "#A57B45", 120, "#D9A866"],
+        "fill-extrusion-height": ["coalesce", ["get", "render_height"], 10], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .96, "fill-extrusion-vertical-gradient": true } }
   ],
-  light: { anchor: "viewport", color: "#FFD9A0", intensity: .45, position: [1.3, 200, 40] }
+  light: { anchor: "viewport", color: "#FFC27A", intensity: .38, position: [1.2, 210, 35] }
 };
 function rpmMapFor(i) {
   if (i < 0 || i >= plan.days.length || RPM.maps[i]) return;
@@ -9115,14 +9115,37 @@ function rpmMapGL(i, el, ml) {
   });
   const b = new ml.LngLatBounds(); st.forEach(s => b.extend([+s.lon, +s.lat]));
   const pad = { left: panR + W * .08, right: W * .08, top: H * .16, bottom: H * .1 };
+  // Kthe hartën që rruga të shkojë nga poshtë (ndalesa 1) lart, si në poster
+  let brg = 0;
+  if (st.length > 1) {
+    const k = Math.cos((+st[0].lat) * Math.PI / 180), xs = st.map(s => +s.lon * k), ys = st.map(s => +s.lat);
+    const mx = xs.reduce((a, v) => a + v, 0) / xs.length, my = ys.reduce((a, v) => a + v, 0) / ys.length;
+    let sxx = 0, syy = 0, sxy = 0; xs.forEach((x, n) => { const dx = x - mx, dy = ys[n] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; });
+    let ax = Math.atan2(2 * sxy, sxx - syy) / 2, ux = Math.cos(ax), uy = Math.sin(ax);
+    if ((xs[xs.length - 1] - xs[0]) * ux + (ys[ys.length - 1] - ys[0]) * uy < 0) { ux = -ux; uy = -uy; }
+    brg = Math.atan2(ux, uy) * 180 / Math.PI;
+  }
   if (st.length === 1) m.jumpTo({ center: [+st[0].lon, +st[0].lat], zoom: 16.3, padding: pad });
-  else m.fitBounds(b, { padding: pad, pitch: 58, bearing: -12, maxZoom: 16.8, duration: 0 });
+  else {
+    // Kamera e llogaritur vetë: ndalesat mbushin zonën djathtas panelit, me pjerrësi dhe rrotullim
+    const LL = st.map(s => [+s.lon, +s.lat]), T = { x0: pad.left, x1: W - pad.right, y0: pad.top, y1: H - pad.bottom };
+    m.jumpTo({ center: b.getCenter(), zoom: 15, bearing: brg, pitch: 55 });
+    for (let it = 0; it < 6; it++) {
+      const Q = LL.map(x => m.project(x)), xs = Q.map(q => q.x), ys = Q.map(q => q.y);
+      const bw = Math.max(Math.max(...xs) - Math.min(...xs), 1), bh = Math.max(Math.max(...ys) - Math.min(...ys), 1);
+      const dz = Math.log2(Math.min((T.x1 - T.x0) / bw, (T.y1 - T.y0) / bh));
+      const mid = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2];
+      const c = m.getCenter(), cp = m.project(c), tgt = [(T.x0 + T.x1) / 2, (T.y0 + T.y1) / 2];
+      const nc = m.unproject([cp.x + (mid[0] - tgt[0]), cp.y + (mid[1] - tgt[1])]);
+      m.jumpTo({ center: nc, zoom: Math.min(16.8, m.getZoom() + dz * .85) });
+    }
+  }
   m.on("load", () => {
     if (pts.length > 1) {
       m.addSource("rt", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: pts } } });
       m.addLayer({ id: "rtg", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ac, "line-width": 14, "line-opacity": .35, "line-blur": 8 } });
-      m.addLayer({ id: "rtd", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ac, "line-width": 6, "line-dasharray": [0, 2] } });
-      m.addLayer({ id: "rtw", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 2, "line-opacity": .85, "line-dasharray": [0, 6] } });
+      m.addLayer({ id: "rtd", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ac, "line-width": 8, "line-dasharray": [0, 1.7] } });
+      m.addLayer({ id: "rtw", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 2.5, "line-opacity": .9, "line-dasharray": [0, 5.4] } });
     }
   });
   const cx = panR + (W - panR) / 2, lh = 7.4 * cq, boxes = [];
@@ -9130,12 +9153,14 @@ function rpmMapGL(i, el, ml) {
   const P = st.map(s => m.project([+s.lon, +s.lat]));
   P.forEach(p => boxes.push({ x0: p.x - 2.8 * cq, x1: p.x + 2.8 * cq, y0: p.y - 3.4 * cq, y1: p.y + 3.4 * cq }));
   st.forEach((s, k) => {
-    const p = P[k], lw = Math.min(34, String(s.name || "").length * 1.75 + 5) * cq + 2 * cq;
-    const R0 = { x0: p.x + 3 * cq, x1: p.x + 3 * cq + lw, y0: p.y - lh / 2, y1: p.y + lh / 2 }, L0 = { x0: p.x - 3 * cq - lw, x1: p.x - 3 * cq, y0: R0.y0, y1: R0.y1 };
-    const ok = (p.x > cx ? [["l", L0], ["", R0]] : [["", R0], ["l", L0]]).find(([, q]) => !hit(q));
-    if (ok) boxes.push(ok[1]);
+    const p = P[k], need = Math.min(34, String(s.name || "").length * 1.75 + 5) * cq + 2 * cq;
+    const roomR = W - 4 - (p.x + 3 * cq), roomL = (p.x - 3 * cq) - (panR + 4);
+    const mk = (side, w) => side ? { s: "l", w, b: { x0: p.x - 3 * cq - w, x1: p.x - 3 * cq, y0: p.y - lh / 2, y1: p.y + lh / 2 } } : { s: "", w, b: { x0: p.x + 3 * cq, x1: p.x + 3 * cq + w, y0: p.y - lh / 2, y1: p.y + lh / 2 } };
+    const cand = [mk(true, Math.min(need, roomL)), mk(false, Math.min(need, roomR))].filter(c => c.w >= 15 * cq).sort((a, b2) => (b2.w >= need) - (a.w >= need) || (p.x > cx ? (a.s ? -1 : 1) : (a.s ? 1 : -1)));
+    const ok = cand.find(c => !hit(c.b));
+    if (ok) boxes.push(ok.b);
     const wrap = document.createElement("div"); wrap.style.cssText = `width:0;height:0;z-index:${10 - k}`;
-    wrap.innerHTML = `<div class="rpmpin${ok && ok[0] ? " l" : ""}" style="--ac:${ac}"><b>${k + 1}</b>${ok ? `<span>${esc(s.name || "")}</span>` : ""}</div>`;
+    wrap.innerHTML = `<div class="rpmpin${ok && ok.s ? " l" : ""}" style="--ac:${ac}"><b>${k + 1}</b>${ok ? `<span style="max-width:${Math.floor(ok.w - 1 * cq)}px">${esc(s.name || "")}</span>` : ""}</div>`;
     new ml.Marker({ element: wrap, anchor: "center" }).setLngLat([+s.lon, +s.lat]).addTo(m);
   });
 }
