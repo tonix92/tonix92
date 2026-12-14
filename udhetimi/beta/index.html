@@ -8952,6 +8952,13 @@ var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(functi
   .rpmpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.6cqw),-50%)}
   .rpmpin.l span{margin:0 -1.6cqw 0 0;padding:.9cqw 2.6cqw .9cqw 2.4cqw}
   .rpmline{filter:drop-shadow(0 0 4px var(--ac))}
+  .rpmstem{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  .rpmstem line{stroke:#fff;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}
+  .rpmdot{position:absolute;left:-1.5cqw;top:-1.5cqw;width:3cqw;height:3cqw;border-radius:50%;background:var(--ac);border:.45cqw solid #fff;box-sizing:border-box;box-shadow:0 0 3cqw var(--ac)}
+  .rpmpc{position:absolute;background:#fff;border-radius:1.8cqw;padding:.4cqw;box-sizing:border-box;box-shadow:0 2.4cqw 4cqw -1cqw rgba(0,0,0,.75),0 0 0 .3cqw rgba(0,0,0,.25);pointer-events:none;transform:perspective(60cqw) rotateX(4deg);transform-origin:50% 100%}
+  .rpmpc .ph{position:relative;border-radius:1.4cqw;background:#26313d center/cover no-repeat}
+  .rpmpc b{position:absolute;left:-1.8cqw;top:-1.8cqw;width:5.6cqw;height:5.6cqw;border-radius:50%;background:var(--ac);color:var(--ink,#fff);border:.45cqw solid #fff;display:grid;place-items:center;font:400 3.2cqw/1 Anton,Impact,sans-serif;box-sizing:border-box;box-shadow:0 0 2.4cqw var(--ac)}
+  .rpmpc span{display:block;height:5cqw;line-height:5cqw;padding:0 1cqw;text-align:center;font:400 2.9cqw/5cqw Anton,Impact,"Arial Narrow",sans-serif;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03cqw}
   .rpmdots{display:flex;justify-content:center;gap:7px;padding:12px 0 calc(env(safe-area-inset-bottom) + 14px)}
   .rpmdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s,transform .2s}
   .rpmdots i.on{background:#fff;transform:scale(1.25)}
@@ -9148,19 +9155,35 @@ function rpmMapGL(i, el, ml) {
       m.addLayer({ id: "rtw", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 2.5, "line-opacity": .9, "line-dasharray": [0, 5.4] } });
     }
   });
-  const cx = panR + (W - panR) / 2, lh = 7.4 * cq, boxes = [];
-  const hit = a => a.x0 < panR + 2 || a.x1 > W - 2 || a.y0 < 2 || boxes.some(q => a.x0 < q.x1 && a.x1 > q.x0 && a.y0 < q.y1 && a.y1 > q.y0);
+  rpmCards(m, ml, st, ac, W, H, panR, cq);
+}
+// Kartolina me foto mbi çdo monument: foto e vërtetë (Wikipedia), shtyllë e hollë deri te pika në hartë
+async function rpmCards(m, ml, st, ac, W, H, panR, cq) {
+  const keys = [...new Set(st.filter(s => s.wiki).map(s => s.wiki))];
+  const got = keys.length && navigator.onLine ? await wikiThumbs(keys, 320).catch(() => ({})) : {};
+  if (!m.getContainer().isConnected) return;
   const P = st.map(s => m.project([+s.lon, +s.lat]));
-  P.forEach(p => boxes.push({ x0: p.x - 2.8 * cq, x1: p.x + 2.8 * cq, y0: p.y - 3.4 * cq, y1: p.y + 3.4 * cq }));
+  const cw = 18 * cq, phH = 12.5 * cq, nmH = 5 * cq, ch = phH + nmH + 0.8 * cq, boxes = [];
+  P.forEach(p => boxes.push({ x0: p.x - 1.6 * cq, x1: p.x + 1.6 * cq, y0: p.y - 1.6 * cq, y1: p.y + 1.6 * cq }));
+  const hit = a => a.x0 < panR + 3 || a.x1 > W - 3 || a.y0 < 3 || a.y1 > H - 6 * cq || boxes.some(q => a.x0 < q.x1 && a.x1 > q.x0 && a.y0 < q.y1 && a.y1 > q.y0);
+  // Më parë ato që janë më afër (poshtë), që të marrin vendin më të mirë
+  const order = st.map((s, k) => k).sort((a, b) => P[b].y - P[a].y);
+  const place = {};
+  order.forEach(k => {
+    const p = P[k], src = st[k].wiki ? got[st[k].wiki] : null;
+    if (!src) return;
+    for (const sh of [5, 14, 23, 32, 41]) for (const dx of [0, -10, 10, -20, 20, -30, 30]) {
+      const cx0 = p.x + dx * cq, b = { x0: cx0 - cw / 2 - cq, x1: cx0 + cw / 2 + cq, y0: p.y - sh * cq - ch - cq, y1: p.y - sh * cq + cq };
+      if (!hit(b)) { boxes.push(b); place[k] = { dx: dx * cq, sh: sh * cq, src }; return; }
+    }
+  });
   st.forEach((s, k) => {
-    const p = P[k], need = Math.min(34, String(s.name || "").length * 1.75 + 5) * cq + 2 * cq;
-    const roomR = W - 4 - (p.x + 3 * cq), roomL = (p.x - 3 * cq) - (panR + 4);
-    const mk = (side, w) => side ? { s: "l", w, b: { x0: p.x - 3 * cq - w, x1: p.x - 3 * cq, y0: p.y - lh / 2, y1: p.y + lh / 2 } } : { s: "", w, b: { x0: p.x + 3 * cq, x1: p.x + 3 * cq + w, y0: p.y - lh / 2, y1: p.y + lh / 2 } };
-    const cand = [mk(true, Math.min(need, roomL)), mk(false, Math.min(need, roomR))].filter(c => c.w >= 15 * cq).sort((a, b2) => (b2.w >= need) - (a.w >= need) || (p.x > cx ? (a.s ? -1 : 1) : (a.s ? 1 : -1)));
-    const ok = cand.find(c => !hit(c.b));
-    if (ok) boxes.push(ok.b);
-    const wrap = document.createElement("div"); wrap.style.cssText = `width:0;height:0;z-index:${10 - k}`;
-    wrap.innerHTML = `<div class="rpmpin${ok && ok.s ? " l" : ""}" style="--ac:${ac}"><b>${k + 1}</b>${ok ? `<span style="max-width:${Math.floor(ok.w - 1 * cq)}px">${esc(s.name || "")}</span>` : ""}</div>`;
+    const pl = place[k], wrap = document.createElement("div");
+    wrap.style.cssText = `width:0;height:0;position:relative;z-index:${Math.round(P[k].y)}`;
+    wrap.innerHTML = pl
+      ? `<svg class="rpmstem" width="1" height="1" aria-hidden="true"><line x1="0" y1="0" x2="${pl.dx.toFixed(1)}" y2="${(-pl.sh).toFixed(1)}"/></svg><i class="rpmdot" style="--ac:${ac}"></i>
+         <div class="rpmpc" style="--ac:${ac};left:${(pl.dx - cw / 2).toFixed(1)}px;top:${(-pl.sh - ch).toFixed(1)}px;width:${cw.toFixed(1)}px"><div class="ph" style="height:${phH.toFixed(1)}px;background-image:url('${String(pl.src).replace(/'/g, "%27")}')"><b>${k + 1}</b></div><span>${esc(s.name || "")}</span></div>`
+      : `<div class="rpmpin" style="--ac:${ac}"><b>${k + 1}</b></div>`;
     new ml.Marker({ element: wrap, anchor: "center" }).setLngLat([+s.lon, +s.lat]).addTo(m);
   });
 }
