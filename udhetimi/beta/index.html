@@ -1418,6 +1418,9 @@
       <div><label for="start" data-i18n="start"></label><input id="start" type="time" value="09:00"></div>
       <div><label for="end" data-i18n="end"></label><input id="end" type="time" value="19:00"></div>
     </div>
+    <label for="baseQ" data-i18n="base_q"></label>
+    <input id="baseQ" data-i18n-ph="base_ph" autocomplete="off" maxlength="120">
+    <small class="dhint" data-i18n="base_hint"></small>
 
     <label data-i18n="move"></label>
     <div class="seg keepemo" data-name="transport"><button data-v="kembe" class="on" data-i18n="tr_kembe"></button><button data-v="publik" data-i18n="tr_publik"></button><button data-v="vetura" data-i18n="tr_vetura"></button></div>
@@ -4626,6 +4629,7 @@ function readForm() {
     adults: group.adults, kids: group.kids, date: document.getElementById("tripDate").value || null,
     kidAges: group.kids ? [...document.querySelectorAll("#kidAges .chip.on")].map(c => c.dataset.v) : [],
     like: swValid() ? SW.like.slice(0, 25) : [], skip: swValid() ? SW.skip.slice(0, 40) : [],
+    ...(window.hbFormVal ? hbFormVal() : {}),
   };
 }
 
@@ -5042,6 +5046,7 @@ function sanePlan(p) {
 }
 function openPlan(p, r, m) { rpNote = null; chatLog = []; chatActs = {};
   p = sanePlan(p);
+  if (p.base_missing) { const bm = p.base_missing; delete p.base_missing; if (m === "own") setTimeout(() => toast(t("hb_missing", bm)), 900); }
   plan = p; row = r || {}; mode = m;
   go("plan");
   if (row.id) setUrlPlan(row.id);
@@ -5157,6 +5162,7 @@ function selectDay(i) {
       prev = s;
     });
   }
+  if (window.hbMap) hbMap(list, bounds);
   if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
   else if (plan.city) map.setView([plan.city.lat, plan.city.lon], 13);
   map.getContainer().classList.toggle("zl", map.getZoom() >= 14);
@@ -5249,7 +5255,7 @@ function renderDay(i) {
   card.classList.remove("fade"); void card.offsetWidth; card.classList.add("fade");
   card.style.setProperty("--dc", color);
   card.innerHTML = `<div class="dayhead"><div><h3>${t("day")} ${d.day || i + 1}: ${esc(d.theme || "")}</h3>
-    <div class="area">${esc([dateTxt, d.area].filter(Boolean).join(" · "))}</div><div class="dstats">${stats.join("")}</div></div><div class="dhbtns">${gmapsLink(d)}${isOwn ? `<button class="btn2 rpbtn" onclick="openReplan(${i})">${IC("clock")}${esc(t("rp_btn"))}</button><button class="btn2 rpbtn" onclick="openExplore(true, ${i})">${IC("pin")}${esc(t("nr_btn"))}</button>` : ""}</div></div>${warn}${rpNote && rpNote.di === i ? `<div class="rpnote"><span>${esc(rpNote.text)}</span><span class="undo" onclick="undoReplan()">${esc(t("ed_undo"))}</span></div>` : ""}<div>${stops}</div>${anyEst ? `<div class="estnote">${t("est_note")}</div>` : ""}<div class="phcred" id="phCred" style="display:none">${esc(t("ph_credit"))}</div>`;
+    <div class="area">${esc([dateTxt, d.area].filter(Boolean).join(" · "))}</div><div class="dstats">${stats.join("")}</div></div><div class="dhbtns">${gmapsLink(d)}${isOwn ? `<button class="btn2 rpbtn" onclick="openManual(${i})">${window.ME_IC || ""}${esc(t("me_btn"))}</button><button class="btn2 rpbtn" onclick="openHotel()">${window.HB_IC || ""}${esc(t("hb_btn"))}</button><button class="btn2 rpbtn" onclick="openReplan(${i})">${IC("clock")}${esc(t("rp_btn"))}</button><button class="btn2 rpbtn" onclick="openExplore(true, ${i})">${IC("pin")}${esc(t("nr_btn"))}</button>` : ""}</div></div>${warn}${rpNote && rpNote.di === i ? `<div class="rpnote"><span>${esc(rpNote.text)}</span><span class="undo" onclick="undoReplan()">${esc(t("ed_undo"))}</span></div>` : ""}<div>${window.hbRows ? hbRows(d, i, color, "start") : ""}${stops}${window.hbRows ? hbRows(d, i, color, "end") : ""}</div>${anyEst ? `<div class="estnote">${t("est_note")}</div>` : ""}<div class="phcred" id="phCred" style="display:none">${esc(t("ph_credit"))}</div>`;
   card.querySelectorAll(".sbody").forEach(el => el.onclick = e => {
     if (e.target.closest("a,button,input,.fact")) return;
     const s = d.stops[+el.dataset.idx];
@@ -6529,6 +6535,8 @@ function fillForm(r) {
   document.getElementById("tripDate").value = r.date && r.date >= new Date().toISOString().slice(0, 10) ? r.date : "";
   group = { adults: r.adults || 2, kids: r.kids || 0 }; chGroup("adults", 0); chGroup("kids", 0);
   document.querySelectorAll("#kidAges .chip").forEach(c => c.classList.toggle("on", (r.kidAges || []).includes(c.dataset.v)));
+  window.hbFormBase = r.base && r.base.name ? r.base : null; const hbFormBase = window.hbFormBase;
+  document.getElementById("baseQ").value = hbFormBase ? hbFormBase.name : (r.baseq || "");
 }
 function planText() {
   const lines = [plan.title, plan.summary, ""];
@@ -6600,6 +6608,7 @@ async function postNow() {
     } else if (!ownPhoto(photo_url)) photo_url = (await planPhotoUrl()) || photo_url;
     photo_url = okPhoto(photo_url);
     const upd = { is_public: true, author_name: displayName(user), caption: document.getElementById("postCap").value.trim().slice(0, 600) || null, photo_url };
+    if (window.hbHas && hbHas(plan)) { plan = sanePlan(pubSafe(strip(plan))); upd.data = strip(plan); toast(t("hb_pub")); }
     if (!row.is_public) upd.posted_at = new Date().toISOString();
     let { error } = await sb.from("plans").update(upd).eq("id", row.id);
     if (error && /photo_url/.test(error.message || "") && upd.photo_url && !postBlob) { upd.photo_url = null; ({ error } = await sb.from("plans").update(upd).eq("id", row.id)); }
@@ -6762,6 +6771,7 @@ function updateShareLinks() {
 }
 async function setPublic(v) {
   const upd = { is_public: v, author_name: displayName(user) }; if (v && !row.posted_at) upd.posted_at = new Date().toISOString();
+  if (v && window.hbHas && hbHas(plan)) { plan = sanePlan(pubSafe(strip(plan))); upd.data = strip(plan); toast(t("hb_pub")); }
   const { error } = await sb.from("plans").update(upd).eq("id", row.id);
   if (error) { toast(t("err") + error.message); document.getElementById("pubToggle").checked = !v; return; }
   Object.assign(row, upd); updateShareLinks(); renderActions(); openPlanHeader(); loadComments();
@@ -7032,7 +7042,7 @@ function updateLocal(id, p) {
 async function persistPlan() {
   if (row.group && row.id && sb && user && navigator.onLine) return saveGroupPlan();
   if (row.id && sb && user && navigator.onLine) {
-    const { error } = await sb.from("plans").update({ data: strip(plan), title: plan.title || null, summary: plan.summary || null, days: plan.days.length }).eq("id", row.id);
+    const { error } = await sb.from("plans").update({ data: row.is_public && window.pubSafe ? pubSafe(strip(plan)) : strip(plan), title: plan.title || null, summary: plan.summary || null, days: plan.days.length }).eq("id", row.id);
     if (error) { offUpdate(true); toast(isOffline() ? t("off_later") : t("not_saved") + error.message); } else offUpdate(false);
   } else if (row.id) { offUpdate(true); if (isOffline()) toast(t("off_later")); }
   else { if (row.localId) updateLocal(row.localId, plan); offUpdate(false); }
@@ -8903,6 +8913,554 @@ function place(){var on=document.documentElement.classList.contains('and')&&inne
 var nr=nav.getBoundingClientRect(),br=b.getBoundingClientRect(),ex=Math.min(14,br.width*.18),lw=br.width+ex*2,x=br.left-nr.left-nav.clientLeft-ex;x=Math.max(2,Math.min(x,nav.clientWidth-lw-2));L.style.width=lw+'px';L.style.transform='translateX('+x+'px)';L.style.opacity=1;
 if(last&&last!==b){L.classList.remove('wob');void L.offsetWidth;L.classList.add('wob')}last=b}
 var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(function(x){mo.observe(x,{attributes:true,attributeFilter:['class']})});addEventListener('resize',place);setTimeout(place,200);setTimeout(place,1200)})();</script>
+<!-- Ndryshimi me dorë i ditës + hoteli si pikë nisjeje (pa AI) -->
+<style>
+  .hbody{flex:1;min-width:0}
+  .hbody .nm{font-weight:700;font-size:15px;margin:1px 0 2px}
+  .hbody small{color:var(--mut);font-size:13px}
+  .stop.hbase .num{background:var(--navy,#1E1A18)!important;color:#fff;font-size:14px}
+  html[data-theme=dark] .stop.hbase .num{background:var(--surface-3,#2D2A28)!important}
+  .stop.hbase .scard{border-style:dashed}
+  .hbmk{width:34px;height:34px;border-radius:50%;background:#1E1A18;border:3px solid #fff;display:grid;place-items:center;font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  .meList{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain}
+  .mer{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;touch-action:pan-y}
+  .mer.drag{box-shadow:0 10px 26px -8px rgba(0,0,0,.45);border-color:var(--terra);position:relative;z-index:2;opacity:.96}
+  .mer.del{opacity:.45}
+  .mer.del .men b{text-decoration:line-through}
+  .meh{width:30px;height:40px;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--mut);border-radius:8px;grid-row:span 2}
+  .meh:active{cursor:grabbing;background:var(--line)}
+  .meh svg{width:18px;height:18px}
+  .men{min-width:0}
+  .men b{display:block;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .men small{color:var(--mut);font-size:12.5px}
+  .mex{border:0;background:none;color:var(--mut);width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+  .mex:hover{background:var(--line)}
+  .mex svg{width:18px;height:18px}
+  .mectl{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .medur{display:inline-flex;align-items:center;border:1px solid var(--line-2,var(--line));border-radius:999px;overflow:hidden}
+  .medur button{border:0;background:none;color:var(--txt);width:34px;height:32px;font-size:18px;cursor:pointer}
+  .medur span{min-width:54px;text-align:center;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .mectl select{height:34px;border-radius:999px;padding:0 10px;font-size:13.5px;max-width:150px;margin:0}
+  .meud{display:inline-flex;gap:2px;margin-left:auto}
+  .meud button{border:1px solid var(--line);background:none;color:var(--txt);width:34px;height:32px;border-radius:9px;cursor:pointer;font-size:15px}
+  .meud button:disabled{opacity:.3}
+  .metop{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .metop label{margin:0}
+  .metop input{width:auto;margin:0}
+  .mebar{display:flex;gap:8px;margin-top:8px}
+  .mebar .go{flex:1;margin:0}
+  .hbres{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+  .hbres button{text-align:left;border:1px solid var(--line);background:var(--surface-2);color:var(--txt);border-radius:12px;padding:10px 12px;cursor:pointer}
+  .hbres button b{display:block;font-size:15px}
+  .hbres button small{color:var(--mut)}
+  .hbcur{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+  .hbcur b{flex:1;min-width:0}
+  .hbrow{display:flex;gap:8px}
+  .hbrow input{flex:1;margin:0}
+  .hbrow .go{width:auto;margin:0;padding:0 16px}
+</style>
+<div class="modal-bg" id="meBg" onclick="if(event.target===this)closeModal('meBg')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="meH">
+    <button class="x" onclick="closeModal('meBg')" aria-label="Close">×</button>
+    <h3 id="meH"></h3>
+    <div style="color:var(--mut);font-size:14px" id="meSub"></div>
+    <div class="metop"><label for="meStart" id="meStartL"></label><input id="meStart" type="time"></div>
+    <ol class="meList" id="meList"></ol>
+    <div class="err" id="meErr" style="display:none"></div>
+    <div class="mebar"><button class="go" id="meGo" onclick="saveManual()"></button></div>
+  </div>
+</div>
+<div class="modal-bg" id="hbBg" onclick="if(event.target===this)closeModal('hbBg')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hbH">
+    <button class="x" onclick="closeModal('hbBg')" aria-label="Close">×</button>
+    <h3 id="hbH"></h3>
+    <div style="color:var(--mut);font-size:14px" id="hbSub"></div>
+    <div id="hbCur"></div>
+    <div class="hbrow"><input id="hbQ" autocomplete="off" maxlength="120"><button class="go" id="hbGo" onclick="hbSearch()"></button></div>
+    <div class="hbres" id="hbRes"></div>
+    <div class="err" id="hbErr" style="display:none"></div>
+    <div class="dhint" id="hbWait" style="display:none"></div>
+  </div>
+</div>
+<script>
+(function () {
+  const TR = {
+    sq: { base_q: "Hoteli ose pika e nisjes (opsionale)", base_ph: "p.sh. Hotel Artemide ose një adresë", base_hint: "Çdo ditë nis dhe mbaron këtu, dhe ndalesat renditen nga hoteli.",
+      hb_btn: "Hoteli", hb_h: "Hoteli ose pika e nisjes", hb_sub: "Çdo ditë nis dhe mbaron këtu. Rruga dhe oraret rillogariten pa AI.", hb_go: "Kërko", hb_ph: "Emri i hotelit ose adresa",
+      hb_none: "Nuk u gjet brenda qytetit. Provo emrin e plotë ose adresën.", hb_remove: "Hiqe", hb_done: n => `Hoteli u vendos: ${n}. Ditët u rillogaritën.`, hb_removed: "Hoteli u hoq nga plani.",
+      hb_missing: n => `Nuk e gjeta "${n}" në qytet, prandaj plani u bë pa hotel. Mund ta shtosh te butoni "Hoteli".`, hb_from: "Nisja nga", hb_to: "Kthimi te", hb_wait: "Po rillogaris ditët…",
+      hb_pub: "Hoteli nuk publikohet: u hoq nga plani publik.", hb_pubnote: "Ky plan është publik, prandaj hoteli nuk ruhet që të mos e shohin të tjerët.",
+      me_btn: "Rregullo", me_h: n => `Rregullo ditën ${n}`, me_sub: "Tërhiq ⋮⋮ për renditjen, ndrysho kohëzgjatjen, kaloje në ditë tjetër ose fshije. Oraret dhe rruga rillogariten pa AI.",
+      me_start: "Nisja e ditës", me_save: "Ruaj ndryshimet", me_wait: "Po rillogaris…", me_done: "Dita u përditësua.", me_moved: (n, d) => `${n} kaloi në ditën ${d}.`,
+      me_del: "Fshije", me_undel: "Ktheje", me_here: "Kjo ditë", me_to: d => `→ Dita ${d}`, me_up: "Lart", me_down: "Poshtë", me_empty: "Dita duhet të ketë të paktën një ndalesë.", me_same: "Nuk ndryshove asgjë.", me_meal: "Vakt" },
+    en: { base_q: "Hotel or starting point (optional)", base_ph: "e.g. Hotel Artemide or an address", base_hint: "Every day starts and ends here, and stops are ordered from your hotel.",
+      hb_btn: "Hotel", hb_h: "Hotel or starting point", hb_sub: "Every day starts and ends here. Routes and times are recalculated without AI.", hb_go: "Search", hb_ph: "Hotel name or address",
+      hb_none: "Not found in this city. Try the full name or the address.", hb_remove: "Remove", hb_done: n => `Hotel set: ${n}. Days recalculated.`, hb_removed: "Hotel removed from the plan.",
+      hb_missing: n => `I couldn't find "${n}" in the city, so the plan was made without a hotel. You can add it with the "Hotel" button.`, hb_from: "Start from", hb_to: "Back to", hb_wait: "Recalculating the days…",
+      hb_pub: "Your hotel isn't published: it was removed from the public plan.", hb_pubnote: "This plan is public, so the hotel isn't saved and others can't see it.",
+      me_btn: "Edit", me_h: n => `Edit day ${n}`, me_sub: "Drag ⋮⋮ to reorder, change how long you stay, move a stop to another day or delete it. Times and routes are recalculated without AI.",
+      me_start: "Day starts at", me_save: "Save changes", me_wait: "Recalculating…", me_done: "Day updated.", me_moved: (n, d) => `${n} moved to day ${d}.`,
+      me_del: "Delete", me_undel: "Restore", me_here: "This day", me_to: d => `→ Day ${d}`, me_up: "Up", me_down: "Down", me_empty: "A day needs at least one stop.", me_same: "You didn't change anything.", me_meal: "Meal" },
+    de: { base_q: "Hotel oder Startpunkt (optional)", base_ph: "z. B. Hotel Artemide oder eine Adresse", base_hint: "Jeder Tag beginnt und endet hier, die Stopps werden vom Hotel aus geordnet.",
+      hb_btn: "Hotel", hb_h: "Hotel oder Startpunkt", hb_sub: "Jeder Tag beginnt und endet hier. Wege und Zeiten werden ohne KI neu berechnet.", hb_go: "Suchen", hb_ph: "Hotelname oder Adresse",
+      hb_none: "In dieser Stadt nicht gefunden. Versuch den vollen Namen oder die Adresse.", hb_remove: "Entfernen", hb_done: n => `Hotel gesetzt: ${n}. Tage neu berechnet.`, hb_removed: "Hotel aus dem Plan entfernt.",
+      hb_missing: n => `„${n}“ wurde in der Stadt nicht gefunden, der Plan entstand ohne Hotel. Du kannst es über „Hotel“ hinzufügen.`, hb_from: "Start ab", hb_to: "Zurück zu", hb_wait: "Tage werden neu berechnet…",
+      hb_pub: "Dein Hotel wird nicht veröffentlicht: Es wurde aus dem öffentlichen Plan entfernt.", hb_pubnote: "Dieser Plan ist öffentlich, daher wird das Hotel nicht gespeichert und bleibt privat.",
+      me_btn: "Bearbeiten", me_h: n => `Tag ${n} bearbeiten`, me_sub: "Zieh ⋮⋮ zum Umsortieren, ändere die Dauer, verschiebe einen Stopp auf einen anderen Tag oder lösche ihn. Zeiten und Wege werden ohne KI neu berechnet.",
+      me_start: "Tagesbeginn", me_save: "Änderungen speichern", me_wait: "Wird neu berechnet…", me_done: "Tag aktualisiert.", me_moved: (n, d) => `${n} ist jetzt an Tag ${d}.`,
+      me_del: "Löschen", me_undel: "Zurückholen", me_here: "Dieser Tag", me_to: d => `→ Tag ${d}`, me_up: "Hoch", me_down: "Runter", me_empty: "Ein Tag braucht mindestens einen Stopp.", me_same: "Du hast nichts geändert.", me_meal: "Essen" },
+    it: { base_q: "Hotel o punto di partenza (facoltativo)", base_ph: "es. Hotel Artemide o un indirizzo", base_hint: "Ogni giorno inizia e finisce qui, e le tappe sono ordinate dall’hotel.",
+      hb_btn: "Hotel", hb_h: "Hotel o punto di partenza", hb_sub: "Ogni giorno inizia e finisce qui. Percorsi e orari vengono ricalcolati senza IA.", hb_go: "Cerca", hb_ph: "Nome dell’hotel o indirizzo",
+      hb_none: "Non trovato in questa città. Prova il nome completo o l’indirizzo.", hb_remove: "Rimuovi", hb_done: n => `Hotel impostato: ${n}. Giorni ricalcolati.`, hb_removed: "Hotel rimosso dal piano.",
+      hb_missing: n => `Non ho trovato "${n}" in città, quindi il piano è senza hotel. Puoi aggiungerlo con il pulsante "Hotel".`, hb_from: "Partenza da", hb_to: "Ritorno a", hb_wait: "Ricalcolo dei giorni…",
+      hb_pub: "Il tuo hotel non viene pubblicato: è stato rimosso dal piano pubblico.", hb_pubnote: "Questo piano è pubblico, quindi l’hotel non viene salvato e resta privato.",
+      me_btn: "Modifica", me_h: n => `Modifica il giorno ${n}`, me_sub: "Trascina ⋮⋮ per riordinare, cambia la durata, sposta una tappa a un altro giorno o eliminala. Orari e percorsi si ricalcolano senza IA.",
+      me_start: "Inizio della giornata", me_save: "Salva le modifiche", me_wait: "Ricalcolo…", me_done: "Giorno aggiornato.", me_moved: (n, d) => `${n} spostato al giorno ${d}.`,
+      me_del: "Elimina", me_undel: "Ripristina", me_here: "Questo giorno", me_to: d => `→ Giorno ${d}`, me_up: "Su", me_down: "Giù", me_empty: "Un giorno deve avere almeno una tappa.", me_same: "Non hai cambiato nulla.", me_meal: "Pasto" },
+    es: { base_q: "Hotel o punto de partida (opcional)", base_ph: "p. ej. Hotel Artemide o una dirección", base_hint: "Cada día empieza y termina aquí, y las paradas se ordenan desde el hotel.",
+      hb_btn: "Hotel", hb_h: "Hotel o punto de partida", hb_sub: "Cada día empieza y termina aquí. Rutas y horarios se recalculan sin IA.", hb_go: "Buscar", hb_ph: "Nombre del hotel o dirección",
+      hb_none: "No encontrado en esta ciudad. Prueba el nombre completo o la dirección.", hb_remove: "Quitar", hb_done: n => `Hotel fijado: ${n}. Días recalculados.`, hb_removed: "Hotel quitado del plan.",
+      hb_missing: n => `No encontré "${n}" en la ciudad, así que el plan se hizo sin hotel. Puedes añadirlo con el botón "Hotel".`, hb_from: "Salida desde", hb_to: "Vuelta a", hb_wait: "Recalculando los días…",
+      hb_pub: "Tu hotel no se publica: se quitó del plan público.", hb_pubnote: "Este plan es público, así que el hotel no se guarda y nadie más lo ve.",
+      me_btn: "Editar", me_h: n => `Editar el día ${n}`, me_sub: "Arrastra ⋮⋮ para reordenar, cambia la duración, mueve una parada a otro día o bórrala. Horarios y rutas se recalculan sin IA.",
+      me_start: "Inicio del día", me_save: "Guardar cambios", me_wait: "Recalculando…", me_done: "Día actualizado.", me_moved: (n, d) => `${n} pasó al día ${d}.`,
+      me_del: "Borrar", me_undel: "Recuperar", me_here: "Este día", me_to: d => `→ Día ${d}`, me_up: "Subir", me_down: "Bajar", me_empty: "Un día necesita al menos una parada.", me_same: "No cambiaste nada.", me_meal: "Comida" },
+    fr: { base_q: "Hôtel ou point de départ (facultatif)", base_ph: "ex. Hotel Artemide ou une adresse", base_hint: "Chaque journée commence et finit ici, et les étapes sont ordonnées depuis l’hôtel.",
+      hb_btn: "Hôtel", hb_h: "Hôtel ou point de départ", hb_sub: "Chaque journée commence et finit ici. Trajets et horaires sont recalculés sans IA.", hb_go: "Chercher", hb_ph: "Nom de l’hôtel ou adresse",
+      hb_none: "Introuvable dans cette ville. Essaie le nom complet ou l’adresse.", hb_remove: "Retirer", hb_done: n => `Hôtel choisi : ${n}. Journées recalculées.`, hb_removed: "Hôtel retiré du plan.",
+      hb_missing: n => `Je n’ai pas trouvé « ${n} » dans la ville, le plan a donc été fait sans hôtel. Tu peux l’ajouter avec le bouton « Hôtel ».`, hb_from: "Départ de", hb_to: "Retour à", hb_wait: "Recalcul des journées…",
+      hb_pub: "Ton hôtel n’est pas publié : il a été retiré du plan public.", hb_pubnote: "Ce plan est public, l’hôtel n’est donc pas enregistré et reste privé.",
+      me_btn: "Modifier", me_h: n => `Modifier le jour ${n}`, me_sub: "Glisse ⋮⋮ pour réordonner, change la durée, déplace une étape vers un autre jour ou supprime-la. Horaires et trajets sont recalculés sans IA.",
+      me_start: "Début de la journée", me_save: "Enregistrer", me_wait: "Recalcul…", me_done: "Journée mise à jour.", me_moved: (n, d) => `${n} déplacé au jour ${d}.`,
+      me_del: "Supprimer", me_undel: "Remettre", me_here: "Ce jour", me_to: d => `→ Jour ${d}`, me_up: "Monter", me_down: "Descendre", me_empty: "Une journée doit avoir au moins une étape.", me_same: "Tu n’as rien changé.", me_meal: "Repas" },
+    uk: { base_q: "Готель або точка старту (необов’язково)", base_ph: "напр. Hotel Artemide або адреса", base_hint: "Кожен день починається і закінчується тут, зупинки впорядковуються від готелю.",
+      hb_btn: "Готель", hb_h: "Готель або точка старту", hb_sub: "Кожен день починається і закінчується тут. Маршрути й час перераховуються без ШІ.", hb_go: "Шукати", hb_ph: "Назва готелю або адреса",
+      hb_none: "У цьому місті не знайдено. Спробуй повну назву або адресу.", hb_remove: "Прибрати", hb_done: n => `Готель вибрано: ${n}. Дні перераховано.`, hb_removed: "Готель прибрано з плану.",
+      hb_missing: n => `Не знайшов «${n}» у місті, тож план створено без готелю. Його можна додати кнопкою «Готель».`, hb_from: "Старт від", hb_to: "Повернення до", hb_wait: "Перераховую дні…",
+      hb_pub: "Твій готель не публікується: його прибрано з публічного плану.", hb_pubnote: "Цей план публічний, тому готель не зберігається й інші його не бачать.",
+      me_btn: "Змінити", me_h: n => `Змінити день ${n}`, me_sub: "Тягни ⋮⋮, щоб змінити порядок, зміни тривалість, перенеси зупинку на інший день або видали її. Час і маршрут перераховуються без ШІ.",
+      me_start: "Початок дня", me_save: "Зберегти зміни", me_wait: "Перераховую…", me_done: "День оновлено.", me_moved: (n, d) => `${n} перенесено на день ${d}.`,
+      me_del: "Видалити", me_undel: "Повернути", me_here: "Цей день", me_to: d => `→ День ${d}`, me_up: "Вгору", me_down: "Вниз", me_empty: "У дні має бути хоча б одна зупинка.", me_same: "Ти нічого не змінив.", me_meal: "Їжа" },
+    pl: { base_q: "Hotel lub punkt startowy (opcjonalnie)", base_ph: "np. Hotel Artemide lub adres", base_hint: "Każdy dzień zaczyna się i kończy tutaj, a przystanki są układane od hotelu.",
+      hb_btn: "Hotel", hb_h: "Hotel lub punkt startowy", hb_sub: "Każdy dzień zaczyna się i kończy tutaj. Trasy i godziny są przeliczane bez AI.", hb_go: "Szukaj", hb_ph: "Nazwa hotelu lub adres",
+      hb_none: "Nie znaleziono w tym mieście. Spróbuj pełnej nazwy lub adresu.", hb_remove: "Usuń", hb_done: n => `Hotel ustawiony: ${n}. Dni przeliczone.`, hb_removed: "Hotel usunięty z planu.",
+      hb_missing: n => `Nie znalazłem „${n}” w mieście, więc plan powstał bez hotelu. Możesz go dodać przyciskiem „Hotel”.`, hb_from: "Start z", hb_to: "Powrót do", hb_wait: "Przeliczam dni…",
+      hb_pub: "Twój hotel nie jest publikowany: usunięto go z publicznego planu.", hb_pubnote: "Ten plan jest publiczny, więc hotel nie jest zapisywany i nikt go nie zobaczy.",
+      me_btn: "Edytuj", me_h: n => `Edytuj dzień ${n}`, me_sub: "Przeciągnij ⋮⋮, by zmienić kolejność, zmień czas pobytu, przenieś przystanek na inny dzień lub usuń go. Godziny i trasy liczą się od nowa bez AI.",
+      me_start: "Początek dnia", me_save: "Zapisz zmiany", me_wait: "Przeliczam…", me_done: "Dzień zaktualizowany.", me_moved: (n, d) => `${n} przeniesiono na dzień ${d}.`,
+      me_del: "Usuń", me_undel: "Przywróć", me_here: "Ten dzień", me_to: d => `→ Dzień ${d}`, me_up: "W górę", me_down: "W dół", me_empty: "Dzień musi mieć co najmniej jeden przystanek.", me_same: "Nic nie zmieniłeś.", me_meal: "Posiłek" },
+    hr: { base_q: "Hotel ili polazna točka (neobavezno)", base_ph: "npr. Hotel Artemide ili adresa", base_hint: "Svaki dan počinje i završava ovdje, a stanice se slažu od hotela.",
+      hb_btn: "Hotel", hb_h: "Hotel ili polazna točka", hb_sub: "Svaki dan počinje i završava ovdje. Rute i vremena računaju se ponovno bez AI-ja.", hb_go: "Traži", hb_ph: "Naziv hotela ili adresa",
+      hb_none: "Nije pronađeno u ovom gradu. Pokušaj puni naziv ili adresu.", hb_remove: "Ukloni", hb_done: n => `Hotel postavljen: ${n}. Dani su ponovno izračunati.`, hb_removed: "Hotel je uklonjen iz plana.",
+      hb_missing: n => `Nisam pronašao „${n}” u gradu, pa je plan napravljen bez hotela. Možeš ga dodati gumbom „Hotel”.`, hb_from: "Polazak iz", hb_to: "Povratak u", hb_wait: "Ponovno računam dane…",
+      hb_pub: "Tvoj hotel se ne objavljuje: uklonjen je iz javnog plana.", hb_pubnote: "Ovaj plan je javan, pa se hotel ne sprema i drugi ga ne vide.",
+      me_btn: "Uredi", me_h: n => `Uredi dan ${n}`, me_sub: "Povuci ⋮⋮ za redoslijed, promijeni trajanje, premjesti stanicu u drugi dan ili je obriši. Vremena i rute računaju se bez AI-ja.",
+      me_start: "Početak dana", me_save: "Spremi promjene", me_wait: "Računam…", me_done: "Dan je ažuriran.", me_moved: (n, d) => `${n} premješteno u dan ${d}.`,
+      me_del: "Obriši", me_undel: "Vrati", me_here: "Ovaj dan", me_to: d => `→ Dan ${d}`, me_up: "Gore", me_down: "Dolje", me_empty: "Dan mora imati barem jednu stanicu.", me_same: "Nisi ništa promijenio.", me_meal: "Obrok" }
+  };
+  Object.entries(TR).forEach(([l, o]) => I18N[l] && Object.assign(I18N[l], o));
+  try { document.querySelectorAll('[data-i18n="base_q"],[data-i18n="base_hint"]').forEach(el => el.textContent = t(el.dataset.i18n)); const bq = document.getElementById("baseQ"); if (bq) bq.placeholder = t("base_ph"); } catch {}
+})();
+
+window.ME_IC = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h16M4 17h10"/><path d="M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>`;
+window.HB_IC = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9l9-5 9 5v11"/><path d="M9 20v-6h6v6"/></svg>`;
+var hbFormBase = null;
+function hbFormVal() {
+  const v = (document.getElementById("baseQ")?.value || "").trim().slice(0, 120);
+  if (!v) return {};
+  return window.hbFormBase && window.hbFormBase.name === v ? { base: window.hbFormBase } : { baseq: v };
+}
+function hbHas(p) { return !!(p && (p.request?.base || (p.days || []).some(d => d.base_leg || d.back_leg))); }
+function pubSafe(p) {
+  if (p.request) { delete p.request.base; delete p.request.baseq; }
+  (p.days || []).forEach(d => { delete d.base_leg; delete d.back_leg; });
+  return p;
+}
+const hbMin = t0 => { const [h, m] = String(t0).split(":").map(Number); return h * 60 + m; };
+const hbFmt = v => `${String(Math.floor(((v % 1440) + 1440) % 1440 / 60)).padStart(2, "0")}:${String(((v % 60) + 60) % 60).padStart(2, "0")}`;
+function hbRows(d, i, color, where) {
+  const b = plan?.request?.base, leg = where === "start" ? d.base_leg : d.back_leg;
+  if (!b || !leg) return "";
+  const geo = (d.stops || []).filter(s => s.lat != null && s.start);
+  if (!geo.length) return "";
+  let time = "";
+  if (where === "start") time = hbFmt(hbMin(geo[0].start) - leg.min);
+  else { const l = geo[geo.length - 1]; time = hbFmt(hbMin(l.start) + (+l.duration_min || 0) + leg.min); }
+  const ic = { walking: "walk", transit: "bus", driving: "car" }[leg.mode] || "walk";
+  const chip = `<div class="travel" style="--dc:${color}"><span></span><div class="tl-dot"></div><div class="tleg"><span class="tchip">${IC(ic)}${leg.est ? "~" : ""}${leg.min} min${leg.m ? ` · ${(leg.m / 1000).toFixed(1)} km` : ""}</span></div></div>`;
+  const row = `<div class="stop hbase" style="--dc:${color}"><div class="tl-time"><b>${time}</b></div><div class="tl-dot"><div class="num other">🏨</div></div><div class="hbody scard"><div class="nm">${esc(t(where === "start" ? "hb_from" : "hb_to"))}: ${esc(b.name)}</div></div></div>`;
+  return where === "start" ? row + chip : chip + row;
+}
+function hbMap(list, bounds) {
+  const b = plan?.request?.base; if (!b || typeof layer === "undefined") return;
+  L.marker([b.lat, b.lon], { icon: L.divIcon({ className: "", html: `<div class="hbmk" title="${esc(b.name)}">🏨</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }), zIndexOffset: 500 }).bindPopup(`<b>${esc(b.name)}</b>`).addTo(layer);
+  bounds.push([b.lat, b.lon]);
+  for (const [d] of list) for (const leg of [d.base_leg, d.back_leg]) {
+    if (!leg) continue;
+    const geo = (d.stops || []).filter(s => s.lat != null); if (!geo.length) continue;
+    const far = leg === d.base_leg ? geo[0] : geo[geo.length - 1];
+    const pts = leg.line && leg.line.length > 1 ? leg.line : [[b.lat, b.lon], [far.lat, far.lon]];
+    L.polyline(pts, { color: "#1E1A18", weight: 4, opacity: .55, dashArray: "2 8", lineCap: "round", interactive: false }).addTo(layer);
+  }
+}
+
+// ---- Ndryshimi me dorë ----
+const ME = { di: 0, items: [], start: "09:00" };
+function openManual(i) {
+  const d = plan.days[i]; if (!d) return;
+  ME.di = i;
+  ME.items = d.stops.map((s, k) => ({ k, s, dur: Math.max(10, +s.duration_min || 60), to: i, del: false }));
+  const first = d.stops.find(s => s.start);
+  ME.start = d.start_time || (first && d.base_leg ? hbFmt(hbMin(first.start) - d.base_leg.min) : first?.start) || plan.request?.start || "09:00";
+  document.getElementById("meH").textContent = t("me_h", d.day || i + 1);
+  document.getElementById("meSub").textContent = t("me_sub");
+  document.getElementById("meStartL").textContent = t("me_start");
+  document.getElementById("meStart").value = ME.start;
+  document.getElementById("meGo").textContent = t("me_save"); document.getElementById("meGo").disabled = false;
+  document.getElementById("meErr").style.display = "none";
+  meRender(); openModal("meBg");
+}
+function meRender() {
+  const ul = document.getElementById("meList"), nd = plan.days.length;
+  const GRIP = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>`;
+  const BIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`;
+  const UNDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>`;
+  ul.innerHTML = ME.items.map((it, n) => {
+    const s = it.s, meal = s.type === "meal";
+    const opts = Array.from({ length: nd }, (_, k) => `<option value="${k}"${k === it.to ? " selected" : ""}>${esc(k === ME.di ? t("me_here") : t("me_to", plan.days[k].day || k + 1))}</option>`).join("");
+    return `<li class="mer${it.del ? " del" : ""}" data-n="${n}">
+      <span class="meh" aria-hidden="true">${GRIP}</span>
+      <div class="men"><b>${meal ? "🍽 " : ""}${esc(s.name || t("me_meal"))}</b><small>${esc(s.start || "")}${s.start ? " · " : ""}${it.to !== ME.di ? esc(t("me_to", plan.days[it.to].day || it.to + 1)) : ""}</small></div>
+      <button type="button" class="mex" onclick="meDel(${n})" aria-label="${esc(t(it.del ? "me_undel" : "me_del"))}" title="${esc(t(it.del ? "me_undel" : "me_del"))}">${it.del ? UNDO : BIN}</button>
+      <div class="mectl">
+        <span class="medur"><button type="button" onclick="meDur(${n},-15)" aria-label="−15 min">−</button><span>${fmtDur(it.dur)}</span><button type="button" onclick="meDur(${n},15)" aria-label="+15 min">+</button></span>
+        ${nd > 1 && !meal ? `<select onchange="meTo(${n}, +this.value)" aria-label="${esc(t("day"))}">${opts}</select>` : ""}
+        <span class="meud"><button type="button" onclick="meMove(${n},-1)" ${n ? "" : "disabled"} aria-label="${esc(t("me_up"))}">↑</button><button type="button" onclick="meMove(${n},1)" ${n < ME.items.length - 1 ? "" : "disabled"} aria-label="${esc(t("me_down"))}">↓</button></span>
+      </div></li>`;
+  }).join("");
+  ul.querySelectorAll(".meh").forEach(h => h.addEventListener("pointerdown", meDrag));
+}
+function meDel(n) { const it = ME.items[n]; if (it) { it.del = !it.del; meRender(); } }
+function meDur(n, d) { const it = ME.items[n]; if (it) { it.dur = Math.max(10, Math.min(300, it.dur + d)); meRender(); } }
+function meTo(n, k) { const it = ME.items[n]; if (it) { it.to = k; meRender(); } }
+function meMove(n, d) { const m = n + d; if (m < 0 || m >= ME.items.length) return; const a = ME.items; [a[n], a[m]] = [a[m], a[n]]; meRender(); }
+// Tërheqja: lëviz elementin në DOM, renditja lexohet në fund
+function meDrag(e) {
+  const li = e.target.closest(".mer"), ul = li?.parentElement; if (!li) return;
+  e.preventDefault();
+  const h = e.currentTarget; try { h.setPointerCapture(e.pointerId); } catch {}
+  li.classList.add("drag"); buzz && buzz();
+  let lastY = e.clientY;
+  const move = ev => {
+    lastY = ev.clientY;
+    const sibs = [...ul.children].filter(x => x !== li);
+    const after = sibs.find(x => { const r = x.getBoundingClientRect(); return lastY < r.top + r.height / 2; });
+    if (after) { if (li.nextElementSibling !== after) ul.insertBefore(li, after); } else if (ul.lastElementChild !== li) ul.appendChild(li);
+    const r = ul.getBoundingClientRect(); if (lastY < r.top + 30) ul.scrollTop -= 8; else if (lastY > r.bottom - 30) ul.scrollTop += 8;
+  };
+  const up = () => {
+    h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+    li.classList.remove("drag");
+    const order = [...ul.children].map(x => +x.dataset.n);
+    ME.items = order.map(k => ME.items[k]); meRender();
+  };
+  h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+}
+const meMini = s => ({ name: s.name, lat: s.lat, lon: s.lon, duration_min: s.duration_min, ...(s.my_note ? { my_note: s.my_note } : {}), ...(typeof s.done === "boolean" ? { done: s.done } : {}) });
+const meDist = (a, b) => a && b && a.lat != null && b.lat != null ? geoDist(a.lat, a.lon, b.lat, b.lon) : 0;
+// Vendi më i mirë në ditën tjetër: aty ku shton më pak rrugë, para vaktit të fundit
+function meInsert(list, s) {
+  let best = list.length, cost = Infinity;
+  const end = list.length && list[list.length - 1].type === "meal" ? list.length - 1 : list.length;
+  for (let k = 0; k <= end; k++) {
+    const prev = [...list.slice(0, k)].reverse().find(x => x.lat != null), next = list.slice(k).find(x => x.lat != null);
+    const c = meDist(prev, s) + meDist(s, next) - meDist(prev, next);
+    if (c < cost) { cost = c; best = k; }
+  }
+  list.splice(best, 0, s);
+}
+async function meCall(orig, k, stops, start, base) {
+  const body = { plan: orig, day: k + 1, reason: "manual", stops: stops.map(meMini), start, lang: plan.request?.lang || LANG, ui: LANG };
+  if (base !== undefined) body.base = base;
+  const r = await fetch(API + "/replan", { method: "POST", headers: await authHeaders(), body: JSON.stringify(body) });
+  const res = await r.json().catch(() => ({ error: t("bad_resp") }));
+  if (!r.ok || res.error || !res.day) throw new Error(res.error || "Gabim " + r.status);
+  return res.day;
+}
+async function saveManual() {
+  const err = document.getElementById("meErr"), btn = document.getElementById("meGo");
+  err.style.display = "none";
+  const di = ME.di, d = plan.days[di];
+  const start = /^\d{2}:\d{2}$/.test(document.getElementById("meStart").value) ? document.getElementById("meStart").value : ME.start;
+  const keep = ME.items.filter(it => !it.del && it.to === di).map(it => ({ ...it.s, duration_min: it.dur }));
+  if (!keep.length) { err.textContent = t("me_empty"); err.style.display = "block"; return; }
+  const moved = ME.items.filter(it => !it.del && it.to !== di);
+  const same = !moved.length && !ME.items.some(it => it.del) && ME.items.every((it, n) => it.k === n && it.dur === Math.max(10, +it.s.duration_min || 60)) && start === ME.start;
+  if (same) { closeModal("meBg"); toast(t("me_same")); return; }
+  if (isOffline()) { err.textContent = t("no_conn"); err.style.display = "block"; return; }
+  btn.disabled = true; btn.textContent = t("me_wait");
+  try {
+    const orig = strip(plan);
+    const lists = new Map([[di, keep]]);
+    for (const it of moved) { if (!lists.has(it.to)) lists.set(it.to, plan.days[it.to].stops.map(s => ({ ...s }))); meInsert(lists.get(it.to), { ...it.s, duration_min: it.dur }); }
+    const np = strip(plan);
+    for (const [k, list] of lists) {
+      const dk = plan.days[k], st = k === di ? start : (dk.start_time || plan.request?.start || "09:00");
+      np.days[k] = await meCall(orig, k, list, st);
+    }
+    prevPlan = orig; plan = sanePlan(np);
+    rpNote = { di, text: [t("me_done"), ...moved.map(it => t("me_moved", it.s.name, plan.days[it.to].day || it.to + 1))].join(" ") };
+    await persistPlan();
+    closeModal("meBg"); openPlanHeader(); renderTabs(); selectDay(di);
+  } catch (e) {
+    err.textContent = /fetch|Load failed|NetworkError/i.test(e.message) ? t("no_conn") : e.message; err.style.display = "block";
+  } finally { btn.disabled = false; btn.textContent = t("me_save"); }
+}
+
+// ---- Hoteli ----
+function openHotel() {
+  const b = plan.request?.base;
+  document.getElementById("hbH").textContent = t("hb_h");
+  document.getElementById("hbSub").textContent = row?.is_public ? t("hb_pubnote") : t("hb_sub");
+  document.getElementById("hbCur").innerHTML = b ? `<div class="hbcur"><span>🏨</span><b>${esc(b.name)}</b><button type="button" class="btn2" onclick="hbSet(null)">${esc(t("hb_remove"))}</button></div>` : "";
+  const q = document.getElementById("hbQ"); q.value = ""; q.placeholder = t("hb_ph"); q.disabled = !!row?.is_public;
+  q.onkeydown = e => { if (e.key === "Enter") hbSearch(); };
+  document.getElementById("hbGo").textContent = t("hb_go"); document.getElementById("hbGo").disabled = !!row?.is_public;
+  document.getElementById("hbRes").innerHTML = ""; document.getElementById("hbErr").style.display = "none"; document.getElementById("hbWait").style.display = "none";
+  openModal("hbBg"); if (!row?.is_public) setTimeout(() => q.focus(), 60);
+}
+let HB_RES = [];
+async function hbSearch() {
+  const q = document.getElementById("hbQ").value.trim(), err = document.getElementById("hbErr"), box = document.getElementById("hbRes");
+  err.style.display = "none"; if (q.length < 2 || !plan.city) return;
+  if (isOffline()) { err.textContent = t("no_conn"); err.style.display = "block"; return; }
+  const btn = document.getElementById("hbGo"); btn.disabled = true;
+  try {
+    const r = await fetch(API + "/base", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lat: plan.city.lat, lon: plan.city.lon }) });
+    const res = await r.json().catch(() => ({}));
+    HB_RES = (res.results || []).slice(0, 6);
+    box.innerHTML = HB_RES.map((x, k) => `<button type="button" onclick="hbPick(${k})"><b>${esc(x.name)}</b>${x.addr ? `<small>${esc(x.addr)}</small>` : ""}</button>`).join("");
+    if (!HB_RES.length) { err.textContent = t("hb_none"); err.style.display = "block"; }
+  } catch (e) { err.textContent = t("no_conn"); err.style.display = "block"; }
+  finally { btn.disabled = false; }
+}
+function hbPick(k) { const x = HB_RES[k]; if (x) hbSet({ name: x.name, lat: x.lat, lon: x.lon }); }
+async function hbSet(base) {
+  const err = document.getElementById("hbErr"), wait = document.getElementById("hbWait");
+  err.style.display = "none";
+  if (isOffline()) { err.textContent = t("no_conn"); err.style.display = "block"; return; }
+  wait.textContent = t("hb_wait"); wait.style.display = "block";
+  document.querySelectorAll("#hbBg button").forEach(b => b.disabled = true);
+  try {
+    const orig = strip(plan), np = strip(plan);
+    for (let k = 0; k < plan.days.length; k++) {
+      const dk = plan.days[k]; if (!dk.stops?.length) continue;
+      np.days[k] = await meCall(orig, k, dk.stops, dk.start_time || plan.request?.start || "09:00", base);
+    }
+    np.request = np.request || {};
+    if (base) np.request.base = base; else { delete np.request.base; delete np.request.baseq; }
+    prevPlan = orig; plan = sanePlan(np);
+    rpNote = { di: Math.max(0, curDay), text: base ? t("hb_done", base.name) : t("hb_removed") };
+    await persistPlan();
+    closeModal("hbBg"); openPlanHeader(); renderTabs(); selectDay(Math.max(0, curDay));
+  } catch (e) { err.textContent = /fetch|Load failed|NetworkError/i.test(e.message) ? t("no_conn") : e.message; err.style.display = "block"; }
+  finally { wait.style.display = "none"; document.querySelectorAll("#hbBg button").forEach(b => b.disabled = false); }
+}
+</script>
+
+<!-- Viaro Studio: postimet për Instagram (vetëm administratorët). Hapet me ?studio ose me butonin te plani. -->
+<style>
+  #stu{position:fixed;inset:0;z-index:9100;background:var(--bg);color:var(--txt);display:none;flex-direction:column}
+  html.stuopen #stu{display:flex}
+  html.stuopen,html.stuopen body{overflow:hidden}
+  html.stuopen .nav,html.stuopen #chatFab{visibility:hidden}
+  .stutop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+  .stutop b{flex:1;font:400 22px/1.1 "Young Serif",Georgia,serif}
+  .stutop button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--txt);font-size:22px;cursor:pointer}
+  .stubody{flex:1;overflow-y:auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 30px);max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+  .stuacct{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:14.5px}
+  .stuacct i{width:10px;height:10px;border-radius:50%;background:#C0392B;flex:none}
+  .stuacct.ok i{background:#3F9B5A}
+  .stusec{margin:22px 0 8px;font:400 19px/1.2 "Young Serif",Georgia,serif}
+  .stuprev{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+  .stuprev img{height:260px;width:auto;border-radius:10px;border:1px solid var(--line);scroll-snap-align:start;flex:none;background:#111}
+  .stucap{width:100%;min-height:190px;font-size:14px;line-height:1.45}
+  .sturow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .sturow input[type=datetime-local]{width:auto;margin:0}
+  .sturow .go{width:auto;margin:0;padding:0 18px}
+  .stuq{display:flex;flex-direction:column;gap:10px}
+  .stuit{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:10px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+  .stuit img{width:72px;height:90px;object-fit:cover;border-radius:8px;background:#111}
+  .stuit b{display:block;font-size:15px}
+  .stuit small{color:var(--mut);display:block;margin:2px 0 6px}
+  .stuit .st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line)}
+  .stuit .st.approved{background:#E9D9B8;color:#5A4120}
+  .stuit .st.posted{background:#CFE8D5;color:#1F5A2E}
+  .stuit .st.error{background:#F4D0CB;color:#7A1F14}
+  .stuit .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .stuit .acts button{font-size:13px;padding:6px 10px}
+  .stuerr{color:#B03A2E;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+  .stuhint{color:var(--mut);font-size:13.5px;line-height:1.45}
+  .stubtn{color:#fff;background:linear-gradient(180deg,#8C6E52,#6E553E);box-shadow:0 3px 0 #4A3826,0 6px 14px -6px rgba(0,0,0,.35)}
+</style>
+<div id="stu" role="dialog" aria-modal="true" aria-labelledby="stuT">
+  <div class="stutop"><b id="stuT">Viaro Studio</b><button type="button" onclick="closeStudio()" aria-label="Close">×</button></div>
+  <div class="stubody">
+    <div class="stuacct" id="stuAcct"><i></i><span>…</span></div>
+    <div id="stuNew"></div>
+    <h3 class="stusec">Radha e postimeve</h3>
+    <div class="stuq" id="stuQ"></div>
+  </div>
+</div>
+<script>
+const STU = { slides: [], admin: false, queue: [] };
+try { STU.admin = localStorage.getItem("viaro_admin") === "1"; } catch {}
+async function stuApi(path, body = {}) {
+  const r = await fetch(API + path, { method: "POST", headers: await authHeaders(), body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) { const e = new Error(d.error || d.item?.err || "Gabim " + r.status); e.status = r.status; e.data = d; throw e; }
+  return d;
+}
+function stuBtn() {
+  const row = document.querySelector(".gmrow"); if (!row) return;
+  let b = row.querySelector(".stubtn");
+  if (STU.admin && !b) { b = document.createElement("button"); b.type = "button"; b.className = "gmbtn stubtn"; b.textContent = "📸 Studio"; b.onclick = () => openStudio(true); row.insertBefore(b, row.firstChild); }
+  if (!STU.admin && b) b.remove();
+}
+async function openStudio(fromPlan) {
+  if (!sb || !user) { toast("Hyr në llogari si administrator."); showAuth("login"); return; }
+  document.documentElement.classList.add("stuopen");
+  const acct = document.getElementById("stuAcct");
+  acct.className = "stuacct"; acct.innerHTML = "<i></i><span>Po kontrolloj llogarinë e Instagram…</span>";
+  document.getElementById("stuNew").innerHTML = "";
+  try {
+    const d = await stuApi("/ig/status");
+    STU.admin = true; try { localStorage.setItem("viaro_admin", "1"); } catch {} stuBtn();
+    STU.queue = d.queue || [];
+    if (d.acct) { acct.classList.add("ok"); acct.innerHTML = `<i></i><span>Lidhur me <b>@${esc(d.acct.username || "?")}</b>${d.acct.account_type ? " · " + esc(d.acct.account_type) : ""}${d.acct.media_count != null ? " · " + d.acct.media_count + " postime" : ""}</span>`; }
+    else acct.innerHTML = `<i></i><span>Instagram ende nuk është lidhur: ${esc(d.err || "")}. Postimet ruhen në radhë dhe dalin kur të lidhet.</span>`;
+    stuRenderQ();
+    stuNewForm(fromPlan && plan?.days?.length);
+  } catch (e) {
+    if (e.status === 403) { STU.admin = false; try { localStorage.removeItem("viaro_admin"); } catch {} stuBtn(); }
+    acct.innerHTML = `<i></i><span>${esc(e.message)}</span>`;
+  }
+}
+function closeStudio() { document.documentElement.classList.remove("stuopen"); }
+function stuNewForm(hasPlan) {
+  const box = document.getElementById("stuNew");
+  if (!hasPlan) { box.innerHTML = `<h3 class="stusec">Postim i ri</h3><p class="stuhint">Hap një plan dhe shtyp "📸 Studio" te butonat mbi hartë. Studio krijon karuselin (kopertina, harta e çdo dite, thirrja në fund) dhe tekstin.</p>`; return; }
+  box.innerHTML = `<h3 class="stusec">Postim i ri: ${esc(plan.title || plan.city?.name || "")}</h3>
+    <p class="stuhint">Karuseli 4:5: kopertina, harta 3D e çdo dite dhe faqja e fundit me ftesë për Viaro.</p>
+    <div class="sturow"><button class="go" id="stuMake" onclick="stuMake()">Krijo fotot</button><span class="stuhint" id="stuProg"></span></div>
+    <div class="stuprev" id="stuPrev"></div>
+    <label for="stuCap">Teksti i postimit</label>
+    <textarea class="stucap" id="stuCap" maxlength="2200">${esc(stuCaption())}</textarea>
+    <div class="sturow"><label for="stuAt" style="margin:0">Publikimi</label><input type="datetime-local" id="stuAt" value="${stuDefAt()}">
+      <button class="go" id="stuAdd" onclick="stuAdd(true)" disabled>Shto në radhë</button><button class="btn2" id="stuDraft" onclick="stuAdd(false)" disabled>Ruaj si draft</button></div>
+    <div class="stuerr" id="stuErr"></div>`;
+}
+function stuDefAt() { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(18, 0, 0, 0); const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T18:00`; }
+function stuCaption() {
+  const city = plan.city?.name || plan.title || "", n = plan.days.length;
+  const tag = s => "#" + String(s || "").normalize("NFKD").replace(/[^\w]/g, "").toLowerCase();
+  const days = plan.days.map((d, i) => `Day ${d.day || i + 1}${d.theme ? " · " + rpmNoEmo(d.theme) : ""}: ${rpmStops(d).slice(0, 4).map(s => s.name).join(" → ")}`).join("\n");
+  return `${n} ${n === 1 ? "day" : "days"} in ${city} 🗺️ The route, day by day.\n\n${days}\n\n📍 Real walking times and opening hours, planned with Viaro.\n💾 Save this for your trip and plan your own city for free at viaroapp.com (link in bio).\n\n${[tag(city), tag(city + "travel"), "#travelitinerary", "#citybreak", "#traveltips", "#travelplanning", "#viaroapp"].join(" ")}`;
+}
+// Kopertina dhe faqja e fundit vizatohen drejt në canvas (1080×1350)
+async function stuCover() {
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  try { await Promise.all([document.fonts.load("120px Anton"), document.fonts.load('60px "Young Serif"'), document.fonts.load("600 30px Figtree")]); } catch {}
+  x.fillStyle = "#0F0E0E"; x.fillRect(0, 0, W, H);
+  const key = plan.days.flatMap(d => rpmStops(d)).find(s => s.wiki)?.wiki;
+  if (key) { const u = (await wikiThumbs([key], 1600).catch(() => ({})))[key]; const im = u ? await rpmImg(u) : null; if (im) rpmCover(x, im, 0, 0, W, H); }
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(0,0,0,.15)"); g.addColorStop(.45, "rgba(0,0,0,.25)"); g.addColorStop(1, "rgba(0,0,0,.88)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const n = plan.days.length, city = String(plan.city?.name || plan.title || "").toUpperCase();
+  x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 20;
+  x.font = "120px Anton, Impact, sans-serif"; x.fillText(`${n} ${n === 1 ? "DAY" : "DAYS"} IN`, 70, H - 400);
+  let fs = 230; x.font = `${fs}px Anton, Impact, sans-serif`; while (x.measureText(city).width > W - 140 && fs > 90) { fs -= 8; x.font = `${fs}px Anton, Impact, sans-serif`; }
+  x.fillStyle = "#E8D6BE"; x.fillText(city, 70, H - 400 + fs * .98);
+  x.shadowBlur = 0; x.fillStyle = "rgba(255,255,255,.9)"; x.font = "600 34px Figtree, sans-serif"; x.fillText("Route maps · walking times · real opening hours", 72, H - 110);
+  x.font = '400 54px "Young Serif", Georgia, serif'; x.fillStyle = "#fff"; x.fillText("Viaro", 70, 120);
+  x.font = "700 30px Figtree, sans-serif"; x.textAlign = "right"; x.fillText("Swipe →", W - 70, H - 110);
+  return cv;
+}
+async function stuCta() {
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2A2420"); g.addColorStop(1, "#0F0E0E"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  let ic = await rpmImg(new URL("icon-512.png", location.href).href); if (!ic) ic = await rpmImg(new URL("../icon-512.png", location.href).href);
+  if (ic) { x.save(); rpmRR(x, W / 2 - 110, 230, 220, 220, 50); x.clip(); x.drawImage(ic, W / 2 - 110, 230, 220, 220); x.restore(); }
+  x.textAlign = "center"; x.fillStyle = "#fff"; x.font = '400 92px "Young Serif", Georgia, serif'; x.fillText("Your trip,", W / 2, 620); x.fillText("planned in seconds", W / 2, 730);
+  x.fillStyle = "#E8D6BE"; x.font = "600 40px Figtree, sans-serif";
+  ["Any city · day-by-day route", "Real opening hours & walking times", "3D route maps you can share"].forEach((l, k) => x.fillText(l, W / 2, 860 + k * 64));
+  rpmRR(x, W / 2 - 300, 1080, 600, 110, 55); x.fillStyle = "#E8D6BE"; x.fill();
+  x.fillStyle = "#1A1715"; x.font = "800 44px Figtree, sans-serif"; x.fillText("viaroapp.com", W / 2, 1150);
+  x.fillStyle = "rgba(255,255,255,.7)"; x.font = "600 30px Figtree, sans-serif"; x.fillText("Free · App Store · Web", W / 2, 1255);
+  return cv;
+}
+const stuJpg = cv => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("blob")), "image/jpeg", .9));
+const stuB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
+async function stuMake() {
+  const btn = document.getElementById("stuMake"), prog = document.getElementById("stuProg"), prev = document.getElementById("stuPrev"), err = document.getElementById("stuErr");
+  btn.disabled = true; err.textContent = ""; STU.slides = []; prev.innerHTML = "";
+  const add = blob => { STU.slides.push(blob); const im = new Image(); im.src = URL.createObjectURL(blob); prev.appendChild(im); };
+  try {
+    prog.textContent = "Kopertina…"; add(await stuJpg(await stuCover()));
+    closeStudio();
+    const n = Math.min(plan.days.length, 7);
+    openRoutePoster(0, { feed: true });
+    for (let i = 0; i < n; i++) {
+      const rail = document.getElementById("rpmRail"); rail.scrollLeft = i * rail.clientWidth;
+      rpmMapFor(i);
+      for (let w = 0; w < 40 && !(RPM.maps[i] && RPM.maps[i].loaded && RPM.maps[i].loaded()); w++) await new Promise(r => setTimeout(r, 250));
+      await new Promise(r => setTimeout(r, 2200));
+      add(await rpmRender(i));
+    }
+    closeRoutePoster();
+    document.documentElement.classList.add("stuopen");
+    prog.textContent = "Faqja e fundit…"; add(await stuJpg(await stuCta()));
+    prog.textContent = `${STU.slides.length} foto gati (kopertina + ${n} ditë + ftesa).`;
+    document.getElementById("stuAdd").disabled = false; document.getElementById("stuDraft").disabled = false;
+  } catch (e) { closeRoutePoster(); document.documentElement.classList.add("stuopen"); err.textContent = "Gabim: " + (e.message || e); }
+  finally { btn.disabled = false; }
+}
+async function stuAdd(approve) {
+  const err = document.getElementById("stuErr"); err.textContent = "";
+  if (!STU.slides.length) return;
+  const at = document.getElementById("stuAt").value, cap = document.getElementById("stuCap").value.trim();
+  const bA = document.getElementById("stuAdd"), bD = document.getElementById("stuDraft"); bA.disabled = bD.disabled = true;
+  try {
+    const images = []; for (const b of STU.slides.slice(0, 10)) images.push(await stuB64(b));
+    const d = await stuApi("/ig/add", { images, caption: cap, at: at ? new Date(at).toISOString() : null, approve, title: `${plan.title || plan.city?.name || ""}` });
+    STU.queue.push(d.item); stuRenderQ(); toast(approve ? "U shtua në radhë ✓" : "U ruajt si draft ✓");
+    STU.slides = []; document.getElementById("stuPrev").innerHTML = ""; document.getElementById("stuProg").textContent = "";
+  } catch (e) { err.textContent = e.message; bA.disabled = bD.disabled = false; }
+}
+function stuRenderQ() {
+  const box = document.getElementById("stuQ"), L2 = { draft: "Draft", approved: "Në radhë", posting: "Po postohet", posted: "U postua", error: "Gabim" };
+  const q = [...STU.queue].sort((a, b) => (b.at || "").localeCompare(a.at || ""));
+  box.innerHTML = q.length ? q.map(it => `<div class="stuit"><img src="${API}/s/${esc(it.imgs[0])}.jpg" alt="" loading="lazy"><div>
+      <b>${esc(it.title || "Postim")}</b><small>${esc(new Date(it.at).toLocaleString())} · ${it.imgs.length} foto</small><span class="st ${esc(it.status)}">${esc(L2[it.status] || it.status)}</span>
+      ${it.err ? `<div class="stuerr">${esc(it.err)}</div>` : ""}${it.permalink ? ` <a href="${esc(it.permalink)}" target="_blank" rel="noopener">Shiko në Instagram</a>` : ""}
+      <div class="acts">${it.status === "posted" ? "" : `${it.status !== "approved" ? `<button class="btn2" onclick="stuSet('${it.id}','approved')">Mirato</button>` : `<button class="btn2" onclick="stuSet('${it.id}','draft')">Kthe në draft</button>`}<button class="btn2" onclick="stuNow('${it.id}')">Posto tani</button>`}<button class="btn2" onclick="stuDel('${it.id}')">Fshi</button></div></div></div>`).join("") : `<p class="stuhint">Radha është bosh.</p>`;
+}
+async function stuSet(id, status) { try { const d = await stuApi("/ig/update", { id, status }); STU.queue = STU.queue.map(x => x.id === id ? d.item : x); stuRenderQ(); } catch (e) { toast(e.message); } }
+async function stuDel(id) { if (!confirmTap("stu" + id)) return; try { await stuApi("/ig/update", { id, del: true }); STU.queue = STU.queue.filter(x => x.id !== id); stuRenderQ(); } catch (e) { toast(e.message); } }
+async function stuNow(id) {
+  if (!confirmTap("now" + id)) return;
+  toast("Po postoj në Instagram…");
+  try { const d = await stuApi("/ig/now", { id }); STU.queue = STU.queue.map(x => x.id === id ? d.item : x); toast("U postua ✓"); }
+  catch (e) { if (e.data?.item) STU.queue = STU.queue.map(x => x.id === id ? e.data.item : x); toast("Gabim: " + e.message); }
+  stuRenderQ();
+}
+// Butoni te plani dhe hapja me ?studio
+(function () {
+  const mo = new MutationObserver(() => stuBtn()); const row = document.querySelector(".gmrow"); if (row) mo.observe(row, { childList: true });
+  stuBtn();
+  if (/[?&]studio\b/.test(location.search)) { let n = 0; const tick = () => { if (typeof user !== "undefined" && user) openStudio(false); else if (n++ < 40) setTimeout(tick, 500); else openStudio(false); }; setTimeout(tick, 800); }
+})();
+</script>
+
 <!-- Route poster: harta e ditës si poster (stil "Route 1 · Old Town Lights") -->
 <style>
   html.rpmopen,html.rpmopen body{overflow:hidden}
@@ -8958,6 +9516,12 @@ var mo=new MutationObserver(place);nav.querySelectorAll('button').forEach(functi
   .rpmpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.6cqw),-50%)}
   .rpmpin.l span{margin:0 -1.6cqw 0 0;padding:.9cqw 2.6cqw .9cqw 2.4cqw}
   .rpmline{filter:drop-shadow(0 0 4px var(--ac))}
+  #rpm.feed .rpmcard{aspect-ratio:4/5;width:min(100%,520px,calc((100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .8))}
+  #rpm.feed .rpmtt{font-size:min(var(--tfs,10cqw),7.6cqw)}
+  #rpm.feed .rpmpan{gap:1.5cqw;padding:3.2cqw 2.8cqw 2.6cqw}
+  #rpm.feed .rpmst p{-webkit-line-clamp:1}
+  #rpm.feed .rpmstats div{padding:1.4cqw 1cqw;gap:.3cqw}
+  #rpm.feed .rpmstats svg{width:4.4cqw;height:4.4cqw}
   .rpmstem{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
   .rpmstem line{stroke:#fff;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}
   .rpmdot{position:absolute;left:-1.5cqw;top:-1.5cqw;width:3cqw;height:3cqw;border-radius:50%;background:var(--ac);border:.45cqw solid #fff;box-sizing:border-box;box-shadow:0 0 3cqw var(--ac)}
@@ -9031,8 +9595,9 @@ function rpmStats(d) {
   return { big, lab, best };
 }
 
-function openRoutePoster(start) {
+function openRoutePoster(start, opts = {}) {
   if (!plan?.days?.length) return;
+  RPM.feed = !!opts.feed; document.getElementById("rpm").classList.toggle("feed", RPM.feed);
   start = Math.max(0, Math.min(start | 0, plan.days.length - 1));
   rpmClear();
   document.getElementById("rpmT").textContent = plan.title || plan.city?.name || "";
@@ -9042,7 +9607,7 @@ function openRoutePoster(start) {
   const CLK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>`;
   const STAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>`;
   rail.innerHTML = plan.days.map((d, i) => {
-    const [ac, ink] = RPM_AC[i % RPM_AC.length], st = rpmStops(d).slice(0, 6), T = rpmTitle(d.theme || plan.city?.name || ""), S = rpmStats(d);
+    const [ac, ink] = RPM_AC[i % RPM_AC.length], st = rpmStops(d).slice(0, RPM.feed ? 4 : 6), T = rpmTitle(d.theme || plan.city?.name || ""), S = rpmStats(d);
     const tfs = Math.max(6.2, Math.min(11.5, 64 / Math.max(T.n || 6, 5.5), T.len > 26 ? 8 : 99));
     const sub = rpmNoEmo(d.area || "") || (d.date ? fmtDayDate(d.date) : "");
     return `<section class="rpmslide" data-i="${i}"><div class="rpmcard" style="--ac:${ac};--ink:${ink}">
@@ -9113,7 +9678,7 @@ function rpmMapFor(i) {
   rpmGL().then(ml => { if (RPM.maps[i] === tok && el.isConnected) rpmMapGL(i, el, ml); }).catch(() => { if (RPM.maps[i] === tok && el.isConnected) rpmMapLeaf(i, el); });
 }
 function rpmMapGL(i, el, ml) {
-  const d = plan.days[i], st = rpmStops(d).slice(0, 6), [ac] = RPM_AC[i % RPM_AC.length];
+  const d = plan.days[i], st = rpmStops(d).slice(0, RPM.feed ? 4 : 6), [ac] = RPM_AC[i % RPM_AC.length];
   const W = el.clientWidth, H = el.clientHeight, panR = W * .455, cq = W / 100;
   const c0 = st[0] ? [st[0].lon, st[0].lat] : plan.city ? [plan.city.lon, plan.city.lat] : [0, 0];
   const m = new ml.Map({ container: el, style: RPM_STYLE, center: c0, zoom: 14, pitch: 58, bearing: -12, interactive: false, attributionControl: { compact: false }, preserveDrawingBuffer: true, fadeDuration: 0 });
@@ -9196,7 +9761,7 @@ async function rpmCards(m, ml, st, ac, W, H, panR, cq) {
   });
 }
 function rpmMapLeaf(i, el) {
-  const d = plan.days[i], st = rpmStops(d).slice(0, 6), [ac] = RPM_AC[i % RPM_AC.length];
+  const d = plan.days[i], st = rpmStops(d).slice(0, RPM.feed ? 4 : 6), [ac] = RPM_AC[i % RPM_AC.length];
   const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false, zoomSnap: .1, fadeAnimation: false });
   RPM.maps[i] = m;
   m.attributionControl.setPrefix(false);
