@@ -199,6 +199,7 @@ export default {
     const path = new URL(req.url).pathname;
     if (path === "/push") return handlePush(q, req, env, ctx);
     if (path.startsWith("/ig/")) return handleIg(path, q, req, env, ctx, H);
+    if (path === "/poster/ai") return handlePosterAi(q, req, env, H);
     if (path === "/cands") {
       if (origin && H["Access-Control-Allow-Origin"] !== origin) return json({ error: M.origin }, 403, H);
       return handleCands(q, req, env, ctx, H, M);
@@ -1300,6 +1301,44 @@ async function scheduleRest(env, anchor, rest, T, p, dt, useOrs) {
     lines: [...legsByIdx.entries()].filter(([k, l]) => l.line && k >= off).map(([k, l]) => ({ k: k - off, line: thin(l.line) })),
   };
 }
+// ================== Posteri realist (Gemini): harta jonë → foto ajrore nate, krijohet një herë ==================
+const PAI_LIMIT = 3;
+async function handlePosterAi(q, req, env, H) {
+  if (!env.GEMINI_API_KEY) return json({ error: "GEMINI_API_KEY mungon", code: "ai_nokey" }, 503, H);
+  const token = bearer(req), uid = token ? await sbUser(env, token) : null;
+  if (!uid) return json({ error: "login", code: "ai_login" }, 401, H);
+  const admin = String(env.ADMIN_UIDS || "").split(",").map(x => x.trim()).includes(uid);
+  const b64 = String(q.image || "").replace(/^data:image\/\w+;base64,/, "");
+  if (b64.length < 2000 || b64.length > 6e6) return json({ error: "image", code: "ai_bad" }, 400, H);
+  const ratio = ["9:16", "4:5", "3:4", "1:1"].includes(q.ratio) ? q.ratio : "9:16";
+  const city = String(q.city || "").replace(/[^\p{L}\p{N} .,'-]/gu, "").slice(0, 80);
+  const cache = caches.default, today = new Date().toISOString().slice(0, 10);
+  const key = `pai/${today}/${(await sha(uid)).slice(0, 24)}`, used = (await limitGet(env, cache, key)) || 0;
+  if (!admin && used >= PAI_LIMIT) return json({ error: "limit", code: "ai_limit", limit: PAI_LIMIT }, 429, H);
+  const prompt = `This image is a simple 3D map render of ${city || "a European city"}, seen from a tilted aerial (drone) angle. Turn it into a photorealistic aerial photograph of the same place at night (blue hour): warm golden street lights along the roads, lit building facades and windows, softly illuminated landmarks and squares, dark trees in the parks, water with reflections. Keep exactly the same camera angle, framing, street layout, river, parks and building positions, so that a route drawn on top still lines up. No text, no labels, no street names, no signs, no logos, no pins, no route lines, no watermark.`;
+  const models = String(env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image-preview,gemini-2.5-flash-image").split(",").map(x => x.trim()).filter(Boolean);
+  let lastErr = "";
+  for (const model of models) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+          generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } } }),
+        signal: AbortSignal.timeout(90000)
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 404) { lastErr = `${model}: 404`; continue; }
+      if (!r.ok) { lastErr = d.error?.message || `Gemini ${r.status}`; if (r.status === 400 && /imageConfig|aspect/i.test(lastErr)) continue; break; }
+      const part = (d.candidates?.[0]?.content?.parts || []).find(p => p.inlineData || p.inline_data);
+      const img = part && (part.inlineData || part.inline_data);
+      if (!img?.data) { lastErr = d.candidates?.[0]?.finishReason || "no image"; continue; }
+      await limitPut(env, cache, key, used + 1);
+      return json({ image: img.data, mime: img.mimeType || img.mime_type || "image/png", model, left: admin ? null : PAI_LIMIT - used - 1 }, 200, H);
+    } catch (e) { lastErr = String(e.message || e); }
+  }
+  return json({ error: lastErr.slice(0, 300), code: "ai_fail" }, 502, H);
+}
+
 // ================== Instagram: radha e postimeve (Viaro Studio) ==================
 // Ruajtja në KV (env.LIMITS): ig/q = radha, ig/img/<id> = foto JPEG, ig/tok = tokeni i rifreskuar.
 // Vetëm administratorët (env.ADMIN_UIDS, id-të e Supabase, të ndara me presje) mund ta përdorin.

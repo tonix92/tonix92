@@ -9523,6 +9523,9 @@ async function stuNow(id) {
   .rpmpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.6cqw),-50%)}
   .rpmpin.l span{margin:0 -1.6cqw 0 0;padding:.9cqw 2.6cqw .9cqw 2.4cqw}
   .rpmline{filter:drop-shadow(0 0 4px var(--ac))}
+  .rpmai{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .rpmmap.over{background:transparent}
+  .rpmtop #rpmAi.busy span:first-child{display:inline-block;animation:rpmspin 1.2s linear infinite}
   #rpm.feed .rpmcard{aspect-ratio:4/5;width:min(100%,520px,calc((100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .8))}
   #rpm.feed .rpmtt{font-size:min(var(--tfs,10cqw),7.6cqw)}
   #rpm.feed .rpmpan{gap:1.5cqw;padding:3.2cqw 2.8cqw 2.6cqw}
@@ -9548,7 +9551,7 @@ async function stuNow(id) {
   .rpmbtn:active{box-shadow:0 1px 0 #000}
 </style>
 <div id="rpm" role="dialog" aria-modal="true" aria-labelledby="rpmT">
-  <div class="rpmtop"><b id="rpmT"></b><button type="button" class="rpmact" id="rpmShare" onclick="rpmExport('share')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span id="rpmShareT"></span></button><button type="button" id="rpmSave" onclick="rpmExport('save')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button><button type="button" onclick="closeRoutePoster()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rpmtop"><b id="rpmT"></b><button type="button" class="rpmact" id="rpmShare" onclick="rpmExport('share')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span id="rpmShareT"></span></button><button type="button" class="rpmact" id="rpmAi" onclick="rpmAiToggle()"><span aria-hidden="true">✨</span><span id="rpmAiT"></span></button><button type="button" id="rpmSave" onclick="rpmExport('save')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button><button type="button" onclick="closeRoutePoster()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="rpmrail" id="rpmRail"></div>
   <div class="rpmdots" id="rpmDots"></div>
 </div>
@@ -9612,6 +9615,7 @@ function openRoutePoster(start, opts = {}) {
   rpmClear();
   document.getElementById("rpmT").textContent = plan.title || plan.city?.name || "";
   document.getElementById("rpmShareT").textContent = t("rpm_share");
+  if (window.rpmAiBtn) rpmAiBtn();
   ["rpmShare", "rpmSave"].forEach(id => { const b = document.getElementById(id); b.disabled = false; b.classList.remove("busy"); b.title = t(id === "rpmShare" ? "rpm_share" : "rpm_save"); b.setAttribute("aria-label", b.title); });
   const rail = document.getElementById("rpmRail"), dots = document.getElementById("rpmDots");
   const CLK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.2"/><circle cx="12.6" cy="5.9" r="1.3" fill="currentColor" stroke="none"/><path d="M11.6 8.6l-1.9 3.6 2.3 1.6-.6 4.4M11.6 8.6l2.4 2.2 2.2.6M12 13.8l2.4 1.4 1 3.4M9.7 12.2l-1.9.7"/></svg>`;
@@ -9621,7 +9625,7 @@ function openRoutePoster(start, opts = {}) {
     const tfs = Math.max(6.2, Math.min(11.5, 64 / Math.max(T.n || 6, 5.5), T.len > 26 ? 8 : 99));
     const sub = rpmNoEmo(d.area || "") || (d.date ? fmtDayDate(d.date) : "");
     return `<section class="rpmslide" data-i="${i}"><div class="rpmcard" style="--ac:${ac};--ink:${ink}">
-      <div class="rpmmap" id="rpmMap${i}"></div>
+      ${d.ai_bg?.url && !RPM.feed ? `<img class="rpmai" crossorigin="anonymous" alt="" src="${esc(d.ai_bg.url)}">` : ""}<div class="rpmmap${d.ai_bg?.url && !RPM.feed ? " over" : ""}" id="rpmMap${i}"></div>
       <div class="rpmpan">
         <div class="rpmbadge">${esc(t("day"))} ${d.day || i + 1}</div>
         <h3 class="rpmtt" style="--tfs:${tfs.toFixed(2)}cqw">${T.html}</h3>
@@ -9640,7 +9644,7 @@ function openRoutePoster(start, opts = {}) {
   requestAnimationFrame(() => { rail.scrollLeft = start * rail.clientWidth; rpmMapFor(start); });
 }
 
-function rpmDot(i) { RPM.cur = i; document.querySelectorAll("#rpmDots i").forEach(x => x.classList.toggle("on", +x.dataset.i === i)); }
+function rpmDot(i) { RPM.cur = i; if (window.rpmAiBtn) setTimeout(rpmAiBtn); document.querySelectorAll("#rpmDots i").forEach(x => x.classList.toggle("on", +x.dataset.i === i)); }
 
 async function rpmPhotos(root) {
   const els = [...root.querySelectorAll(".rpmth[data-ph]")]; if (!els.length || !navigator.onLine) return;
@@ -9697,7 +9701,7 @@ function rpmMapGL(i, el, ml) {
   const d = plan.days[i], st = rpmStops(d).slice(0, RPM.feed ? 4 : 6), [ac] = RPM_AC[i % RPM_AC.length];
   const W = el.clientWidth, H = el.clientHeight, panR = W * .455, cq = W / 100;
   const c0 = st[0] ? [st[0].lon, st[0].lat] : plan.city ? [plan.city.lon, plan.city.lat] : [0, 0];
-  const m = new ml.Map({ container: el, style: RPM_STYLE, center: c0, zoom: 14, pitch: 58, bearing: -12, interactive: false, attributionControl: { compact: false }, preserveDrawingBuffer: true, fadeDuration: 0 });
+  const m = new ml.Map({ container: el, style: d.ai_bg?.url && !RPM.feed ? RPM_STYLE_OVER : RPM_STYLE, center: c0, zoom: 14, pitch: 58, bearing: -12, interactive: false, attributionControl: { compact: false }, preserveDrawingBuffer: true, fadeDuration: 0 });
   RPM.maps[i] = m;
   if (!st.length) return;
   const lines = new Map((d.route || []).map(r => [r.to, r.line]));
@@ -9864,6 +9868,8 @@ async function rpmRender(i) {
   const box = el => { const r = el.getBoundingClientRect(); return { X: (r.left - R.left) * s, Y: (r.top - R.top) * s, w: r.width * s, h: r.height * s }; };
   const cs0 = getComputedStyle(card), ac = cs0.getPropertyValue("--ac").trim() || "#FF3B3B", ink = cs0.getPropertyValue("--ink").trim() || "#fff";
   x.fillStyle = "#0B1120"; x.fillRect(0, 0, CW, CH);
+  // 0) Pamja realiste (foto e ruajtur), nëse ka
+  { const ai = card.querySelector(".rpmai"); if (ai && ai.complete && ai.naturalWidth) { try { rpmCover(x, ai, 0, 0, CW, CH); } catch {} } }
   // 1) Harta (WebGL) me rezolucion të plotë
   const m = RPM.maps[i];
   if (m && m.getCanvas) {
@@ -9996,6 +10002,104 @@ function closeRoutePoster() {
   rpmClear();
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeRoutePoster(); });
+</script>
+
+<!-- Posteri realist: harta jonë (OpenStreetMap) → Gemini e kthen në foto ajrore nate; ruhet një herë te Supabase -->
+<script>
+(function () {
+  const TR = {
+    sq: ["Realist", "Harta", "Po krijohet pamja realiste… (rreth 20–40 sekonda)", "Pamja realiste u ruajt ✓", "Hyr në llogari që të krijosh pamjen realiste.", "Sot ke krijuar 3 pamje realiste. Provo sërish nesër.", "Pamja realiste ende nuk është aktivizuar.", "Pamja realiste funksionon vetëm te planet e tua.", "U kthye harta e zakonshme.", "Shtyp sërish për ta hequr pamjen realiste."],
+    en: ["Realistic", "Map", "Creating the realistic view… (about 20–40 seconds)", "Realistic view saved ✓", "Log in to create the realistic view.", "You've made 3 realistic views today. Try again tomorrow.", "The realistic view isn't switched on yet.", "The realistic view works only on your own plans.", "Back to the normal map.", "Tap again to remove the realistic view."],
+    de: ["Realistisch", "Karte", "Realistische Ansicht wird erstellt… (etwa 20–40 Sekunden)", "Realistische Ansicht gespeichert ✓", "Melde dich an, um die realistische Ansicht zu erstellen.", "Du hast heute 3 realistische Ansichten erstellt. Versuch es morgen wieder.", "Die realistische Ansicht ist noch nicht aktiviert.", "Die realistische Ansicht gibt es nur für deine eigenen Pläne.", "Zurück zur normalen Karte.", "Tippe noch einmal, um die realistische Ansicht zu entfernen."],
+    it: ["Realistica", "Mappa", "Creo la vista realistica… (circa 20–40 secondi)", "Vista realistica salvata ✓", "Accedi per creare la vista realistica.", "Oggi hai creato 3 viste realistiche. Riprova domani.", "La vista realistica non è ancora attiva.", "La vista realistica funziona solo sui tuoi piani.", "Tornata la mappa normale.", "Tocca di nuovo per togliere la vista realistica."],
+    es: ["Realista", "Mapa", "Creando la vista realista… (unos 20–40 segundos)", "Vista realista guardada ✓", "Inicia sesión para crear la vista realista.", "Hoy ya creaste 3 vistas realistas. Vuelve a intentarlo mañana.", "La vista realista aún no está activada.", "La vista realista solo funciona en tus planes.", "Volvió el mapa normal.", "Toca otra vez para quitar la vista realista."],
+    fr: ["Réaliste", "Carte", "Création de la vue réaliste… (environ 20–40 secondes)", "Vue réaliste enregistrée ✓", "Connecte-toi pour créer la vue réaliste.", "Tu as créé 3 vues réalistes aujourd’hui. Réessaie demain.", "La vue réaliste n’est pas encore activée.", "La vue réaliste ne marche que sur tes propres plans.", "Retour à la carte normale.", "Touche encore pour retirer la vue réaliste."],
+    uk: ["Реалістично", "Карта", "Створюю реалістичний вигляд… (приблизно 20–40 секунд)", "Реалістичний вигляд збережено ✓", "Увійди, щоб створити реалістичний вигляд.", "Сьогодні ти вже створив 3 реалістичні вигляди. Спробуй завтра.", "Реалістичний вигляд ще не ввімкнено.", "Реалістичний вигляд працює лише для твоїх планів.", "Повернуто звичайну карту.", "Натисни ще раз, щоб прибрати реалістичний вигляд."],
+    pl: ["Realistycznie", "Mapa", "Tworzę realistyczny widok… (ok. 20–40 sekund)", "Realistyczny widok zapisany ✓", "Zaloguj się, aby stworzyć realistyczny widok.", "Dziś stworzyłeś już 3 realistyczne widoki. Spróbuj jutro.", "Realistyczny widok nie jest jeszcze włączony.", "Realistyczny widok działa tylko w twoich planach.", "Wróciła zwykła mapa.", "Stuknij jeszcze raz, aby usunąć realistyczny widok."],
+    hr: ["Realistično", "Karta", "Izrađujem realističan prikaz… (oko 20–40 sekundi)", "Realističan prikaz spremljen ✓", "Prijavi se da izradiš realističan prikaz.", "Danas si izradio 3 realistična prikaza. Pokušaj sutra.", "Realističan prikaz još nije uključen.", "Realističan prikaz radi samo na tvojim planovima.", "Vraćena je obična karta.", "Dodirni ponovno da ukloniš realističan prikaz."]
+  };
+  const K = ["rpm_ai", "rpm_ai_off", "rpm_ai_wait", "rpm_ai_done", "rpm_ai_login", "rpm_ai_limit", "rpm_ai_nokey", "rpm_ai_own", "rpm_ai_removed", "rpm_ai_confirm"];
+  Object.entries(TR).forEach(([l, a]) => I18N[l] && Object.assign(I18N[l], Object.fromEntries(K.map((k, n) => [k, a[n]]))));
+})();
+// Harta "argjilë" që i jepet AI-së: ndërtesa 3D, rrugë, parqe dhe ujë, pa asnjë tekst (vetëm OpenStreetMap)
+const RPM_BASE_STYLE = {
+  version: 8,
+  sources: { o: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
+  layers: [
+    { id: "bg", type: "background", paint: { "background-color": "#D8D2C8" } },
+    { id: "lc", type: "fill", source: "o", "source-layer": "landcover", paint: { "fill-color": "#A9C49A", "fill-opacity": .8 } },
+    { id: "park", type: "fill", source: "o", "source-layer": "park", paint: { "fill-color": "#93B985" } },
+    { id: "lu", type: "fill", source: "o", "source-layer": "landuse", filter: ["in", ["get", "class"], ["literal", ["grass", "cemetery", "pitch", "garden", "park"]]], paint: { "fill-color": "#9CC08C" } },
+    { id: "water", type: "fill", source: "o", "source-layer": "water", paint: { "fill-color": "#7FA6CF" } },
+    { id: "ww", type: "line", source: "o", "source-layer": "waterway", paint: { "line-color": "#7FA6CF", "line-width": 3 } },
+    { id: "road", type: "line", source: "o", "source-layer": "transportation", filter: ["!", ["in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "track"]]]], layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#F4F1EC", "line-width": ["interpolate", ["linear"], ["zoom"], 12, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 3, ["secondary", "tertiary"], 2, 1], 17, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 18, ["secondary", "tertiary"], 13, "path", 3, 7]] } },
+    { id: "b3d", type: "fill-extrusion", source: "o", "source-layer": "building", minzoom: 13,
+      paint: { "fill-extrusion-color": "#EFE9E1", "fill-extrusion-height": ["coalesce", ["get", "render_height"], 10], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": 1, "fill-extrusion-vertical-gradient": true } }
+  ],
+  light: { anchor: "viewport", color: "#FFFFFF", intensity: .5, position: [1.3, 210, 40] }
+};
+// Mbi foton realiste: vetëm emrat e rrugëve/parqeve (rruga dhe pikat shtohen nga rpmMapGL)
+const RPM_STYLE_OVER = { version: 8, glyphs: RPM_STYLE.glyphs, sources: { o: RPM_STYLE.sources.o }, layers: RPM_STYLE.layers.filter(l => l.id === "parkname" || l.id === "roadname") };
+
+function rpmAiBtn() {
+  const b = document.getElementById("rpmAi"); if (!b) return;
+  const d = plan?.days?.[RPM.cur ?? 0], has = !!(d?.ai_bg?.url);
+  b.style.display = RPM.feed ? "none" : "";
+  document.getElementById("rpmAiT").textContent = t(has ? "rpm_ai_off" : "rpm_ai");
+  b.title = t(has ? "rpm_ai_off" : "rpm_ai"); b.setAttribute("aria-label", b.title);
+}
+function rpmB64Blob(b64, mime) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return new Blob([u], { type: mime || "image/png" }); }
+async function rpmToJpeg(blob, maxH = 1920) {
+  const bm = await createImageBitmap(blob), s = Math.min(1, maxH / bm.height);
+  const cv = document.createElement("canvas"); cv.width = Math.round(bm.width * s); cv.height = Math.round(bm.height * s);
+  cv.getContext("2d").drawImage(bm, 0, 0, cv.width, cv.height);
+  return await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("jpeg")), "image/jpeg", .9));
+}
+// Harta-bazë me të njëjtën kamerë si posteri, e vizatuar jashtë ekranit
+async function rpmBaseShot(i) {
+  const m = RPM.maps[i], el = document.getElementById("rpmMap" + i);
+  if (!m || !m.getCanvas || !el) throw new Error("map");
+  const ml = window.maplibregl, W = el.clientWidth, H = el.clientHeight;
+  const box = document.createElement("div"); box.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;pointer-events:none`;
+  document.body.appendChild(box);
+  const b = new ml.Map({ container: box, style: RPM_BASE_STYLE, center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch(), interactive: false, attributionControl: false, preserveDrawingBuffer: true, fadeDuration: 0, pixelRatio: Math.min(3, 1600 / H) });
+  try {
+    await new Promise((ok, no) => { let done = 0; const f = () => { if (!done) { done = 1; ok(); } }; b.once("idle", f); setTimeout(f, 20000); b.on("error", () => {}); });
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return b.getCanvas().toDataURL("image/jpeg", .9).split(",")[1];
+  } finally { try { b.remove(); } catch {} box.remove(); }
+}
+async function rpmAiToggle() {
+  const i = RPM.cur ?? 0, d = plan?.days?.[i], btn = document.getElementById("rpmAi");
+  if (!d || btn.classList.contains("busy")) return;
+  if (mode !== "own") return toast(t("rpm_ai_own"));
+  if (d.ai_bg?.url) {
+    if (!confirmTap("rpmai" + i)) return toast(t("rpm_ai_confirm"));
+    delete d.ai_bg; await persistPlan(); toast(t("rpm_ai_removed")); openRoutePoster(i); return;
+  }
+  if (!sb || !user) { toast(t("rpm_ai_login")); return; }
+  if (isOffline()) return toast(t("no_conn"));
+  btn.classList.add("busy"); btn.disabled = true; toast(t("rpm_ai_wait"));
+  try {
+    const image = await rpmBaseShot(i);
+    const r = await fetch(API + "/poster/ai", { method: "POST", headers: await authHeaders(), body: JSON.stringify({ image, city: plan.city?.name || "", ratio: "9:16" }) });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || !res.image) {
+      const msg = { ai_login: "rpm_ai_login", ai_limit: "rpm_ai_limit", ai_nokey: "rpm_ai_nokey" }[res.code];
+      throw new Error(msg ? t(msg) : (res.error || "Gabim " + r.status));
+    }
+    const jpg = await rpmToJpeg(rpmB64Blob(res.image, res.mime));
+    const path = `${user.id}/poster-${Date.now()}.jpg`;
+    const up = await sb.storage.from("photos").upload(path, jpg, { contentType: "image/jpeg", cacheControl: "31536000" });
+    if (up.error) throw up.error;
+    d.ai_bg = { url: sb.storage.from("photos").getPublicUrl(path).data.publicUrl, at: new Date().toISOString() };
+    await persistPlan();
+    toast(t("rpm_ai_done"));
+    openRoutePoster(i);
+  } catch (e) { toast(e.message || String(e)); }
+  finally { btn.classList.remove("busy"); btn.disabled = false; rpmAiBtn(); }
+}
 </script>
 
 </body>
