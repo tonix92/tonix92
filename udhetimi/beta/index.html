@@ -10237,10 +10237,10 @@ const RL_STYLE = {
     { id: "fade", type: "background", paint: { "background-color": "#F2EEE6", "background-opacity": .35 } },
     { id: "pname", type: "symbol", source: "o", "source-layer": "place", minzoom: 11, filter: ["in", ["get", "class"], ["literal", ["suburb", "quarter", "neighbourhood"]]],
       layout: { "text-field": ["upcase", ["coalesce", ["get", "name:latin"], ["get", "name"]]], "text-font": ["Noto Sans Regular"], "text-size": 13, "text-letter-spacing": .18, "text-max-width": 7, "text-padding": 12 },
-      paint: { "text-color": "#958C7F", "text-opacity": .55, "text-halo-color": "#F2EEE6", "text-halo-width": 1.6 } },
+      paint: { "text-color": "#958C7F", "text-opacity": .35, "text-halo-color": "#F2EEE6", "text-halo-width": 1.6 } },
     { id: "parkname", type: "symbol", source: "o", "source-layer": "park", minzoom: 13, filter: ["has", "name"],
       layout: { "text-field": ["upcase", ["coalesce", ["get", "name:latin"], ["get", "name"]]], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-letter-spacing": .1, "text-max-width": 7, "text-padding": 16 },
-      paint: { "text-color": "#5F8B47", "text-opacity": .6, "text-halo-color": "rgba(242,238,230,.85)", "text-halo-width": 1.4 } },
+      paint: { "text-color": "#5F8B47", "text-opacity": .4, "text-halo-color": "rgba(242,238,230,.85)", "text-halo-width": 1.4 } },
     { id: "roadname", type: "symbol", source: "o", "source-layer": "transportation_name", minzoom: 15, filter: ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary"]]],
       layout: { "symbol-placement": "line", "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]], "text-font": ["Noto Sans Regular"], "text-size": 11, "symbol-spacing": 380, "text-padding": 24 },
       paint: { "text-color": "#A1988A", "text-halo-color": "#FFFFFF", "text-halo-width": 1.4 } }
@@ -10418,10 +10418,9 @@ async function rlPlaceCuts(m, ml, st, P, boxes, B, cq) {
     const p = P[k];
     for (const sc of [1, .78, .6, .46]) {
       let cw = 22 * cq * sc, ch = cw * c.h / c.w; if (ch > 23 * cq * sc) { ch = 23 * cq * sc; cw = ch * c.w / c.h; }
-      const cand = [];
-      for (const dx of [0, -7, 7, -13, 13]) { cand.push([p.x + dx * cq, p.y - 3.4 * cq - ch / 2]); }
-      for (const dx of [0, -7, 7]) cand.push([p.x + dx * cq, p.y + 3.4 * cq + ch / 2]);
-      cand.push([p.x - 3.6 * cq - cw / 2, p.y], [p.x + 3.6 * cq + cw / 2, p.y]);
+      // Më parë menjëherë anash pikës, pastaj sipër/poshtë saj
+      const cand = [[p.x - 3.8 * cq - cw / 2, p.y], [p.x + 3.8 * cq + cw / 2, p.y], [p.x - 3.8 * cq - cw / 2, p.y - ch / 3], [p.x + 3.8 * cq + cw / 2, p.y - ch / 3], [p.x - 3.8 * cq - cw / 2, p.y + ch / 3], [p.x + 3.8 * cq + cw / 2, p.y + ch / 3]];
+      for (const dx of [0, -6, 6]) cand.push([p.x + dx * cq, p.y - 3.4 * cq - ch / 2], [p.x + dx * cq, p.y + 3.4 * cq + ch / 2]);
       const ok = cand.find(([X, Y]) => !hit({ x0: X - cw / 2, x1: X + cw / 2, y0: Y - ch / 2, y1: Y + ch / 2 }));
       if (!ok) continue;
       const [X, Y] = ok; boxes.push({ x0: X - cw / 2, x1: X + cw / 2, y0: Y - ch / 2, y1: Y + ch / 2 });
