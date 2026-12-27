@@ -10050,7 +10050,7 @@ const RPM_STYLE_OVER = { version: 8, glyphs: RPM_STYLE.glyphs, sources: { o: RPM
 function rpmAiBtn() {
   const b = document.getElementById("rpmAi"); if (!b) return;
   const d = plan?.days?.[RPM.cur ?? 0], has = !!(d?.ai_bg?.url);
-  b.style.display = RPM.feed || RPM.light ? "none" : "";
+  b.style.display = "none"; // Pamja realiste me AI: e çaktivizuar (pa Gemini)
   document.getElementById("rpmAiT").textContent = t(has ? "rpm_ai_off" : "rpm_ai");
   b.title = t(has ? "rpm_ai_off" : "rpm_ai"); b.setAttribute("aria-label", b.title);
 }
