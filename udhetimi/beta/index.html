@@ -454,7 +454,7 @@
     /* emrat e vjetër që përdoren nëpër kod */
     --bg:var(--cream);--txt:var(--text);--acc:var(--navy);--acc2:#E6EEF5;--sea:var(--navy);--sea2:var(--navy-2);--ink:var(--navy);
     --plaster:var(--surface);--sand:var(--cream);--brass:var(--terra);--brass2:var(--sun);--lemon:var(--sun);--warm:var(--terra);
-    --hdr-h:56px;--tab-h:62px;color-scheme:light}
+    --hdr-h:56px;--tab-h:62px;color-scheme:only light}
   html[data-theme=dark]{
     --navy:#F5EFE8;--brandnavy:#F5EFE8;--navy-2:#E3D5C2;--navy-d:#0F0E0E;--cream:#0F0E0E;--terra:#C9B49A;--terra-d:#E3D2BC;--sun:#C2A47F;--sun-ink:#FFFFFF;--olive:#AFBF78;--text:#F2ECE6;
     --surface:#1C1A19;--surface-2:#232120;--surface-3:#2D2A28;--line:#3A3532;--line-2:#4A4440;--mut:#A89C92;
@@ -10107,7 +10107,7 @@ async function rpmAiToggle() {
 
 <!-- Posteri "Infografikë": hartë e çelët pa sfond satelitor, karta me foto, kohët e ecjes; falas (OpenStreetMap + Wikipedia) -->
 <style>
-  .rpmcard.lt{background:#F2EEE6;color:#1d1a17}
+  .rpmcard.lt{background:#F2EEE6;color:#1d1a17;color-scheme:only light}
   .rpmcard.lt:after{display:none}
   .rpmcard.lt .rpmpan{display:none}
   .rpmcard:not(.lt) .vx{display:none}
@@ -10333,7 +10333,7 @@ function rlCutout(url) {
     x.drawImage(im, 0, 0, w, h);
     let D; try { D = x.getImageData(0, 0, w, h); } catch { return null; }
     const d = D.data, N = w * h, sky = new Uint8Array(N), seen = new Uint8Array(N), q = new Int32Array(N);
-    const skyish = i => { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], l = (r + g + b) / 3; return (b >= r - 8 && b >= g - 14 && l > 105) || (l > 200 && Math.max(r, g, b) - Math.min(r, g, b) < 40); };
+    const skyish = i => { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], l = (r + g + b) / 3; return (b >= r - 8 && b >= g - 14 && l > 105) || (b > 95 && b > r + 22 && b >= g) || (l > 200 && Math.max(r, g, b) - Math.min(r, g, b) < 40); };
     let qh = 0, qt = 0;
     const seed = i => { if (!seen[i] && skyish(i)) { seen[i] = 1; sky[i] = 1; q[qt++] = i; } };
     for (let X = 0; X < w; X++) seed(X);
