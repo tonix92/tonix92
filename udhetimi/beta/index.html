@@ -9641,7 +9641,7 @@ function openRoutePoster(start, opts = {}) {
   document.documentElement.classList.add("rpmopen");
   rail.scrollLeft = start * rail.clientWidth;
   rpmDot(start);
-  rpmPhotos(rail); if (RPM.light) rlPhotos(rail);
+  rpmPhotos(rail); RPM.photoP = RPM.light ? rlPhotos(rail) : null;
   RPM.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; RPM.maps.forEach((m, k) => { if (m && Math.abs(k - i) > 1) { m.remove(); RPM.maps[k] = null; } }); rpmMapFor(i); rpmDot(i); rpmMapFor(i + 1); rpmMapFor(i - 1); } }), { root: rail, threshold: .55 });
   rail.querySelectorAll(".rpmslide").forEach(s => RPM.io.observe(s));
   requestAnimationFrame(() => { rail.scrollLeft = start * rail.clientWidth; rpmMapFor(start); });
@@ -9865,7 +9865,7 @@ function rpmCover(x, im, X, Y, w, h) {
 }
 async function rpmRender(i) {
   const card = document.querySelector(`.rpmslide[data-i="${i}"] .rpmcard`); if (!card) throw new Error("no card");
-  if (card.classList.contains("lt")) return rpmRenderLight(card, i);
+  if (card.classList.contains("lt")) return card._snap || rpmRenderLight(card, i);
   const R = card.getBoundingClientRect(), s = 1080 / R.width, CW = 1080, CH = Math.round(R.height * s);
   try { await Promise.all([document.fonts.load(`40px Anton`), document.fonts.load(`600 20px Figtree`), document.fonts.load(`40px "Young Serif"`)]); } catch {}
   const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
@@ -10153,6 +10153,7 @@ async function rpmAiToggle() {
   .vxpin span{margin-left:1cqw;padding:1cqw 1.8cqw;border-radius:1.4cqw;background:#FFFDF9;border:.3cqw solid #D9CFBF;font:400 2.9cqw/1.05 Anton,Impact,"Arial Narrow",sans-serif;color:#1d1a17;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .4cqw 1cqw rgba(60,40,20,.15);box-sizing:border-box}
   .vxpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.8cqw),-50%)}
   .vxpin.l span{margin:0 1cqw 0 0}
+  .vxsnap{position:absolute;inset:0;width:100%;height:100%;z-index:900;display:block;pointer-events:none}
   .vxcut{transform:translate(-50%,-50%);background:center/100% 100% no-repeat;filter:drop-shadow(0 .6cqw .8cqw rgba(60,40,20,.35));pointer-events:none}
   .vxwk{display:flex;align-items:center;gap:.8cqw;width:max-content;transform:translate(-50%,-50%);background:#FFFDF9;border:.3cqw solid #D9CFBF;border-radius:99px;padding:.8cqw 1.8cqw .8cqw 1.4cqw;color:#1d1a17;box-shadow:0 .4cqw 1cqw rgba(60,40,20,.15);pointer-events:none}
   .vxwk svg{width:3cqw;height:3cqw;flex:none}
@@ -10323,7 +10324,17 @@ function rpmMapLight(i, el, ml) {
       break;
     }
   }
-  rlPlaceCuts(m, ml, st, P, boxes, B, cq);
+  rlSnap(m, card, i, rlPlaceCuts(m, ml, st, P, boxes, B, cq));
+}
+// Kur gjithçka është gati, posteri shfaqet si foto: shfletuesit me "dark mode" të detyruar nuk ia ndryshojnë ngjyrat, dhe fotoja është e njëjtë me atë që ruhet
+async function rlSnap(m, card, i, cutP) {
+  await new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; m.once("idle", f); setTimeout(f, 12000); });
+  try { await cutP; } catch {} try { await RPM.photoP; } catch {}
+  await new Promise(r => setTimeout(r, 300));
+  if (!card.isConnected || RPM.maps[i] !== m) return;
+  const blob = await rpmRenderLight(card, i).catch(() => null); if (!blob || !card.isConnected || RPM.maps[i] !== m) return;
+  card.querySelector(".vxsnap")?.remove();
+  const im = new Image(); im.className = "vxsnap"; im.alt = ""; im.src = URL.createObjectURL(blob); card.appendChild(im); card._snap = blob;
 }
 // ---- Monumentet mbi hartë: foto nga Wikipedia, qielli hiqet automatikisht (falas, në telefon) ----
 const RL_CUT = new Map();
