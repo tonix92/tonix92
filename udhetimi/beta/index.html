@@ -9551,7 +9551,7 @@ async function stuNow(id) {
   .rpmbtn:active{box-shadow:0 1px 0 #000}
 </style>
 <div id="rpm" role="dialog" aria-modal="true" aria-labelledby="rpmT">
-  <div class="rpmtop"><b id="rpmT"></b><button type="button" class="rpmact" id="rpmShare" onclick="rpmExport('share')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span id="rpmShareT"></span></button><button type="button" class="rpmact" id="rpmAi" onclick="rpmAiToggle()"><span aria-hidden="true">✨</span><span id="rpmAiT"></span></button><button type="button" id="rpmSave" onclick="rpmExport('save')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button><button type="button" onclick="closeRoutePoster()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rpmtop"><b id="rpmT"></b><button type="button" class="rpmact" id="rpmShare" onclick="rpmExport('share')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span id="rpmShareT"></span></button><button type="button" class="rpmact" id="rpmSty" onclick="rlStyToggle()"><span id="rpmStyI" aria-hidden="true"></span><span id="rpmStyT"></span></button><button type="button" class="rpmact" id="rpmAi" onclick="rpmAiToggle()"><span aria-hidden="true">✨</span><span id="rpmAiT"></span></button><button type="button" id="rpmSave" onclick="rpmExport('save')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button><button type="button" onclick="closeRoutePoster()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="rpmrail" id="rpmRail"></div>
   <div class="rpmdots" id="rpmDots"></div>
 </div>
@@ -9611,6 +9611,7 @@ function rpmStats(d) {
 function openRoutePoster(start, opts = {}) {
   if (!plan?.days?.length) return;
   RPM.feed = !!opts.feed; document.getElementById("rpm").classList.toggle("feed", RPM.feed);
+  RPM.light = typeof rlLight === "function" && rlLight(); if (window.rlStyBtn) rlStyBtn();
   start = Math.max(0, Math.min(start | 0, plan.days.length - 1));
   rpmClear();
   document.getElementById("rpmT").textContent = plan.title || plan.city?.name || "";
@@ -9624,8 +9625,8 @@ function openRoutePoster(start, opts = {}) {
     const [ac, ink] = RPM_AC[i % RPM_AC.length], st = rpmStops(d).slice(0, RPM.feed ? 4 : 6), T = rpmTitle(d.theme || plan.city?.name || ""), S = rpmStats(d);
     const tfs = Math.max(6.2, Math.min(11.5, 64 / Math.max(T.n || 6, 5.5), T.len > 26 ? 8 : 99));
     const sub = rpmNoEmo(d.area || "") || (d.date ? fmtDayDate(d.date) : "");
-    return `<section class="rpmslide" data-i="${i}"><div class="rpmcard" style="--ac:${ac};--ink:${ink}">
-      ${d.ai_bg?.url && !RPM.feed ? `<img class="rpmai" crossorigin="anonymous" alt="" src="${esc(d.ai_bg.url)}">` : ""}<div class="rpmmap${d.ai_bg?.url && !RPM.feed ? " over" : ""}" id="rpmMap${i}"></div>
+    return `<section class="rpmslide" data-i="${i}"><div class="rpmcard${RPM.light ? " lt" : ""}" style="--ac:${ac};--ink:${ink}">
+      ${RPM.light ? rlOverlay(d, i, rpmStops(d).slice(0, 6)) : ""}${d.ai_bg?.url && !RPM.feed && !RPM.light ? `<img class="rpmai" crossorigin="anonymous" alt="" src="${esc(d.ai_bg.url)}">` : ""}<div class="rpmmap${d.ai_bg?.url && !RPM.feed && !RPM.light ? " over" : ""}" id="rpmMap${i}"></div>
       <div class="rpmpan">
         <div class="rpmbadge">${esc(t("day"))} ${d.day || i + 1}</div>
         <h3 class="rpmtt" style="--tfs:${tfs.toFixed(2)}cqw">${T.html}</h3>
@@ -9638,7 +9639,7 @@ function openRoutePoster(start, opts = {}) {
   document.documentElement.classList.add("rpmopen");
   rail.scrollLeft = start * rail.clientWidth;
   rpmDot(start);
-  rpmPhotos(rail);
+  rpmPhotos(rail); if (RPM.light) rlPhotos(rail);
   RPM.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; RPM.maps.forEach((m, k) => { if (m && Math.abs(k - i) > 1) { m.remove(); RPM.maps[k] = null; } }); rpmMapFor(i); rpmDot(i); rpmMapFor(i + 1); rpmMapFor(i - 1); } }), { root: rail, threshold: .55 });
   rail.querySelectorAll(".rpmslide").forEach(s => RPM.io.observe(s));
   requestAnimationFrame(() => { rail.scrollLeft = start * rail.clientWidth; rpmMapFor(start); });
@@ -9698,6 +9699,7 @@ function rpmMapFor(i) {
   rpmGL().then(ml => { if (RPM.maps[i] === tok && el.isConnected) rpmMapGL(i, el, ml); }).catch(() => { if (RPM.maps[i] === tok && el.isConnected) rpmMapLeaf(i, el); });
 }
 function rpmMapGL(i, el, ml) {
+  if (RPM.light && el.parentElement?.classList.contains("lt")) return rpmMapLight(i, el, ml);
   const d = plan.days[i], st = rpmStops(d).slice(0, RPM.feed ? 4 : 6), [ac] = RPM_AC[i % RPM_AC.length];
   const W = el.clientWidth, H = el.clientHeight, panR = W * .455, cq = W / 100;
   const c0 = st[0] ? [st[0].lon, st[0].lat] : plan.city ? [plan.city.lon, plan.city.lat] : [0, 0];
@@ -9861,6 +9863,7 @@ function rpmCover(x, im, X, Y, w, h) {
 }
 async function rpmRender(i) {
   const card = document.querySelector(`.rpmslide[data-i="${i}"] .rpmcard`); if (!card) throw new Error("no card");
+  if (card.classList.contains("lt")) return rpmRenderLight(card, i);
   const R = card.getBoundingClientRect(), s = 1080 / R.width, CW = 1080, CH = Math.round(R.height * s);
   try { await Promise.all([document.fonts.load(`40px Anton`), document.fonts.load(`600 20px Figtree`), document.fonts.load(`40px "Young Serif"`)]); } catch {}
   const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
@@ -10045,7 +10048,7 @@ const RPM_STYLE_OVER = { version: 8, glyphs: RPM_STYLE.glyphs, sources: { o: RPM
 function rpmAiBtn() {
   const b = document.getElementById("rpmAi"); if (!b) return;
   const d = plan?.days?.[RPM.cur ?? 0], has = !!(d?.ai_bg?.url);
-  b.style.display = RPM.feed ? "none" : "";
+  b.style.display = RPM.feed || RPM.light ? "none" : "";
   document.getElementById("rpmAiT").textContent = t(has ? "rpm_ai_off" : "rpm_ai");
   b.title = t(has ? "rpm_ai_off" : "rpm_ai"); b.setAttribute("aria-label", b.title);
 }
@@ -10099,6 +10102,280 @@ async function rpmAiToggle() {
     openRoutePoster(i);
   } catch (e) { toast(e.message || String(e)); }
   finally { btn.classList.remove("busy"); btn.disabled = false; rpmAiBtn(); }
+}
+</script>
+
+<!-- Posteri "Infografikë": hartë e çelët pa sfond satelitor, karta me foto, kohët e ecjes; falas (OpenStreetMap + Wikipedia) -->
+<style>
+  .rpmcard.lt{background:#F2EEE6;color:#1d1a17}
+  .rpmcard.lt:after{display:none}
+  .rpmcard.lt .rpmpan{display:none}
+  .rpmcard:not(.lt) .vx{display:none}
+  .rpmcard.lt .rpmmap{background:#F2EEE6}
+  .rpmcard.lt .rpmmap .leaflet-tile-pane{filter:none}
+  .vx{position:absolute;z-index:500;box-sizing:border-box}
+  .vxhead{left:3.4cqw;top:3.6cqw;width:54cqw;display:flex;flex-direction:column;align-items:flex-start}
+  .vxcity{margin:0;max-width:100%;font:400 var(--cfs,13cqw)/1 "Young Serif",Georgia,serif;color:#B5172A;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vxday{margin-top:.6cqw;font:400 8cqw/1.05 Anton,Impact,"Arial Narrow",sans-serif;color:#141210;text-transform:uppercase;white-space:nowrap}
+  .vxpill{margin-top:2cqw;max-width:100%;display:flex;align-items:center;gap:1.4cqw;padding:1.2cqw 3cqw 1.2cqw 2.4cqw;border:.4cqw solid #B5172A;border-radius:99px;background:#FFFDF9;color:#B5172A;box-sizing:border-box}
+  .vxpill svg{width:3.4cqw;height:3.4cqw;flex:none}
+  .vxpill span{min-width:0;font:400 3cqw/1.15 Anton,Impact,"Arial Narrow",sans-serif;color:#1d1a17;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vxcol{right:2.6cqw;top:3cqw;bottom:17.6cqw;width:39cqw;display:flex;flex-direction:column;gap:1.5cqw}
+  .vxc{flex:1 1 0;min-height:0;max-height:30cqw;display:flex;gap:1.8cqw;background:#FFFDF9;border:.3cqw solid #E6DCCB;border-radius:2.4cqw;padding:1.1cqw;box-shadow:0 .6cqw 1.6cqw rgba(60,40,20,.12);overflow:hidden;box-sizing:border-box}
+  .vxph{position:relative;flex:none;width:15cqw;border-radius:1.6cqw;background:#D9D2C6 center/cover no-repeat}
+  .vxph b{position:absolute;left:.8cqw;top:.8cqw;width:5.2cqw;height:5.2cqw;border-radius:50%;background:#B5172A;color:#fff;border:.4cqw solid #fff;display:grid;place-items:center;font:400 3.1cqw/1 Anton,Impact,sans-serif;box-sizing:border-box}
+  .vxx{min-width:0;flex:1;display:flex;flex-direction:column;gap:.8cqw;padding-top:.5cqw}
+  .vxc h4{margin:0;font:400 3.2cqw/1.08 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;color:#1d1a17;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+  .vxt{display:flex;align-items:center;gap:.8cqw;color:#B5172A}
+  .vxt svg{width:2.9cqw;height:2.9cqw;flex:none}
+  .vxt span{font:400 2.7cqw/1.1 Anton,Impact,sans-serif;white-space:nowrap}
+  .vxc p{margin:0;font:600 2.25cqw/1.25 Figtree,sans-serif;color:#4a443d;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .vxcol.n6 .vxc p{-webkit-line-clamp:3}
+  .vxtips{left:2.6cqw;bottom:17.6cqw;width:55cqw;background:#FFFDF9;border:.3cqw solid #E6DCCB;border-radius:2.4cqw;padding:1.6cqw 2.2cqw;box-shadow:0 .6cqw 1.6cqw rgba(60,40,20,.12);display:flex;flex-direction:column;align-items:flex-start;gap:.9cqw}
+  .vxtips h5{margin:0;background:#B5172A;color:#fff;font:400 2.5cqw/1 Anton,Impact,sans-serif;padding:.9cqw 2.2cqw;border-radius:99px;text-transform:uppercase}
+  .vxtips p{margin:0;font:600 2.3cqw/1.25 Figtree,sans-serif;color:#3b352f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vxbar{left:2.6cqw;right:2.6cqw;bottom:2.6cqw;height:12.5cqw;display:grid;grid-template-columns:1fr 39cqw;gap:2cqw}
+  .vxstats{background:#FFFDF9;border:.3cqw solid #E6DCCB;border-radius:2.4cqw;display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;align-items:center;padding:0 1.8cqw;box-shadow:0 .6cqw 1.6cqw rgba(60,40,20,.12);min-width:0}
+  .vxstat{display:flex;align-items:center;gap:1.3cqw;min-width:0}
+  .vxstat svg{width:5.2cqw;height:5.2cqw;flex:none;color:#1d1a17}
+  .vxstat div{min-width:0;display:flex;flex-direction:column;gap:.6cqw}
+  .vxstat small{font:700 1.75cqw/1.15 Figtree,sans-serif;color:#6b645b;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vxstat b{font:400 3.5cqw/1 Anton,Impact,sans-serif;color:#B5172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vxcta{background:#B5172A;color:#fff;border-radius:2.4cqw;display:flex;align-items:center;gap:1.6cqw;padding:0 2cqw;box-shadow:0 .6cqw 1.6cqw rgba(120,10,20,.3);min-width:0}
+  .vxcta span{font:400 4.4cqw/1 "Young Serif",Georgia,serif;flex:none}
+  .vxcta small{flex:1;min-width:0;font:400 2.3cqw/1.15 Anton,Impact,sans-serif;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .vxcta svg{width:4.2cqw;height:4.2cqw;flex:none}
+  .vxattr{right:2.6cqw;bottom:15.5cqw;font:500 1.45cqw/1 Figtree,sans-serif;color:rgba(40,30,20,.5);white-space:nowrap}
+  .vxpin{display:flex;align-items:center;width:max-content;transform:translate(-2.8cqw,-50%);pointer-events:none}
+  .vxpin b{flex:none;width:5.6cqw;height:5.6cqw;border-radius:50%;background:#B5172A;color:#fff;border:.45cqw solid #fff;display:grid;place-items:center;font:400 3.2cqw/1 Anton,Impact,sans-serif;box-sizing:border-box;box-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.3)}
+  .vxpin span{margin-left:1cqw;padding:1cqw 1.8cqw;border-radius:1.4cqw;background:#FFFDF9;border:.3cqw solid #D9CFBF;font:400 2.9cqw/1.05 Anton,Impact,"Arial Narrow",sans-serif;color:#1d1a17;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .4cqw 1cqw rgba(60,40,20,.15);box-sizing:border-box}
+  .vxpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.8cqw),-50%)}
+  .vxpin.l span{margin:0 1cqw 0 0}
+  .vxwk{display:flex;align-items:center;gap:.8cqw;width:max-content;transform:translate(-50%,-50%);background:#FFFDF9;border:.3cqw solid #D9CFBF;border-radius:99px;padding:.8cqw 1.8cqw .8cqw 1.4cqw;color:#1d1a17;box-shadow:0 .4cqw 1cqw rgba(60,40,20,.15);pointer-events:none}
+  .vxwk svg{width:3cqw;height:3cqw;flex:none}
+  .vxwk span{font:400 2.6cqw/1 Anton,Impact,sans-serif;white-space:nowrap}
+</style>
+<script>
+(function () {
+  const TR = {
+    sq: ["Ditë", "Natë", "Këshilla", "Nisu rreth", "Ruaje për udhëtimin tënd", "Koha e ecjes", "Me transport", "Me makinë"],
+    en: ["Day", "Night", "Quick tips", "Best time to start", "Save this for your trip", "Total walking time", "By transit", "By car"],
+    de: ["Tag", "Nacht", "Tipps", "Beste Startzeit", "Speichern für deine Reise", "Gehzeit gesamt", "Mit ÖPNV", "Mit dem Auto"],
+    it: ["Giorno", "Notte", "Consigli", "Ora ideale per partire", "Salvalo per il tuo viaggio", "Tempo a piedi", "Coi mezzi", "In auto"],
+    es: ["Día", "Noche", "Consejos", "Mejor hora para salir", "Guárdalo para tu viaje", "Tiempo a pie", "En transporte", "En coche"],
+    fr: ["Jour", "Nuit", "Conseils", "Heure idéale de départ", "Garde-le pour ton voyage", "Temps de marche", "En transports", "En voiture"],
+    uk: ["День", "Ніч", "Поради", "Найкращий час старту", "Збережи для подорожі", "Час пішки", "Транспортом", "Авто"],
+    pl: ["Dzień", "Noc", "Wskazówki", "Najlepsza pora startu", "Zapisz na podróż", "Czas marszu", "Komunikacją", "Autem"],
+    hr: ["Dan", "Noć", "Savjeti", "Najbolje vrijeme polaska", "Spremi za putovanje", "Vrijeme hoda", "Javnim prijevozom", "Autom"]
+  };
+  const K = ["rpm_sty_day", "rpm_sty_night", "rpm_tips", "rpm_start", "rpm_keep", "rpm_twalk", "rpm_ttransit", "rpm_tdrive"];
+  Object.entries(TR).forEach(([l, a]) => I18N[l] && Object.assign(I18N[l], Object.fromEntries(K.map((k, n) => [k, a[n]]))));
+})();
+const RL_RED = "#B5172A";
+const RL_SVG = {
+  walk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.8" fill="currentColor" stroke="none"/><path d="M12 7.5l-2.5 5 3 2.2-.8 5.8M12 7.5l3 2.8 3 .8M12.5 14.7l3 2 1.2 4.3M9.5 12.5l-2.8 1"/></svg>`,
+  tram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="13" rx="3"/><path d="M5 12h14M9 21l1.5-3M15 21l-1.5-3M9 2h6"/><circle cx="9" cy="15" r=".8" fill="currentColor"/><circle cx="15" cy="15" r=".8" fill="currentColor"/></svg>`,
+  car: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V12l2-5h12l2 5v4zM4 16v3M20 16v3M4 12h16"/><circle cx="8" cy="14" r=".8" fill="currentColor"/><circle cx="16" cy="14" r=".8" fill="currentColor"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  swap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>`,
+  mark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>`
+};
+function rlDur(m) { m = +m || 0; if (!m) return ""; if (m < 60) return `${m} min`; const h = m / 60; return `${(Math.round(h * 2) / 2).toString().replace(".", ",").replace(/,0$/, "")} h`; }
+function rlLight() { return !RPM.feed && (() => { try { return localStorage.getItem("rpm_sty") !== "night"; } catch { return true; } })(); }
+function rlStyToggle() { try { localStorage.setItem("rpm_sty", RPM.light ? "night" : "day"); } catch {} openRoutePoster(RPM.cur ?? 0, { feed: RPM.feed }); }
+function rlStyBtn() {
+  const b = document.getElementById("rpmSty"); if (!b) return;
+  b.style.display = RPM.feed ? "none" : "";
+  document.getElementById("rpmStyI").textContent = RPM.light ? "🌙" : "☀️";
+  document.getElementById("rpmStyT").textContent = t(RPM.light ? "rpm_sty_night" : "rpm_sty_day");
+}
+// Pjesa e poshtme e kartës (HTML), për çdo ditë
+function rlOverlay(d, i, st) {
+  const S = rpmStats(d), tr = plan.request?.transport || "kembe";
+  const city = String(plan.city?.name || plan.title || "").trim();
+  const cfs = Math.min(13, 54 / Math.max(city.length * .74, 1));
+  const theme = rpmNoEmo(d.theme || d.area || "");
+  const first = (d.stops || []).find(s => s.start);
+  const tips = (plan.tips || []).map(x => String(x || "").trim()).filter(Boolean).slice(0, 2);
+  const icon = tr === "vetura" ? RL_SVG.car : tr === "publik" ? RL_SVG.tram : RL_SVG.walk;
+  const lab = tr === "vetura" ? t("rpm_tdrive") : tr === "publik" ? t("rpm_ttransit") : t("rpm_twalk");
+  return `
+    <div class="vx vxhead"><h3 class="vxcity" style="--cfs:${cfs.toFixed(2)}cqw">${esc(city)}</h3><div class="vxday">${esc(t("day"))} ${d.day || i + 1}</div>${theme ? `<div class="vxpill">${RL_SVG.swap}<span>${esc(theme)}</span></div>` : ""}</div>
+    <div class="vx vxcol${st.length >= 6 ? " n6" : ""}">${st.map((s, k) => `<div class="vxc"><div class="vxph"${s.wiki ? ` data-ph="${esc(s.wiki)}"` : ""}><b>${k + 1}</b></div><div class="vxx"><h4>${esc(s.name || "")}</h4>${s.start || s.duration_min ? `<div class="vxt">${RL_SVG.clock}<span>${esc([s.start, rlDur(s.duration_min)].filter(Boolean).join(" · "))}</span></div>` : ""}${s.note ? `<p>${esc(s.note)}</p>` : ""}</div></div>`).join("")}</div>
+    ${tips.length ? `<div class="vx vxtips"><h5>${esc(t("rpm_tips"))}</h5>${tips.map(x => `<p>• ${esc(x)}</p>`).join("")}</div>` : ""}
+    <div class="vx vxattr">© OpenFreeMap © OpenStreetMap</div>
+    <div class="vx vxbar"><div class="vxstats"><div class="vxstat">${icon}<div><small>${esc(lab)}</small><b>~${esc(S.big)}</b></div></div><div class="vxstat">${RL_SVG.clock}<div><small>${esc(t("rpm_start"))}</small><b>${esc(first?.start || "—")}</b></div></div></div>
+      <div class="vxcta"><span>Viaro</span><small>${esc(t("rpm_keep"))}</small>${RL_SVG.mark}</div></div>`;
+}
+async function rlPhotos(root) {
+  const els = [...root.querySelectorAll(".vxph[data-ph]")]; if (!els.length || !navigator.onLine) return;
+  const got = await wikiThumbs([...new Set(els.map(e => e.dataset.ph))], 320).catch(() => ({}));
+  els.forEach(e => { const u = got[e.dataset.ph]; if (u) e.style.backgroundImage = `url('${String(u).replace(/'/g, "%27")}')`; });
+}
+const RL_STYLE = {
+  version: 8,
+  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  sources: { o: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
+  layers: [
+    { id: "bg", type: "background", paint: { "background-color": "#F2EEE6" } },
+    { id: "lc", type: "fill", source: "o", "source-layer": "landcover", filter: ["in", ["get", "class"], ["literal", ["wood", "grass", "farmland"]]], paint: { "fill-color": "#DDE8C9", "fill-opacity": .8 } },
+    { id: "park", type: "fill", source: "o", "source-layer": "park", paint: { "fill-color": "#CFE2B4" } },
+    { id: "lu", type: "fill", source: "o", "source-layer": "landuse", filter: ["in", ["get", "class"], ["literal", ["grass", "cemetery", "pitch", "garden", "park", "playground"]]], paint: { "fill-color": "#D5E6BD" } },
+    { id: "water", type: "fill", source: "o", "source-layer": "water", paint: { "fill-color": "#AFCFEA" } },
+    { id: "ww", type: "line", source: "o", "source-layer": "waterway", paint: { "line-color": "#AFCFEA", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 17, 5] } },
+    { id: "bld", type: "fill", source: "o", "source-layer": "building", minzoom: 14, paint: { "fill-color": "#E7E0D4", "fill-outline-color": "#DED5C6" } },
+    { id: "rcase", type: "line", source: "o", "source-layer": "transportation", filter: ["!", ["in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "track", "path"]]]], layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#E0D7C7", "line-width": ["interpolate", ["linear"], ["zoom"], 12, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 3.5, ["secondary", "tertiary"], 2.4, 1.2], 17, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 20, ["secondary", "tertiary"], 15, 9]] } },
+    { id: "road", type: "line", source: "o", "source-layer": "transportation", filter: ["!", ["in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "track", "path"]]]], layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#FFFFFF", "line-width": ["interpolate", ["linear"], ["zoom"], 12, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 2.2, ["secondary", "tertiary"], 1.4, .6], 17, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 16, ["secondary", "tertiary"], 12, 6.5]] } },
+    { id: "rail", type: "line", source: "o", "source-layer": "transportation", filter: ["==", ["get", "class"], "rail"], paint: { "line-color": "#D3C9B8", "line-width": 1.2, "line-dasharray": [3, 2] } },
+    { id: "pname", type: "symbol", source: "o", "source-layer": "place", minzoom: 11, filter: ["in", ["get", "class"], ["literal", ["suburb", "quarter", "neighbourhood"]]],
+      layout: { "text-field": ["upcase", ["coalesce", ["get", "name:latin"], ["get", "name"]]], "text-font": ["Noto Sans Regular"], "text-size": 13, "text-letter-spacing": .18, "text-max-width": 7, "text-padding": 12 },
+      paint: { "text-color": "#958C7F", "text-halo-color": "#F2EEE6", "text-halo-width": 1.6 } },
+    { id: "parkname", type: "symbol", source: "o", "source-layer": "park", minzoom: 13, filter: ["has", "name"],
+      layout: { "text-field": ["upcase", ["coalesce", ["get", "name:latin"], ["get", "name"]]], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-letter-spacing": .1, "text-max-width": 7, "text-padding": 16 },
+      paint: { "text-color": "#5F8B47", "text-halo-color": "rgba(242,238,230,.85)", "text-halo-width": 1.4 } },
+    { id: "roadname", type: "symbol", source: "o", "source-layer": "transportation_name", minzoom: 15, filter: ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary"]]],
+      layout: { "symbol-placement": "line", "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]], "text-font": ["Noto Sans Regular"], "text-size": 11, "symbol-spacing": 380, "text-padding": 24 },
+      paint: { "text-color": "#A1988A", "text-halo-color": "#FFFFFF", "text-halo-width": 1.4 } }
+  ]
+};
+function rpmMapLight(i, el, ml) {
+  const d = plan.days[i], st = rpmStops(d).slice(0, 6);
+  const W = el.clientWidth, H = el.clientHeight, cq = W / 100, card = el.parentElement, R0 = el.getBoundingClientRect();
+  const rel = q => { if (!q) return null; const r = q.getBoundingClientRect(); return { l: r.left - R0.left, t: r.top - R0.top, r: r.right - R0.left, b: r.bottom - R0.top }; };
+  const head = rel(card.querySelector(".vxhead")), col = rel(card.querySelector(".vxcol")), low = rel(card.querySelector(".vxtips")) || rel(card.querySelector(".vxbar"));
+  const A = { x0: 2 * cq, x1: (col ? col.l : W * .58) - 1.5 * cq, y0: (head ? head.b : H * .25) + 2 * cq, y1: (low ? low.t : H * .85) - 1.5 * cq };
+  const c0 = st[0] ? [+st[0].lon, +st[0].lat] : plan.city ? [plan.city.lon, plan.city.lat] : [0, 0];
+  const m = new ml.Map({ container: el, style: RL_STYLE, center: c0, zoom: 14, pitch: 0, bearing: 0, interactive: false, attributionControl: false, preserveDrawingBuffer: true, fadeDuration: 0 });
+  RPM.maps[i] = m;
+  if (!st.length) return;
+  // Kamera: ndalesat zënë hapësirën e lirë mes titullit, kartave dhe shiritit poshtë
+  const LL = st.map(s => [+s.lon, +s.lat]);
+  if (st.length === 1) m.jumpTo({ center: LL[0], zoom: 16 });
+  else {
+    const b = new ml.LngLatBounds(); LL.forEach(p => b.extend(p)); m.jumpTo({ center: b.getCenter(), zoom: 15 });
+    for (let it = 0; it < 6; it++) {
+      const Q = LL.map(p => m.project(p)), xs = Q.map(q => q.x), ys = Q.map(q => q.y);
+      const T = { x0: A.x0 + 6 * cq, x1: A.x1 - 6 * cq, y0: A.y0 + 4 * cq, y1: A.y1 - 4 * cq };
+      const bw = Math.max(Math.max(...xs) - Math.min(...xs), 1), bh = Math.max(Math.max(...ys) - Math.min(...ys), 1);
+      const dz = Math.log2(Math.min((T.x1 - T.x0) / bw, (T.y1 - T.y0) / bh));
+      const mid = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2], tgt = [(T.x0 + T.x1) / 2, (T.y0 + T.y1) / 2];
+      const cp = m.project(m.getCenter());
+      m.jumpTo({ center: m.unproject([cp.x + mid[0] - tgt[0], cp.y + mid[1] - tgt[1]]), zoom: Math.min(16.5, m.getZoom() + dz * .9) });
+    }
+  }
+  if (st.length === 1) { const p = m.project(LL[0]), tgt = [(A.x0 + A.x1) / 2, (A.y0 + A.y1) / 2], cp = m.project(m.getCenter()); m.jumpTo({ center: m.unproject([cp.x + p.x - tgt[0], cp.y + p.y - tgt[1]]) }); }
+  // Rruga: vija e ndërprerë e kuqe mbi një shtresë të bardhë
+  const lines = new Map((d.route || []).map(r => [r.to, r.line]));
+  const lastIdx = (d.stops || []).indexOf(st[st.length - 1]), pts = []; let prev = null;
+  (d.stops || []).forEach((s, idx) => {
+    if (idx > lastIdx || s.lat == null || !Number.isFinite(+s.lat)) return;
+    if (prev) { const ln = lines.get(idx); (ln && ln.length > 1 ? ln : [[prev.lat, prev.lon], [s.lat, s.lon]]).forEach(p => pts.push([+p[1], +p[0]])); } else pts.push([+s.lon, +s.lat]);
+    prev = s;
+  });
+  m.on("load", () => {
+    if (pts.length < 2) return;
+    m.addSource("rt", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: pts } } });
+    m.addLayer({ id: "rtc", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#FFFFFF", "line-width": 9, "line-opacity": .85 } });
+    m.addLayer({ id: "rtd", type: "line", source: "rt", layout: { "line-join": "round" }, paint: { "line-color": RL_RED, "line-width": 4.5, "line-dasharray": [1.4, 1.1] } });
+  });
+  // Pikat me numër dhe emër në kuti; emri shkurtohet ose fshihet kur s'ka vend
+  const B = { x0: 1.5 * cq, x1: (col ? col.l : W) - 1 * cq, y0: (head ? head.b : 0) + .5 * cq, y1: (low ? low.t : H) - .5 * cq };
+  const P0 = LL.map(p => m.project(p)), boxes = [], lh = 6.4 * cq, off = P0.map(() => [0, 0]);
+  // Pikat shumë afër njëra-tjetrës shtyhen pak mënjanë, që numrat të mos mbivendosen
+  P0.forEach((p, k) => { for (const [ox, oy] of [[0, 0], [0, -6.6], [0, 6.6], [6.6, 0], [-6.6, 0], [4.8, -4.8], [-4.8, 4.8], [4.8, 4.8], [-4.8, -4.8]]) { const q = { x: p.x + ox * cq, y: p.y + oy * cq }; if (P0.slice(0, k).every((r, j) => Math.hypot(r.x + off[j][0] - q.x, r.y + off[j][1] - q.y) >= 6.3 * cq)) { off[k] = [ox * cq, oy * cq]; break; } } });
+  const P = P0.map((p, k) => ({ x: p.x + off[k][0], y: p.y + off[k][1] }));
+  const out = a => a.x0 < B.x0 || a.x1 > B.x1 || a.y0 < B.y0 || a.y1 > B.y1;
+  const hit = a => out(a) || boxes.some(q => a.x0 < q.x1 && a.x1 > q.x0 && a.y0 < q.y1 && a.y1 > q.y0);
+  P.forEach(p => boxes.push({ x0: p.x - 3 * cq, x1: p.x + 3 * cq, y0: p.y - 3 * cq, y1: p.y + 3 * cq }));
+  const cx = (B.x0 + B.x1) / 2;
+  st.forEach((s, k) => {
+    const p = P[k], need = Math.min(34, String(s.name || "").length * 1.75 + 5) * cq;
+    const mk = (left, w) => ({ s: left ? "l" : "", w, b: left ? { x0: p.x - 3.8 * cq - w, x1: p.x - 3 * cq, y0: p.y - lh / 2, y1: p.y + lh / 2 } : { x0: p.x + 3 * cq, x1: p.x + 3.8 * cq + w, y0: p.y - lh / 2, y1: p.y + lh / 2 } });
+    const roomR = B.x1 - (p.x + 4 * cq), roomL = (p.x - 4 * cq) - B.x0;
+    const cand = [mk(false, Math.min(need, roomR)), mk(true, Math.min(need, roomL))].filter(c => c.w >= 12 * cq)
+      .sort((a, b2) => (b2.w >= need) - (a.w >= need) || (p.x > cx ? (a.s ? -1 : 1) : (a.s ? 1 : -1)));
+    const ok = cand.find(c => !hit(c.b)); if (ok) boxes.push(ok.b);
+    const wrap = document.createElement("div"); wrap.style.cssText = `width:0;height:0;z-index:${10 + k}`;
+    wrap.innerHTML = `<div class="vxpin${ok && ok.s ? " l" : ""}"><b>${k + 1}</b>${ok ? `<span style="max-width:${Math.floor(ok.w)}px">${esc(s.name || "")}</span>` : ""}</div>`;
+    new ml.Marker({ element: wrap, anchor: "center", offset: off[k] }).setLngLat(LL[k]).addTo(m);
+  });
+  // Koha mes ndalesave ("🚶 12 min"), anash vijës
+  const tr = plan.request?.transport || "kembe", ic = tr === "vetura" ? RL_SVG.car : tr === "publik" ? RL_SVG.tram : RL_SVG.walk;
+  const idxs = st.map(s => (d.stops || []).indexOf(s));
+  for (let k = 1; k < st.length; k++) {
+    let mins = 0; for (let j = idxs[k - 1] + 1; j <= idxs[k]; j++) mins += +(d.stops[j]?.travel_min) || 0;
+    if (!mins) continue;
+    const a = P[k - 1], b = P[k], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    if (L < 9 * cq) continue;
+    const nx = -dy / L, ny = dx / L, txt = `${mins} min`, w = (txt.length * 1.6 + 6.5) * cq, h = 5 * cq;
+    for (const off of [6, -6, 10, -10, 14, -14]) {
+      const X = mx + nx * off * cq, Y = my + ny * off * cq, bx = { x0: X - w / 2, x1: X + w / 2, y0: Y - h / 2, y1: Y + h / 2 };
+      if (hit(bx)) continue;
+      boxes.push(bx);
+      const wrap = document.createElement("div"); wrap.style.cssText = "width:0;height:0;z-index:5";
+      wrap.innerHTML = `<div class="vxwk">${ic}<span>${esc(txt)}</span></div>`;
+      new ml.Marker({ element: wrap, anchor: "center" }).setLngLat(m.unproject([X, Y])).addTo(m);
+      break;
+    }
+  }
+}
+// ---- Foto 1080 px e posterit të çelët: vizatohet nga harta + elementet HTML të kartës ----
+async function rpmRenderLight(card, i) {
+  const R = card.getBoundingClientRect(), s = 1080 / R.width, CW = 1080, CH = Math.round(R.height * s);
+  try { await Promise.all([document.fonts.load(`40px Anton`), document.fonts.load(`600 20px Figtree`), document.fonts.load(`700 20px Figtree`), document.fonts.load(`40px "Young Serif"`)]); } catch {}
+  const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; const x = cv.getContext("2d");
+  x.fillStyle = "#F2EEE6"; x.fillRect(0, 0, CW, CH);
+  const m = RPM.maps[i];
+  if (m && m.getCanvas) {
+    const pr0 = m.getPixelRatio();
+    if (pr0 < s) { m.setPixelRatio(Math.min(s, 3)); await new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; m.once("idle", f); setTimeout(f, 5000); }); }
+    m.triggerRepaint(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try { x.drawImage(m.getCanvas(), 0, 0, CW, CH); } catch {}
+    if (pr0 < s) m.setPixelRatio(pr0);
+  }
+  const px = v => parseFloat(v) * s || 0;
+  const box = el => { const r = el.getBoundingClientRect(); return { X: (r.left - R.left) * s, Y: (r.top - R.top) * s, w: r.width * s, h: r.height * s }; };
+  const shadow = cs => { const m2 = /(rgba?\([^)]*\)|#[0-9a-f]+)\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/i.exec(cs.boxShadow || ""); if (!m2) return false; x.shadowColor = m2[1]; x.shadowOffsetX = px(m2[2]); x.shadowOffsetY = px(m2[3]); x.shadowBlur = px(m2[4]); return true; };
+  const vis = c => !/rgba\([^)]*,\s*0\)$/.test(c) && c !== "transparent";
+  const drawText = (el, cs, b) => {
+    const pl = px(cs.paddingLeft) + px(cs.borderLeftWidth), pr = px(cs.paddingRight) + px(cs.borderRightWidth), pt = px(cs.paddingTop) + px(cs.borderTopWidth), pb = px(cs.paddingBottom) + px(cs.borderBottomWidth);
+    const cw = b.w - pl - pr, ch = b.h - pt - pb, fs = px(cs.fontSize), lh = (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2) * s;
+    x.save(); x.font = `${cs.fontStyle === "italic" ? "italic " : ""}${cs.fontWeight} ${fs}px ${cs.fontFamily}`; x.fillStyle = cs.color; x.textBaseline = "middle";
+    try { x.letterSpacing = cs.letterSpacing === "normal" ? "0px" : `${px(cs.letterSpacing)}px`; } catch {}
+    let tx = el.textContent.replace(/\s+/g, " ").trim(); if (cs.textTransform === "uppercase") tx = tx.toUpperCase();
+    const nowrap = cs.whiteSpace === "nowrap", fit = w => x.measureText(w).width <= cw + 1;
+    const lines = []; if (nowrap) lines.push(tx); else { let cur = ""; for (const w of tx.split(" ")) { const t2 = cur ? cur + " " + w : w; if (fit(t2) || !cur) cur = t2; else { lines.push(cur); cur = w; } } if (cur) lines.push(cur); }
+    const max = Math.max(1, Math.min(parseInt(cs.webkitLineClamp) || 99, Math.floor((ch + 2) / lh) || 1));
+    let outL = lines.slice(0, max);
+    outL = outL.map((l, k) => { const cut = k === outL.length - 1 && lines.length > max; if (!cut && fit(l)) return l; let z = l; while (z.length > 1 && !fit(z + "…")) z = z.slice(0, -1); return z.replace(/\s+$/, "") + "…"; });
+    const center = cs.display === "grid" || cs.textAlign === "center", tot = outL.length * lh;
+    const y0 = center || cs.display === "flex" ? b.Y + pt + (ch - tot) / 2 : b.Y + pt;
+    x.textAlign = center ? "center" : "left";
+    outL.forEach((l, k) => x.fillText(l, center ? b.X + pl + cw / 2 : b.X + pl, y0 + lh * (k + .5) + fs * .04));
+    x.restore();
+  };
+  const els = [...card.querySelectorAll(".rpmmap .maplibregl-marker *, .vx, .vx *")];
+  const bgs = await Promise.all(els.map(e => { const u = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(e).backgroundImage || ""); return u ? rpmImg(u[1]) : null; }));
+  for (let k = 0; k < els.length; k++) {
+    const el = els[k];
+    if (el instanceof SVGElement && el.tagName.toLowerCase() !== "svg") continue;
+    if (!el.getClientRects().length) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
+    const b = box(el); if (b.w < .5 || b.h < .5) continue;
+    if (el.tagName.toLowerCase() === "svg") {
+      const c = el.cloneNode(true); c.setAttribute("width", b.w); c.setAttribute("height", b.h); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("color", cs.color);
+      const im = await rpmImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(c.outerHTML)); if (im) x.drawImage(im, b.X, b.Y, b.w, b.h); continue;
+    }
+    const rad = Math.min(cs.borderTopLeftRadius.endsWith("%") ? Math.min(b.w, b.h) * parseFloat(cs.borderTopLeftRadius) / 100 : px(cs.borderTopLeftRadius), b.w / 2, b.h / 2);
+    if (vis(cs.backgroundColor)) { x.save(); shadow(cs); rpmRR(x, b.X, b.Y, b.w, b.h, rad); x.fillStyle = cs.backgroundColor; x.fill(); x.restore(); }
+    if (bgs[k]) { x.save(); rpmRR(x, b.X, b.Y, b.w, b.h, rad); x.clip(); rpmCover(x, bgs[k], b.X, b.Y, b.w, b.h); x.restore(); }
+    const bw = px(cs.borderTopWidth);
+    if (bw > 0 && cs.borderTopStyle !== "none" && vis(cs.borderTopColor)) { x.save(); rpmRR(x, b.X + bw / 2, b.Y + bw / 2, b.w - bw, b.h - bw, Math.max(0, rad - bw / 2)); x.lineWidth = bw; x.strokeStyle = cs.borderTopColor; x.stroke(); x.restore(); }
+    if (!el.children.length && el.textContent.trim()) drawText(el, cs, b);
+  }
+  return await new Promise((ok, no) => { try { cv.toBlob(b => b ? ok(b) : no(new Error("blob")), "image/jpeg", .92); } catch (e) { no(e); } });
 }
 </script>
 
