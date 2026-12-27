@@ -10151,6 +10151,7 @@ async function rpmAiToggle() {
   .vxpin span{margin-left:1cqw;padding:1cqw 1.8cqw;border-radius:1.4cqw;background:#FFFDF9;border:.3cqw solid #D9CFBF;font:400 2.9cqw/1.05 Anton,Impact,"Arial Narrow",sans-serif;color:#1d1a17;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .4cqw 1cqw rgba(60,40,20,.15);box-sizing:border-box}
   .vxpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.8cqw),-50%)}
   .vxpin.l span{margin:0 1cqw 0 0}
+  .vxcut{transform:translate(-50%,-50%);background:center/100% 100% no-repeat;filter:drop-shadow(0 .6cqw .8cqw rgba(60,40,20,.35));pointer-events:none}
   .vxwk{display:flex;align-items:center;gap:.8cqw;width:max-content;transform:translate(-50%,-50%);background:#FFFDF9;border:.3cqw solid #D9CFBF;border-radius:99px;padding:.8cqw 1.8cqw .8cqw 1.4cqw;color:#1d1a17;box-shadow:0 .4cqw 1cqw rgba(60,40,20,.15);pointer-events:none}
   .vxwk svg{width:3cqw;height:3cqw;flex:none}
   .vxwk span{font:400 2.6cqw/1 Anton,Impact,sans-serif;white-space:nowrap}
@@ -10320,6 +10321,83 @@ function rpmMapLight(i, el, ml) {
       break;
     }
   }
+  rlPlaceCuts(m, ml, st, P, boxes, B, cq);
+}
+// ---- Monumentet mbi hartë: foto nga Wikipedia, qielli hiqet automatikisht (falas, në telefon) ----
+const RL_CUT = new Map();
+function rlCutout(url) {
+  if (!RL_CUT.has(url)) RL_CUT.set(url, (async () => {
+    const im = await rpmImg(url); if (!im || !im.width) return null;
+    const k = Math.min(1, 360 / im.width), w = Math.max(8, Math.round(im.width * k)), h = Math.max(8, Math.round(im.height * k));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const x = cv.getContext("2d", { willReadFrequently: true });
+    x.drawImage(im, 0, 0, w, h);
+    let D; try { D = x.getImageData(0, 0, w, h); } catch { return null; }
+    const d = D.data, N = w * h, sky = new Uint8Array(N), seen = new Uint8Array(N), q = new Int32Array(N);
+    const skyish = i => { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], l = (r + g + b) / 3; return (b >= r - 8 && b >= g - 14 && l > 105) || (l > 200 && Math.max(r, g, b) - Math.min(r, g, b) < 40); };
+    let qh = 0, qt = 0;
+    const seed = i => { if (!seen[i] && skyish(i)) { seen[i] = 1; sky[i] = 1; q[qt++] = i; } };
+    for (let X = 0; X < w; X++) seed(X);
+    for (let Y = 0; Y < h * .55; Y++) { seed(Y * w); seed(Y * w + w - 1); }
+    while (qh < qt) {
+      const i = q[qh++], X = i % w, Y = (i / w) | 0;
+      for (const j of [X > 0 ? i - 1 : -1, X < w - 1 ? i + 1 : -1, Y > 0 ? i - w : -1, Y < h - 1 ? i + w : -1]) {
+        if (j < 0 || seen[j]) continue;
+        const df = Math.max(Math.abs(d[i * 4] - d[j * 4]), Math.abs(d[i * 4 + 1] - d[j * 4 + 1]), Math.abs(d[i * 4 + 2] - d[j * 4 + 2]));
+        if (df < 16 && skyish(j)) { seen[j] = 1; sky[j] = 1; q[qt++] = j; }
+      }
+    }
+    const hasSky = qt > N * .07;
+    let a = new Float32Array(N);
+    for (let i = 0; i < N; i++) a[i] = sky[i] ? 0 : 1;
+    // Skajet e buta
+    for (let pass = 0; pass < 2; pass++) { const b2 = new Float32Array(N); for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) { let sm = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = X + dx, yy = Y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h) { sm += a[yy * w + xx]; c++; } } b2[Y * w + X] = sm / c; } a = b2; }
+    // Kolonat ku qielli zbret shumë poshtë janë anash monumentit: aty zbehet edhe rruga/objektet e ulëta
+    const dep = new Float32Array(w);
+    if (hasSky) { for (let X = 0; X < w; X++) { let yy = 0; for (let Y = 0; Y < h; Y++) if (sky[Y * w + X]) yy = Y; dep[X] = yy / h; } const sm = dep.map((_, X) => { let t2 = 0, c = 0; for (let k2 = -4; k2 <= 4; k2++) { const xx = X + k2; if (xx >= 0 && xx < w) { t2 += dep[xx]; c++; } } return t2 / c; }); dep.set(sm); }
+    for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+      let f = 1;
+      if (hasSky) {
+        if (dep[X] > .5) f *= Math.max(0, 1 - (dep[X] - .5) / .15);
+        const yb = Y / h; if (yb > .7) f *= Math.max(0, 1 - (yb - .7) / .3) ** 1.4;
+        const xs = Math.min(X, w - 1 - X) / w; if (xs < .07) f *= xs / .07;
+      } else { const ex = (X / w - .5) / .5, ey = (Y / h - .5) / .5, r = Math.sqrt(ex * ex + ey * ey); f *= Math.max(0, Math.min(1, (1 - r) / .35)); }
+      d[(Y * w + X) * 4 + 3] = Math.round(255 * a[Y * w + X] * f);
+    }
+    x.putImageData(D, 0, 0);
+    // Pa rreshtat bosh sipër
+    let top = 0; outer: for (; top < h - 4; top++) for (let X = 0; X < w; X++) if (d[(top * w + X) * 4 + 3] > 24) break outer;
+    const o = document.createElement("canvas"); o.width = w; o.height = h - top; o.getContext("2d").drawImage(cv, 0, top, w, h - top, 0, 0, w, h - top);
+    return { src: o.toDataURL("image/png"), w, h: h - top, sky: hasSky };
+  })().catch(() => null));
+  return RL_CUT.get(url);
+}
+async function rlPlaceCuts(m, ml, st, P, boxes, B, cq) {
+  const keys = [...new Set(st.filter(s => s.wiki).map(s => s.wiki))]; if (!keys.length || !navigator.onLine) return;
+  const got = await wikiThumbs(keys, 400).catch(() => ({}));
+  const cuts = await Promise.all(st.map(s => s.wiki && got[s.wiki] ? rlCutout(got[s.wiki]) : null));
+  if (!m.getContainer().isConnected) return;
+  const out = a => a.x0 < B.x0 || a.x1 > B.x1 || a.y0 < B.y0 || a.y1 > B.y1;
+  const hit = a => out(a) || boxes.some(q2 => a.x0 < q2.x1 && a.x1 > q2.x0 && a.y0 < q2.y1 && a.y1 > q2.y0);
+  st.forEach((s, k) => {
+    const c = cuts[k]; if (!c) return;
+    const p = P[k];
+    for (const sc of [1, .78, .6, .46]) {
+      let cw = 19 * cq * sc, ch = cw * c.h / c.w; if (ch > 21 * cq * sc) { ch = 21 * cq * sc; cw = ch * c.w / c.h; }
+      const cand = [];
+      for (const dx of [0, -7, 7, -13, 13]) { cand.push([p.x + dx * cq, p.y - 3.4 * cq - ch / 2]); }
+      for (const dx of [0, -7, 7]) cand.push([p.x + dx * cq, p.y + 3.4 * cq + ch / 2]);
+      cand.push([p.x - 3.6 * cq - cw / 2, p.y], [p.x + 3.6 * cq + cw / 2, p.y]);
+      const ok = cand.find(([X, Y]) => !hit({ x0: X - cw / 2, x1: X + cw / 2, y0: Y - ch / 2, y1: Y + ch / 2 }));
+      if (!ok) continue;
+      const [X, Y] = ok; boxes.push({ x0: X - cw / 2, x1: X + cw / 2, y0: Y - ch / 2, y1: Y + ch / 2 });
+      const wrap = document.createElement("div"); wrap.style.cssText = "width:0;height:0";
+      wrap.innerHTML = `<div class="vxcut" style="width:${cw.toFixed(1)}px;height:${ch.toFixed(1)}px;background-image:url('${c.src}')"></div>`;
+      const mk = new ml.Marker({ element: wrap, anchor: "center" }).setLngLat(m.unproject([X, Y])).addTo(m);
+      // Nën pikat dhe emrat
+      try { m.getCanvas().after(mk.getElement()); } catch {}
+      return;
+    }
+  });
 }
 // ---- Foto 1080 px e posterit të çelët: vizatohet nga harta + elementet HTML të kartës ----
 async function rpmRenderLight(card, i) {
