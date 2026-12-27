@@ -10295,7 +10295,7 @@ function rpmMapLight(i, el, ml) {
   // Pikat shumë afër njëra-tjetrës shtyhen pak mënjanë, brenda hartës
   // Stil skematik (si posterat e Instagramit): pikat me hapësira të barabarta nga lart poshtë sipas radhës,
   // majtas/djathtas sipas vendit të vërtetë; harta e zonës mbetet pas, e zbehtë
-  { const n = G.length, xs = G.map(g => g.p.x), mn = Math.min(...xs), mx = Math.max(...xs), cx0 = (A.x0 + A.x1) / 2, amp = (A.x1 - A.x0) * .3;
+  { const n = G.length, xs = G.map(g => g.p.x), mn = Math.min(...xs), mx = Math.max(...xs), cx0 = A.x0 + (A.x1 - A.x0) * .44, amp = (A.x1 - A.x0) * .3;
     const y0 = A.y0 + 7 * cq, y1 = A.y1 - 7 * cq, spread = mx - mn > 20 * cq;
     G.forEach((g, k) => { const norm = mx - mn > 1 ? (g.p.x - mn) / (mx - mn) * 2 - 1 : 0, wav = Math.sin(k * 1.9 + .6);
       g.q = { x: cx0 + amp * (spread ? .65 * norm + .35 * wav : wav), y: n > 1 ? y0 + (y1 - y0) * k / (n - 1) : (y0 + y1) / 2 }; g.off = [g.q.x - g.p.x, g.q.y - g.p.y]; });
@@ -10312,6 +10312,8 @@ function rpmMapLight(i, el, ml) {
   const nums = ks => ks.length === 1 ? `${ks[0] + 1}` : ks.every((v, j) => !j || v === ks[j - 1] + 1) ? `${ks[0] + 1}–${ks[ks.length - 1] + 1}` : ks.map(v => v + 1).join(",");
   G.forEach(g => { const hw = (g.ks.length > 1 ? nums(g.ks).length * .9 + 2.6 : 3) * cq; g.hw = hw; boxes.push({ x0: g.q.x - hw, x1: g.q.x + hw, y0: g.q.y - 3 * cq, y1: g.q.y + 3 * cq }); });
   const cx = (B.x0 + B.x1) / 2;
+  // Pikat dhe emrat: vendosen pasi monumentet të kenë zënë vendin pranë pikës (emri shkurtohet nëse s'ka vend)
+  const labels = () => {
   G.forEach((g, n) => {
     const s = st[g.ks[0]], p = g.q, hw = g.hw, need = Math.min(34, String(s.name || "").length * 1.75 + 5) * cq;
     const mk = (left, w) => ({ s: left ? "l" : "", w, b: left ? { x0: p.x - hw - .8 * cq - w, x1: p.x - hw, y0: p.y - lh / 2, y1: p.y + lh / 2 } : { x0: p.x + hw, x1: p.x + hw + .8 * cq + w, y0: p.y - lh / 2, y1: p.y + lh / 2 } });
@@ -10326,6 +10328,7 @@ function rpmMapLight(i, el, ml) {
     if (g.ks.length > 1) { const pin = wrap.firstChild, bw = pin.querySelector("b").offsetWidth / 2; pin.style.transform = ok && ok.s ? `translate(calc(-100% + ${bw}px),-50%)` : `translate(-${bw}px,-50%)`; }
   });
   // Koha mes ndalesave ("🚶 12 min"), anash vijës: vendosen pasi monumentet të kenë zënë vendin e tyre
+  };
   const chips = () => {
   const tr = plan.request?.transport || "kembe", ic = tr === "vetura" ? RL_SVG.car : tr === "publik" ? RL_SVG.tram : RL_SVG.walk;
   const idxs = st.map(s => (d.stops || []).indexOf(s));
@@ -10346,7 +10349,7 @@ function rpmMapLight(i, el, ml) {
     }
   }
   };
-  rlSnap(m, card, i, rlPlaceCuts(m, ml, G.map(g => st[g.ks[0]]), G.map(g => g.q), boxes, B, cq).catch(() => {}).then(chips));
+  rlSnap(m, card, i, rlPlaceCuts(m, ml, G.map(g => st[g.ks[0]]), G.map(g => g.q), boxes, B, cq).catch(() => {}).then(labels).then(chips));
 }
 // Kur gjithçka është gati, posteri shfaqet si foto: shfletuesit me "dark mode" të detyruar nuk ia ndryshojnë ngjyrat, dhe fotoja është e njëjtë me atë që ruhet
 async function rlSnap(m, card, i, cutP) {
