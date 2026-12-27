@@ -10151,6 +10151,7 @@ async function rpmAiToggle() {
   .vxpin{display:flex;align-items:center;width:max-content;transform:translate(-2.8cqw,-50%);pointer-events:none}
   .vxpin b{flex:none;width:5.6cqw;height:5.6cqw;border-radius:50%;background:#B5172A;color:#fff;border:.45cqw solid #fff;display:grid;place-items:center;font:400 3.2cqw/1 Anton,Impact,sans-serif;box-sizing:border-box;box-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.3)}
   .vxpin span{margin-left:1cqw;padding:1cqw 1.8cqw;border-radius:1.4cqw;background:#FFFDF9;border:.3cqw solid #D9CFBF;font:400 2.9cqw/1.05 Anton,Impact,"Arial Narrow",sans-serif;color:#1d1a17;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .4cqw 1cqw rgba(60,40,20,.15);box-sizing:border-box}
+  .vxpin.m b{width:auto;min-width:5.6cqw;padding:0 1.5cqw;border-radius:99px;font-size:2.9cqw}
   .vxpin.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2.8cqw),-50%)}
   .vxpin.l span{margin:0 1cqw 0 0}
   .vxsnap{position:absolute;inset:0;width:100%;height:100%;z-index:900;display:block;pointer-events:none}
@@ -10235,10 +10236,10 @@ const RL_STYLE = {
     { id: "rail", type: "line", source: "o", "source-layer": "transportation", filter: ["==", ["get", "class"], "rail"], paint: { "line-color": "#D3C9B8", "line-width": 1.2, "line-dasharray": [3, 2] } },
     { id: "pname", type: "symbol", source: "o", "source-layer": "place", minzoom: 11, filter: ["in", ["get", "class"], ["literal", ["suburb", "quarter", "neighbourhood"]]],
       layout: { "text-field": ["upcase", ["coalesce", ["get", "name:latin"], ["get", "name"]]], "text-font": ["Noto Sans Regular"], "text-size": 13, "text-letter-spacing": .18, "text-max-width": 7, "text-padding": 12 },
-      paint: { "text-color": "#958C7F", "text-halo-color": "#F2EEE6", "text-halo-width": 1.6 } },
+      paint: { "text-color": "#958C7F", "text-opacity": .55, "text-halo-color": "#F2EEE6", "text-halo-width": 1.6 } },
     { id: "parkname", type: "symbol", source: "o", "source-layer": "park", minzoom: 13, filter: ["has", "name"],
       layout: { "text-field": ["upcase", ["coalesce", ["get", "name:latin"], ["get", "name"]]], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-letter-spacing": .1, "text-max-width": 7, "text-padding": 16 },
-      paint: { "text-color": "#5F8B47", "text-halo-color": "rgba(242,238,230,.85)", "text-halo-width": 1.4 } },
+      paint: { "text-color": "#5F8B47", "text-opacity": .6, "text-halo-color": "rgba(242,238,230,.85)", "text-halo-width": 1.4 } },
     { id: "roadname", type: "symbol", source: "o", "source-layer": "transportation_name", minzoom: 15, filter: ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary"]]],
       layout: { "symbol-placement": "line", "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]], "text-font": ["Noto Sans Regular"], "text-size": 11, "symbol-spacing": 380, "text-padding": 24 },
       paint: { "text-color": "#A1988A", "text-halo-color": "#FFFFFF", "text-halo-width": 1.4 } }
@@ -10286,24 +10287,31 @@ function rpmMapLight(i, el, ml) {
   });
   // Pikat me numër dhe emër në kuti; emri shkurtohet ose fshihet kur s'ka vend
   const B = { x0: 1.5 * cq, x1: (col ? col.l : W) - 1 * cq, y0: (head ? head.b : 0) + .5 * cq, y1: (low ? low.t : H) - .5 * cq };
-  const P0 = LL.map(p => m.project(p)), boxes = [], lh = 6.4 * cq, off = P0.map(() => [0, 0]);
-  // Pikat shumë afër njëra-tjetrës shtyhen pak mënjanë, që numrat të mos mbivendosen
-  P0.forEach((p, k) => { for (const [ox, oy] of [[0, 0], [0, -6.6], [0, 6.6], [6.6, 0], [-6.6, 0], [4.8, -4.8], [-4.8, 4.8], [4.8, 4.8], [-4.8, -4.8]]) { const q = { x: p.x + ox * cq, y: p.y + oy * cq }; if (P0.slice(0, k).every((r, j) => Math.hypot(r.x + off[j][0] - q.x, r.y + off[j][1] - q.y) >= 6.3 * cq)) { off[k] = [ox * cq, oy * cq]; break; } } });
-  const P = P0.map((p, k) => ({ x: p.x + off[k][0], y: p.y + off[k][1] }));
+  const P0 = LL.map(p => m.project(p)), boxes = [], lh = 6.4 * cq;
+  // Ndalesat në të njëjtin vend (p.sh. vepra brenda një muzeu) bashkohen në një pikë "1–5"
+  const G = []; P0.forEach((p, k) => { const g = G.find(g2 => Math.hypot(g2.p.x - p.x, g2.p.y - p.y) < 2.6 * cq); if (g) g.ks.push(k); else G.push({ p, ks: [k], off: [0, 0] }); });
+  const inB = q => q.x > B.x0 + 3 * cq && q.x < B.x1 - 3 * cq && q.y > B.y0 + 3 * cq && q.y < B.y1 - 3 * cq;
+  // Pikat shumë afër njëra-tjetrës shtyhen pak mënjanë, brenda hartës
+  G.forEach((g, n) => { for (const [ox, oy] of [[0, 0], [0, -6.6], [6.6, 0], [-6.6, 0], [0, 6.6], [4.8, -4.8], [-4.8, -4.8], [4.8, 4.8], [-4.8, 4.8]]) { const q = { x: g.p.x + ox * cq, y: g.p.y + oy * cq }; if ((ox || oy) && !inB(q)) continue; if (G.slice(0, n).every(r => Math.hypot(r.p.x + r.off[0] - q.x, r.p.y + r.off[1] - q.y) >= 6.3 * cq)) { g.off = [ox * cq, oy * cq]; break; } } g.q = { x: g.p.x + g.off[0], y: g.p.y + g.off[1] }; });
+  const gOf = st.map((_, k) => G.find(g => g.ks.includes(k)));
+  const P = st.map((_, k) => gOf[k].q);
   const out = a => a.x0 < B.x0 || a.x1 > B.x1 || a.y0 < B.y0 || a.y1 > B.y1;
   const hit = a => out(a) || boxes.some(q => a.x0 < q.x1 && a.x1 > q.x0 && a.y0 < q.y1 && a.y1 > q.y0);
-  P.forEach(p => boxes.push({ x0: p.x - 3 * cq, x1: p.x + 3 * cq, y0: p.y - 3 * cq, y1: p.y + 3 * cq }));
+  const nums = ks => ks.length === 1 ? `${ks[0] + 1}` : ks.every((v, j) => !j || v === ks[j - 1] + 1) ? `${ks[0] + 1}–${ks[ks.length - 1] + 1}` : ks.map(v => v + 1).join(",");
+  G.forEach(g => { const hw = (g.ks.length > 1 ? nums(g.ks).length * .9 + 2.6 : 3) * cq; g.hw = hw; boxes.push({ x0: g.q.x - hw, x1: g.q.x + hw, y0: g.q.y - 3 * cq, y1: g.q.y + 3 * cq }); });
   const cx = (B.x0 + B.x1) / 2;
-  st.forEach((s, k) => {
-    const p = P[k], need = Math.min(34, String(s.name || "").length * 1.75 + 5) * cq;
-    const mk = (left, w) => ({ s: left ? "l" : "", w, b: left ? { x0: p.x - 3.8 * cq - w, x1: p.x - 3 * cq, y0: p.y - lh / 2, y1: p.y + lh / 2 } : { x0: p.x + 3 * cq, x1: p.x + 3.8 * cq + w, y0: p.y - lh / 2, y1: p.y + lh / 2 } });
-    const roomR = B.x1 - (p.x + 4 * cq), roomL = (p.x - 4 * cq) - B.x0;
+  G.forEach((g, n) => {
+    const s = st[g.ks[0]], p = g.q, hw = g.hw, need = Math.min(34, String(s.name || "").length * 1.75 + 5) * cq;
+    const mk = (left, w) => ({ s: left ? "l" : "", w, b: left ? { x0: p.x - hw - .8 * cq - w, x1: p.x - hw, y0: p.y - lh / 2, y1: p.y + lh / 2 } : { x0: p.x + hw, x1: p.x + hw + .8 * cq + w, y0: p.y - lh / 2, y1: p.y + lh / 2 } });
+    const roomR = B.x1 - (p.x + hw + cq), roomL = (p.x - hw - cq) - B.x0;
     const cand = [mk(false, Math.min(need, roomR)), mk(true, Math.min(need, roomL))].filter(c => c.w >= 12 * cq)
       .sort((a, b2) => (b2.w >= need) - (a.w >= need) || (p.x > cx ? (a.s ? -1 : 1) : (a.s ? 1 : -1)));
     const ok = cand.find(c => !hit(c.b)); if (ok) boxes.push(ok.b);
-    const wrap = document.createElement("div"); wrap.style.cssText = `width:0;height:0;z-index:${10 + k}`;
-    wrap.innerHTML = `<div class="vxpin${ok && ok.s ? " l" : ""}"><b>${k + 1}</b>${ok ? `<span style="max-width:${Math.floor(ok.w)}px">${esc(s.name || "")}</span>` : ""}</div>`;
-    new ml.Marker({ element: wrap, anchor: "center", offset: off[k] }).setLngLat(LL[k]).addTo(m);
+    const wrap = document.createElement("div"); wrap.style.cssText = `width:0;height:0;z-index:${10 + n}`;
+    wrap.innerHTML = `<div class="vxpin${ok && ok.s ? " l" : ""}${g.ks.length > 1 ? " m" : ""}"><b>${nums(g.ks)}</b>${ok ? `<span style="max-width:${Math.floor(ok.w)}px">${esc(s.name || "")}</span>` : ""}</div>`;
+    new ml.Marker({ element: wrap, anchor: "center", offset: g.off }).setLngLat(LL[g.ks[0]]).addTo(m);
+    // Qendra e numrit bie saktë mbi vendin, edhe kur numri është "1–5"
+    if (g.ks.length > 1) { const pin = wrap.firstChild, bw = pin.querySelector("b").offsetWidth / 2; pin.style.transform = ok && ok.s ? `translate(calc(-100% + ${bw}px),-50%)` : `translate(-${bw}px,-50%)`; }
   });
   // Koha mes ndalesave ("🚶 12 min"), anash vijës
   const tr = plan.request?.transport || "kembe", ic = tr === "vetura" ? RL_SVG.car : tr === "publik" ? RL_SVG.tram : RL_SVG.walk;
@@ -10312,7 +10320,7 @@ function rpmMapLight(i, el, ml) {
     let mins = 0; for (let j = idxs[k - 1] + 1; j <= idxs[k]; j++) mins += +(d.stops[j]?.travel_min) || 0;
     if (!mins) continue;
     const a = P[k - 1], b = P[k], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
-    if (L < 9 * cq) continue;
+    if (L < 9 * cq || gOf[k] === gOf[k - 1]) continue;
     const nx = -dy / L, ny = dx / L, txt = `${mins} min`, w = (txt.length * 1.6 + 6.5) * cq, h = 5 * cq;
     for (const off of [6, -6, 10, -10, 14, -14]) {
       const X = mx + nx * off * cq, Y = my + ny * off * cq, bx = { x0: X - w / 2, x1: X + w / 2, y0: Y - h / 2, y1: Y + h / 2 };
@@ -10324,7 +10332,7 @@ function rpmMapLight(i, el, ml) {
       break;
     }
   }
-  rlSnap(m, card, i, rlPlaceCuts(m, ml, st, P, boxes, B, cq));
+  rlSnap(m, card, i, rlPlaceCuts(m, ml, G.map(g => st[g.ks[0]]), G.map(g => g.q), boxes, B, cq));
 }
 // Kur gjithçka është gati, posteri shfaqet si foto: shfletuesit me "dark mode" të detyruar nuk ia ndryshojnë ngjyrat, dhe fotoja është e njëjtë me atë që ruhet
 async function rlSnap(m, card, i, cutP) {
