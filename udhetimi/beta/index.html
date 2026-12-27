@@ -10234,6 +10234,7 @@ const RL_STYLE = {
     { id: "road", type: "line", source: "o", "source-layer": "transportation", filter: ["!", ["in", ["get", "class"], ["literal", ["rail", "transit", "ferry", "track", "path"]]]], layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#FFFFFF", "line-width": ["interpolate", ["linear"], ["zoom"], 12, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 2.2, ["secondary", "tertiary"], 1.4, .6], 17, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 16, ["secondary", "tertiary"], 12, 6.5]] } },
     { id: "rail", type: "line", source: "o", "source-layer": "transportation", filter: ["==", ["get", "class"], "rail"], paint: { "line-color": "#D3C9B8", "line-width": 1.2, "line-dasharray": [3, 2] } },
+    { id: "fade", type: "background", paint: { "background-color": "#F2EEE6", "background-opacity": .35 } },
     { id: "pname", type: "symbol", source: "o", "source-layer": "place", minzoom: 11, filter: ["in", ["get", "class"], ["literal", ["suburb", "quarter", "neighbourhood"]]],
       layout: { "text-field": ["upcase", ["coalesce", ["get", "name:latin"], ["get", "name"]]], "text-font": ["Noto Sans Regular"], "text-size": 13, "text-letter-spacing": .18, "text-max-width": 7, "text-padding": 12 },
       paint: { "text-color": "#958C7F", "text-opacity": .55, "text-halo-color": "#F2EEE6", "text-halo-width": 1.6 } },
@@ -10283,7 +10284,7 @@ function rpmMapLight(i, el, ml) {
     if (pts.length < 2) return;
     m.addSource("rt", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: pts } } });
     m.addLayer({ id: "rtc", type: "line", source: "rt", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#FFFFFF", "line-width": 9, "line-opacity": .85 } });
-    m.addLayer({ id: "rtd", type: "line", source: "rt", layout: { "line-join": "round" }, paint: { "line-color": RL_RED, "line-width": 4.5, "line-dasharray": [1.4, 1.1] } });
+    m.addLayer({ id: "rtd", type: "line", source: "rt", layout: { "line-join": "round" }, paint: { "line-color": RL_RED, "line-width": 4.5, "line-dasharray": [1.6, 1.2] } });
   });
   // Pikat me numër dhe emër në kuti; emri shkurtohet ose fshihet kur s'ka vend
   const B = { x0: 1.5 * cq, x1: (col ? col.l : W) - 1 * cq, y0: (head ? head.b : 0) + .5 * cq, y1: (low ? low.t : H) - .5 * cq };
@@ -10292,7 +10293,18 @@ function rpmMapLight(i, el, ml) {
   const G = []; P0.forEach((p, k) => { const g = G.find(g2 => Math.hypot(g2.p.x - p.x, g2.p.y - p.y) < 2.6 * cq); if (g) g.ks.push(k); else G.push({ p, ks: [k], off: [0, 0] }); });
   const inB = q => q.x > B.x0 + 3 * cq && q.x < B.x1 - 3 * cq && q.y > B.y0 + 3 * cq && q.y < B.y1 - 3 * cq;
   // Pikat shumë afër njëra-tjetrës shtyhen pak mënjanë, brenda hartës
-  G.forEach((g, n) => { for (const [ox, oy] of [[0, 0], [0, -6.6], [6.6, 0], [-6.6, 0], [0, 6.6], [4.8, -4.8], [-4.8, -4.8], [4.8, 4.8], [-4.8, 4.8]]) { const q = { x: g.p.x + ox * cq, y: g.p.y + oy * cq }; if ((ox || oy) && !inB(q)) continue; if (G.slice(0, n).every(r => Math.hypot(r.p.x + r.off[0] - q.x, r.p.y + r.off[1] - q.y) >= 6.3 * cq)) { g.off = [ox * cq, oy * cq]; break; } } g.q = { x: g.p.x + g.off[0], y: g.p.y + g.off[1] }; });
+  // Stil skematik (si posterat e Instagramit): pikat me hapësira të barabarta nga lart poshtë sipas radhës,
+  // majtas/djathtas sipas vendit të vërtetë; harta e zonës mbetet pas, e zbehtë
+  { const n = G.length, xs = G.map(g => g.p.x), mn = Math.min(...xs), mx = Math.max(...xs), cx0 = (A.x0 + A.x1) / 2, amp = (A.x1 - A.x0) * .3;
+    const y0 = A.y0 + 7 * cq, y1 = A.y1 - 7 * cq, spread = mx - mn > 20 * cq;
+    G.forEach((g, k) => { const norm = mx - mn > 1 ? (g.p.x - mn) / (mx - mn) * 2 - 1 : 0, wav = Math.sin(k * 1.9 + .6);
+      g.q = { x: cx0 + amp * (spread ? .65 * norm + .35 * wav : wav), y: n > 1 ? y0 + (y1 - y0) * k / (n - 1) : (y0 + y1) / 2 }; g.off = [g.q.x - g.p.x, g.q.y - g.p.y]; });
+    // Rruga: kurbë e butë nëpër pikat
+    const Q = G.map(g => g.q); pts.length = 0;
+    if (Q.length > 1) for (let k = 0; k < Q.length - 1; k++) { const a0 = Q[k - 1] || Q[k], a1 = Q[k], a2 = Q[k + 1], a3 = Q[k + 2] || a2;
+      for (let u = 0; u < 1; u += 1 / 14) { const u2 = u * u, u3 = u2 * u, f = (p0, p1, p2, p3) => .5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3);
+        const ll = m.unproject([f(a0.x, a1.x, a2.x, a3.x), f(a0.y, a1.y, a2.y, a3.y)]); pts.push([ll.lng, ll.lat]); } }
+    if (Q.length > 1) { const ll = m.unproject([Q[Q.length - 1].x, Q[Q.length - 1].y]); pts.push([ll.lng, ll.lat]); } }
   const gOf = st.map((_, k) => G.find(g => g.ks.includes(k)));
   const P = st.map((_, k) => gOf[k].q);
   const out = a => a.x0 < B.x0 || a.x1 > B.x1 || a.y0 < B.y0 || a.y1 > B.y1;
@@ -10313,7 +10325,8 @@ function rpmMapLight(i, el, ml) {
     // Qendra e numrit bie saktë mbi vendin, edhe kur numri është "1–5"
     if (g.ks.length > 1) { const pin = wrap.firstChild, bw = pin.querySelector("b").offsetWidth / 2; pin.style.transform = ok && ok.s ? `translate(calc(-100% + ${bw}px),-50%)` : `translate(-${bw}px,-50%)`; }
   });
-  // Koha mes ndalesave ("🚶 12 min"), anash vijës
+  // Koha mes ndalesave ("🚶 12 min"), anash vijës: vendosen pasi monumentet të kenë zënë vendin e tyre
+  const chips = () => {
   const tr = plan.request?.transport || "kembe", ic = tr === "vetura" ? RL_SVG.car : tr === "publik" ? RL_SVG.tram : RL_SVG.walk;
   const idxs = st.map(s => (d.stops || []).indexOf(s));
   for (let k = 1; k < st.length; k++) {
@@ -10332,7 +10345,8 @@ function rpmMapLight(i, el, ml) {
       break;
     }
   }
-  rlSnap(m, card, i, rlPlaceCuts(m, ml, G.map(g => st[g.ks[0]]), G.map(g => g.q), boxes, B, cq));
+  };
+  rlSnap(m, card, i, rlPlaceCuts(m, ml, G.map(g => st[g.ks[0]]), G.map(g => g.q), boxes, B, cq).catch(() => {}).then(chips));
 }
 // Kur gjithçka është gati, posteri shfaqet si foto: shfletuesit me "dark mode" të detyruar nuk ia ndryshojnë ngjyrat, dhe fotoja është e njëjtë me atë që ruhet
 async function rlSnap(m, card, i, cutP) {
@@ -10403,7 +10417,7 @@ async function rlPlaceCuts(m, ml, st, P, boxes, B, cq) {
     const c = cuts[k]; if (!c) return;
     const p = P[k];
     for (const sc of [1, .78, .6, .46]) {
-      let cw = 19 * cq * sc, ch = cw * c.h / c.w; if (ch > 21 * cq * sc) { ch = 21 * cq * sc; cw = ch * c.w / c.h; }
+      let cw = 22 * cq * sc, ch = cw * c.h / c.w; if (ch > 23 * cq * sc) { ch = 23 * cq * sc; cw = ch * c.w / c.h; }
       const cand = [];
       for (const dx of [0, -7, 7, -13, 13]) { cand.push([p.x + dx * cq, p.y - 3.4 * cq - ch / 2]); }
       for (const dx of [0, -7, 7]) cand.push([p.x + dx * cq, p.y + 3.4 * cq + ch / 2]);
