@@ -8817,7 +8817,12 @@ function downloadIcs() {
   const v = document.getElementById("calDate").value; if (!v || !plan) return;
   const [Y, M, D] = v.split("-").map(Number);
   const pad = n => String(n).padStart(2, "0");
-  const at = (dt, hm) => { const [h, m] = hm.split(":").map(Number); return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(h)}${pad(m)}00`; };
+  // Ora lokale "pluskuese" (pa zonë kohore, si më parë): data e ditës + minutat nga mesnata.
+  // Minutat mbi 24 orë e kalojnë datën në ditën/muajin/vitin tjetër; data llogaritet në UTC që ndërrimi i orës verore të mos e prishë.
+  const at = (dt, min) => {
+    const day = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate() + Math.floor(min / 1440))), m = ((min % 1440) + 1440) % 1440;
+    return `${day.getUTCFullYear()}${pad(day.getUTCMonth() + 1)}${pad(day.getUTCDate())}T${pad(Math.floor(m / 60))}${pad(m % 60)}00`;
+  };
   const ic = x => String(x || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[,;]/g, c => "\\" + c);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", uid = row.id || "local" + Date.now();
   const city = plan.city?.name || "";
@@ -8826,9 +8831,9 @@ function downloadIcs() {
     const dt = new Date(Y, M - 1, D + k);
     d.stops.forEach((s, i) => {
       if (!/^\d{1,2}:\d{2}$/.test(s.start || "")) return;
-      let end = addMin(s.start, s.duration_min || 60); if (end <= s.start) end = "23:59";
+      const [sh, sm] = s.start.split(":").map(Number), startMin = sh * 60 + sm, endMin = startMin + (+s.duration_min || 60);
       const desc = [s.note, s.tip && "💡 " + s.tip].filter(Boolean).join("\n");
-      L.push("BEGIN:VEVENT", `UID:${uid}-${k}-${i}@vianto`, "DTSTAMP:" + stamp, "DTSTART:" + at(dt, s.start), "DTEND:" + at(dt, end),
+      L.push("BEGIN:VEVENT", `UID:${uid}-${k}-${i}@vianto`, "DTSTAMP:" + stamp, "DTSTART:" + at(dt, startMin), "DTEND:" + at(dt, endMin),
         "SUMMARY:" + ic((s.type === "meal" ? "🍴 " : "") + s.name));
       if (desc) L.push("DESCRIPTION:" + ic(desc));
       if (s.lat != null) L.push("LOCATION:" + ic(`${s.name}, ${city}`), `GEO:${s.lat};${s.lon}`, `URL:https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`);
@@ -10050,7 +10055,7 @@ const RPM_STYLE_OVER = { version: 8, glyphs: RPM_STYLE.glyphs, sources: { o: RPM
 function rpmAiBtn() {
   const b = document.getElementById("rpmAi"); if (!b) return;
   const d = plan?.days?.[RPM.cur ?? 0], has = !!(d?.ai_bg?.url);
-  b.style.display = "none"; // Live: pamja realiste me AI ende jo aktive (mungon GEMINI_API_KEY te serveri)
+  b.style.display = "none"; // Pamja realiste me AI: e çaktivizuar (pa Gemini)
   document.getElementById("rpmAiT").textContent = t(has ? "rpm_ai_off" : "rpm_ai");
   b.title = t(has ? "rpm_ai_off" : "rpm_ai"); b.setAttribute("aria-label", b.title);
 }
